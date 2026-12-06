@@ -1,6 +1,6 @@
 # design-bedrock
 
-A sober, adjustable design system. pnpm workspace; today one package, `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI.
+A sober, adjustable design system. pnpm workspace with two packages: `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI; and `packages/link` (`@design-bedrock/link`): the `#t=` link format that carries a theme in a URL fragment, and the `bedrock-link` CLI.
 
 ## Commands
 
@@ -37,6 +37,8 @@ A sober, adjustable design system. pnpm workspace; today one package, `packages/
 - Theme files are untrusted input: they can come from a shared link. Validate every value against its type.
 - Font family names are the only free text that reaches the CSS: always quoted (CSS-wide keywords too), with `"`, `\`, `<`, `>`, `{`, `}`, `;` and control characters escaped. The theme name reaches the CSS only in the header comment, filtered through an allow-list of letters, digits, spaces and `._,()'&+-`. The `selector` option is an allow-list (letters, digits, spaces and `_.#:*>+~,=^$|()[]-`, brackets balanced, 1 to 200 characters) and is wrapped in `:where()`. Never write unvalidated text into CSS, HTML or a selector.
 - Text from a theme reaches error messages only through `quoted()` (JSON-escaped, control and bidi characters as `\uXXXX`), and the CLI escapes control characters before printing. Messages are plain text: a page must show them with `textContent`, never as HTML.
+- Links are untrusted input too. `decodeLink` checks length, base64url, the zlib checksum, size while inflating, UTF-8, nesting before `JSON.parse` and the envelope keys, in that order, and `encodeLink` refuses what `decodeLink` would refuse. It never validates the theme: callers pass it to `parseTheme`. Error codes are a public contract, and every published link format stays readable (the museum fixtures in `packages/link/test` never change).
+- Never write control or bidi characters as `\u` escapes inside a regular expression character class: editing tools have saved them as the invisible characters themselves, and Biome turns a `new RegExp` string back into a literal. Check code points in a function (`escapeUnsafe` in `packages/link/src/text.ts`).
 - Names, descriptions, aliases, numbers, nesting and the tokens in one tree have hard limits (`src/dtcg.ts`), and the CLI reads at most 256 KiB of theme; keep new input under a limit too.
 - The schema and `buildTheme` must accept and reject the same themes (`test/schema.test.ts`), except the rules that test lists as the builder's alone (loops, `hex` matching `components`, an opaque canvas).
 

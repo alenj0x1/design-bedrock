@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alenj0x1.github.io/design-bedrock/schemas/link.v1.schema.json",
+  "title": "design-bedrock link, format 1",
+  "description": "The JSON a link carries after #t=1.z. (zlib deflate, then base64url without padding) or #t=1.b. (base64url only). At most 16384 characters after #, 262144 bytes of JSON and 64 levels of nesting.",
+  "type": "object",
+  "required": ["theme"],
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "$ref": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"
+    }
+  }
+}

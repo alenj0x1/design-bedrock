@@ -20,6 +20,7 @@
 - **Variables CSS simples.** Cada token es una variable `--bd-*` dentro de la capa de cascada `bedrock.tokens`, así tus propios estilos ganan sin `!important`.
 - **Accesible desde el inicio.** Cada compilación revisa 149 pares de colores contra el contraste de WCAG 2.2 en ambos modos. El texto principal llega a 7:1, y los pasos de las paletas mantienen el mismo contraste sea cual sea el tono de la semilla.
 - **Funciona en cualquier lado.** El compilador es TypeScript sin acceso al sistema de archivos, así que corre en Node y en el navegador. Una CLI escribe `tokens.css` y `tokens.json`.
+- **Los temas viajan en un enlace.** `@design-bedrock/link` lleva un tema en el fragmento de una URL, con suma de verificación y límites, para que una persona y un agente se lo pasen de ida y vuelta.
 - **Pensado para editores y agentes.** El JSON Schema se genera a partir de los tokens, así los editores completan la ruta de cada token, su tipo y los alias que acepta. Un valor inválido falla con un mensaje que nombra el token y dice qué escribir en su lugar, y los colores semilla que se parecen o se leen como gris generan avisos.
 
 ## Requisitos
@@ -228,6 +229,43 @@ import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-be
 
 `@design-bedrock/tokens/internal` exporta todos los módulos, para herramientas que necesitan los pasos de más bajo nivel. Puede cambiar en cualquier versión.
 
+## Enlaces
+
+`@design-bedrock/link` pone un tema completo en el fragmento de una URL, que el navegador nunca manda al servidor. Las personas y los agentes se pasan temas con él, sin cuentas ni servidor.
+
+```sh
+npm install @design-bedrock/link
+npx bedrock-link encode acme.theme.json --base https://example.com/studio/
+npx bedrock-link decode "https://example.com/studio/#t=1.z.eJyr…" --out acme.theme.json
+```
+
+```js
+import { decodeLink, encodeLink, linkUrl } from "@design-bedrock/link";
+
+const url = linkUrl("https://example.com/studio/", await encodeLink({ theme }));
+const { theme: received } = await decodeLink(url); // no confiable: valídalo con parseTheme
+```
+
+Un enlace se ve así: `#t=1.z.eJyr…`: el formato (`1`), el códec y los datos en base64url sin relleno. El códec `z` es zlib deflate (RFC 1950), cuya suma de verificación rechaza un enlace cortado o mal copiado; el códec `b` es el JSON sin comprimir, para herramientas que no pueden comprimir. El JSON es `{"theme": {…}}` y nada más ([`link.v1.schema.json`](packages/link/schema/link.v1.schema.json)). Los demás parámetros del fragmento, separados por `&`, se ignoran. Para escribir un enlace en otro lenguaje, comprime el JSON con zlib (`zlib.compress` en Python, `zlib.deflateSync` en Node) y codifícalo en base64url; nunca escribas los datos a mano.
+
+`decodeLink` lee una URL completa, un fragmento o el parámetro solo. Revisa la estructura, no el tema, y se detiene en el primer límite con un `LinkError` cuyo `code` es estable:
+
+| Código          | Cuándo                                                                      |
+| --------------- | --------------------------------------------------------------------------- |
+| `too-long`      | El parámetro `t=` pasa de 16 384 caracteres                                 |
+| `malformed`     | No es `t=<formato>.<códec>.<datos>`                                         |
+| `newer-format`  | El formato es más nuevo que el lector                                       |
+| `unknown-codec` | El códec no es `z` ni `b`                                                   |
+| `bad-base64`    | Los datos no son base64url o tienen un largo imposible                      |
+| `corrupt`       | Los datos zlib están cortados, sobran bytes o falla la suma de verificación |
+| `too-big`       | El JSON pasa de 256 KiB, contados mientras se descomprime                   |
+| `not-utf8`      | El texto no es UTF-8 válido                                                 |
+| `too-deep`      | El JSON anida más de 64 niveles, revisado antes de leerlo                   |
+| `not-json`      | El contenido no es JSON                                                     |
+| `bad-envelope`  | No es un objeto con un objeto `theme` y nada más                            |
+
+`encodeLink` no escribe un enlace que `decodeLink` rechazaría. Todos los formatos publicados se pueden leer siempre.
+
 ## Desarrollo
 
 ```sh
@@ -246,6 +284,10 @@ packages/tokens/
   src/          paletas, temas, escritura de CSS y JSON, contraste, esquema, CLI
   schema/       JSON Schema de los temas (generado)
   scripts/      generador del esquema
+  test/
+packages/link/
+  src/          formato de los enlaces y la CLI bedrock-link
+  schema/       JSON Schema de los enlaces
   test/
 ```
 

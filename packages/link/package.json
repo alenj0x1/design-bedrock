@@ -1,0 +1,55 @@
+{
+  "name": "@design-bedrock/link",
+  "version": "0.1.0",
+  "description": "Share design-bedrock themes in a URL: the #t= link format, its limits and the bedrock-link CLI.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "theme",
+    "share",
+    "url",
+    "link"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/link"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./link.v1.schema.json": "./schema/link.v1.schema.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "bedrock-link": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4"
+  }
+}

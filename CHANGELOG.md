@@ -6,6 +6,12 @@ All notable changes to design-bedrock are listed here. The format follows [Keep 
 
 Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some); `scripts/release.ts` turns it into the new version.
 
+## Unreleased
+
+### Added
+
+- `@design-bedrock/link`: share a theme in a URL fragment (`#t=1.z.…`) with zlib and its checksum, or plain JSON, with limits on length, size and nesting and stable error codes, a `link.v1.schema.json` schema and the `bedrock-link` CLI to encode and decode links.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
