@@ -237,8 +237,32 @@ function isHex(value: string): boolean {
 }
 
 /**
+ * The contrast of a pair with one of its colors swapped for a candidate, drawn over the page as the
+ * browser draws it: the background over the canvas, the foreground over that.
+ */
+export function pairRatio(
+  build: BuildResult,
+  pair: { foreground: string; background: string },
+  mode: "light" | "dark",
+  swap?: { path: string; color: string },
+): number | null {
+  const canvas = colorIn(build, "color.bg.canvas", mode);
+  const own = (path: string) =>
+    swap?.path === path
+      ? isHex(swap.color)
+        ? parseHex(swap.color)
+        : null
+      : colorIn(build, path, mode);
+  const fg = own(pair.foreground);
+  const bg = own(pair.background);
+  if (!canvas || !fg || !bg) return null;
+  const background = blend(bg, canvas);
+  return contrastRatio(blend(fg, background), background);
+}
+
+/**
  * The contrast a color would reach where the token is used: with the first rule that names it,
- * as the foreground or the background, drawn over the page as the browser draws it.
+ * as the foreground or the background.
  */
 export function stepContrast(
   build: BuildResult,
@@ -249,13 +273,7 @@ export function stepContrast(
   const rule =
     CONTRAST_RULES.find((r) => r.foreground === path) ??
     CONTRAST_RULES.find((r) => r.background === path);
-  const canvas = colorIn(build, "color.bg.canvas", mode);
-  if (!rule || !canvas || !isHex(candidate)) return null;
-  const own = parseHex(candidate);
-  const asForeground = rule.foreground === path;
-  const other = colorIn(build, asForeground ? rule.background : rule.foreground, mode);
-  if (!other) return null;
-  const background = blend(asForeground ? other : own, canvas);
-  const foreground = blend(asForeground ? own : other, background);
-  return { ratio: contrastRatio(foreground, background), minimum: rule.minimum };
+  if (!rule || !isHex(candidate)) return null;
+  const ratio = pairRatio(build, rule, mode, { path, color: candidate });
+  return ratio === null ? null : { ratio, minimum: rule.minimum };
 }

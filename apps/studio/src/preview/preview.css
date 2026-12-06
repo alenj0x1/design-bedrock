@@ -302,6 +302,18 @@ svg.i {
   }
 }
 
+.pv-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pv-mark {
+  position: absolute;
+  /* A system color, not the theme's: the theme's own text may be the color that fails. */
+  border: 2px dashed CanvasText;
+  border-radius: calc(var(--bd-control-radius) + 4px);
+}
+
 button,
 input {
   appearance: none;

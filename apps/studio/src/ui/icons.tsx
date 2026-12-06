@@ -34,3 +34,6 @@ export const Warning = () => <Icon d="M12 4 2.8 19.5h18.4L12 4M12 10v4M12 16.8v.
 export const Reset = () => <Icon d="M4 4v5h5M4.6 15a8 8 0 1 0 1.4-8.4L4 9" />;
 export const Contrast = () => <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18" />;
 export const Layers = () => <Icon d="m12 3 9 5-9 5-9-5 9-5M3 13l9 5 9-5" />;
+export const Eye = () => (
+  <Icon d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
+);

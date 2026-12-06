@@ -192,6 +192,7 @@ export function App(props: {
             view={view}
             onView={setView}
             mode={mode}
+            onMode={setMode}
             reducedMotion={reducedMotion}
             onApplied={setBuildMs}
           />
