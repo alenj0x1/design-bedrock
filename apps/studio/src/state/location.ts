@@ -51,8 +51,10 @@ export async function readTheme(
   }
 }
 
-export async function writeFragment(doc: ThemeDoc, view: Required<FragmentView>): Promise<string> {
+/** The fragment of a link to this theme; with a view, it also opens that view, mode and language. */
+export async function writeFragment(doc: ThemeDoc, view?: Required<FragmentView>): Promise<string> {
   const param = await encodeLink({ theme: doc });
+  if (!view) return `#${param}`;
   const shown = view.view === "components" ? "" : `&v=${view.view}`;
   return `#${param}${shown}&m=${view.mode}&l=${view.lang}`;
 }

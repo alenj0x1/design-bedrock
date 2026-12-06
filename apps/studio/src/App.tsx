@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { ExportDialog, type ExportTab } from "./ExportDialog.tsx";
 import { format, I18n, type Lang, MESSAGES } from "./i18n/index.ts";
 import { Panel } from "./panel/Panel.tsx";
 import { Stage } from "./Stage.tsx";
@@ -130,18 +131,27 @@ export function App(props: {
     return () => window.removeEventListener("keydown", onKey);
   }, [store]);
 
-  const share = useCallback(async () => {
-    try {
-      const fragment = await writeFragment(store.getState().doc, { view, mode, lang });
-      const url = new URL(location.href);
-      url.hash = fragment;
-      await navigator.clipboard.writeText(url.href);
-      history.replaceState(null, "", fragment);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [store, view, mode, lang]);
+  const [exporting, setExporting] = useState(false);
+  const [exportTab, setExportTab] = useState<ExportTab>("theme");
+  const openExport = useCallback((tab?: ExportTab) => {
+    if (tab) setExportTab(tab);
+    setExporting(true);
+  }, []);
+
+  // E opens Export on its last tab and L opens it on the link, unless the person is typing.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], dialog")) return;
+      const key = event.key.toLowerCase();
+      if (key !== "e" && key !== "l") return;
+      event.preventDefault();
+      openExport(key === "l" ? "link" : undefined);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openExport]);
 
   const failed = build?.contrast.filter((r) => !r.pass).length ?? 0;
   const checks = build?.contrast.length ?? 0;
@@ -156,7 +166,8 @@ export function App(props: {
         mode={mode}
         onMode={setMode}
         onLang={setLang}
-        onShare={share}
+        onShare={() => openExport("link")}
+        onExport={() => openExport()}
       />
       <main className="main">
         <Panel
@@ -206,6 +217,21 @@ export function App(props: {
           </footer>
         </div>
       </main>
+      <ExportDialog
+        open={exporting}
+        tab={exportTab}
+        onTab={setExportTab}
+        onClose={() => setExporting(false)}
+        onReview={() => {
+          setExporting(false);
+          setView("contrast");
+        }}
+        doc={state.doc}
+        build={build}
+        view={view}
+        mode={mode}
+        lang={lang}
+      />
     </I18n.Provider>
   );
 }

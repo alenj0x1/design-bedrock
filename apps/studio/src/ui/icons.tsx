@@ -37,3 +37,11 @@ export const Layers = () => <Icon d="m12 3 9 5-9 5-9-5 9-5M3 13l9 5 9-5" />;
 export const Eye = () => (
   <Icon d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
 );
+export const Download = () => <Icon d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />;
+export const FileIcon = () => (
+  <Icon d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5M14 3v5h5" />
+);
+export const Copy = () => (
+  <Icon d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V9M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4" />
+);
+export const Lock = () => <Icon d="M6 11h12v10H6V11M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" />;
