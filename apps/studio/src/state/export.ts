@@ -4,8 +4,7 @@ import type { ThemeDoc } from "./theme-doc.ts";
 // What the Export dialog hands out. Pure, so every escape is tested alone.
 
 /** The published theme schema. An exported file always names this one, never the theme's own. */
-export const THEME_SCHEMA_URL =
-  "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json";
+export const THEME_SCHEMA_URL = "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json";
 
 export interface ExportFile {
   name: string;

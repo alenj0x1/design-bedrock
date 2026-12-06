@@ -15,8 +15,7 @@ import { PALETTE_STEPS } from "./palette.ts";
 import { COLOR_ROLES, parseTheme } from "./theme.ts";
 import { MODES, type TokenSet } from "./token-set.ts";
 
-export const THEME_SCHEMA_ID =
-  "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json";
+export const THEME_SCHEMA_ID = "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json";
 
 type JsonSchema = Record<string, unknown>;
 

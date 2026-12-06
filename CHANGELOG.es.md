@@ -6,7 +6,7 @@ Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Kee
 
 Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
-## Sin publicar
+## [Sin publicar]
 
 ### Añadido
 
@@ -15,6 +15,10 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 - Studio: una vista Tokens que lista cada token por grupo con su nombre en palabras y su variable CSS, marca y restablece los cambiados, edita tamaños y duraciones en px o ms, y elige el paso de paleta de cada color en claro y oscuro con el contraste de cada paso; una vista Contraste con los 149 pares en ambos modos, proporciones cortadas a un decimal y un filtro para los pares que no llegan; búsqueda en ambas vistas; y deslizadores que muestran Personalizado cuando sus tokens se editaron a mano.
 - Studio: arreglos de contraste en un clic que llevan un color al paso de paleta más cercano que pasa sin romper otro par, comprobados con la compilación real, y un botón Ver que marca en la vista previa los elementos que afecta un par que falla, en el modo donde falla.
 - Studio: un diálogo Exportar con el archivo de tema (con el `$schema` publicado y un nombre de archivo hecho con el nombre del tema), `tokens.css`, el comando y el CSS para usarlos, y un enlace que puede llevar la vista actual, cada uno con Copiar y Descargar; su pie dice si pasa la compilación estricta de contraste. Compartir y Exportar en la barra superior, y las teclas E y L.
+
+### Cambiado
+
+- El esquema de los temas pasa a https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, el `$id` del esquema. El esquema de los enlaces cambia igual, a https://designbedrock.alenj.dev/schemas/link.v1.schema.json. La dirección anterior en github.io redirige a esta.
 
 ## [0.1.0] - 2026-12-06
 

@@ -57,7 +57,7 @@ El tema incluido está listo para importar:
 }
 ```
 
-Agrega `"$schema": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"` y tu editor completa y revisa el archivo mientras escribes.
+Agrega `"$schema": "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json"` y tu editor completa y revisa el archivo mientras escribes.
 
 **2. Compílalo:**
 
