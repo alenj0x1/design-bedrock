@@ -1,0 +1,257 @@
+[English](README.md) | Español
+
+<h1 align="center">design-bedrock</h1>
+
+<p align="center">Un sistema de diseño sobrio y neutral que se adapta a cualquier proyecto: tokens de diseño y temas que ajustas con unos pocos colores.</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licencia: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+</p>
+
+## Qué hace
+
+- **Tokens de diseño en el formato del W3C.** Paletas, espaciado, radios, tamaños de controles, capas, tipografía, movimiento y tokens semánticos para fondos, bordes, texto, controles, capas flotantes y foco, escritos en el [Design Tokens Format Module 2025.10](https://www.designtokens.org/tr/2025.10/format/). Cada token semántico dice dónde se usa y qué contraste garantiza.
+- **Un tema es un archivo JSON pequeño.** Cuatro colores semilla (acento, peligro, advertencia y éxito) generan paletas completas en OKLCH. Cualquier token se puede cambiar, y los colores pueden ser distintos en modo claro y oscuro.
+- **El color de tu marca, exacto.** Cuando un color semilla tiene el contraste suficiente para rellenar un botón, se usa tal cual, con los estados al pasar el mouse y al presionar construidos a partir de él. Si no lo tiene, en ese modo toma su lugar el paso de la paleta con el contraste correcto.
+- **Claro y oscuro con una sola hoja de estilos.** Los colores siguen al sistema con `light-dark()`, y `data-bd-mode="light"` o `"dark"` fuerza un modo en cualquier elemento.
+- **Respeta los ajustes de cada persona.** Más contraste (`prefers-contrast: more`), movimiento reducido (`prefers-reduced-motion`) y colores forzados como el alto contraste de Windows (`forced-colors`) son parte de los tokens.
+- **Variables CSS simples.** Cada token es una variable `--bd-*` dentro de la capa de cascada `bedrock.tokens`, así tus propios estilos ganan sin `!important`.
+- **Accesible desde el inicio.** Cada compilación revisa 149 pares de colores contra el contraste de WCAG 2.2 en ambos modos. El texto principal llega a 7:1, y los pasos de las paletas mantienen el mismo contraste sea cual sea el tono de la semilla.
+- **Funciona en cualquier lado.** El compilador es TypeScript sin acceso al sistema de archivos, así que corre en Node y en el navegador. Una CLI escribe `tokens.css` y `tokens.json`.
+- **Pensado para editores y agentes.** El JSON Schema se genera a partir de los tokens, así los editores completan la ruta de cada token, su tipo y los alias que acepta. Un valor inválido falla con un mensaje que nombra el token y dice qué escribir en su lugar, y los colores semilla que se parecen o se leen como gris generan avisos.
+
+## Requisitos
+
+- Node.js 24 o posterior
+- pnpm 12 (para compilar desde el código)
+
+## Instalación
+
+Los paquetes todavía no están en npm. Compílalos desde este repositorio:
+
+```sh
+pnpm install
+pnpm build
+```
+
+El paquete queda en `packages/tokens/dist`, con el tema incluido en `packages/tokens/dist/tokens.css`.
+
+## Inicio rápido
+
+**1. Describe tu tema** en un archivo como `acme.theme.json`:
+
+```json
+{
+  "name": "Acme",
+  "colors": { "accent": "#7c3aed" },
+  "tokens": {
+    "radius": { "md": { "$value": { "value": 6, "unit": "px" } } }
+  },
+  "modes": {
+    "light": { "color": { "bg": { "canvas": { "$value": "{palette.gray.0}" } } } }
+  }
+}
+```
+
+Agrega `"$schema"` con la ruta a `packages/tokens/schema/theme.v1.schema.json` y tu editor completa y revisa el archivo mientras escribes.
+
+**2. Compílalo** desde la carpeta del repositorio:
+
+```sh
+node packages/tokens/dist/cli.js --theme acme.theme.json --out acme --strict
+```
+
+```
+Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/acme
+```
+
+**3. Usa las variables:**
+
+```css
+@import "./acme/tokens.css";
+
+.button {
+  height: var(--bd-control-md-height);
+  padding-inline: var(--bd-control-md-padding-x);
+  font-size: var(--bd-control-md-font-size);
+  border-radius: var(--bd-control-radius);
+  background: var(--bd-color-accent-solid);
+  color: var(--bd-color-accent-on-solid);
+}
+
+.button:hover {
+  background: var(--bd-color-accent-solid-hover);
+}
+
+.button:active {
+  background: var(--bd-color-accent-solid-active);
+}
+
+.button:focus-visible {
+  outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+  outline-offset: var(--bd-focus-ring-offset);
+}
+```
+
+```html
+<section data-bd-mode="dark">Siempre oscuro, diga lo que diga el sistema.</section>
+```
+
+**Desde código**, en Node o en el navegador:
+
+```js
+import { buildTheme } from "@design-bedrock/tokens";
+
+const { css, json, contrast, warnings } = buildTheme({
+  name: "Acme",
+  colors: { accent: "#7c3aed" },
+});
+```
+
+Un tema inválido lanza un `TokenError` que nombra la ruta y cómo corregirla:
+
+```
+color.text.mutted: is not a token that modes.light can change; did you mean color.text.muted?
+color.text.muted: a color is an object, not text: write {"colorSpace":"srgb","components":[0.3333,0.3333,0.3333],"hex":"#555555"}
+```
+
+Los resultados de contraste y los avisos se devuelven, no se lanzan.
+
+## CLI
+
+```
+bedrock-tokens [--theme <file>] [--out <dir>] [--selector <css>] [--strict]
+bedrock-tokens --list [<path>] [--theme <file>]
+```
+
+| Opción             | Qué hace                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `--theme <file>`   | El tema que se compila (por defecto, el tema incluido)                                                   |
+| `--out <dir>`      | Dónde se escriben `tokens.css` y `tokens.json` (por defecto, la carpeta actual)                          |
+| `--selector <css>` | El elemento que guarda las variables (por defecto, `:root`), ver [Temas con alcance](#temas-con-alcance) |
+| `--strict`         | No escribe nada y falla cuando un par de colores no llega a su contraste                                 |
+| `--list [<path>]`  | Muestra todos los tokens, o los que están bajo una ruta, y no escribe nada                               |
+
+Sin `--strict`, los pares que no llegan a su contraste se muestran como advertencias y los archivos se escriben igual.
+
+```
+$ node packages/tokens/dist/cli.js --list color.text
+Variable                     Type   Value (light / dark)  Description
+--bd-color-text-default      color  #1f1f1f / #ededed     Body text, headings and labels: 7:1 on ca…
+--bd-color-text-inverse      color  #ffffff / #1f1f1f     Text and icons on bg.inverse, in tooltips…
+--bd-color-text-muted        color  #6b6b6b / #a3a3a3     Hints, captions, timestamps and keyboard…
+--bd-color-text-placeholder  color  #6b6b6b / #8c8c8c     Placeholder text inside fields: 4.5:1 on…
+--bd-color-text-secondary    color  #5c5c5c / #bcbcbc     Supporting text such as descriptions and…
+```
+
+## Temas
+
+| Campo                       | Contenido                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                      | De 1 a 80 caracteres, se escribe en los archivos generados                                                                             |
+| `version`                   | `1` (opcional)                                                                                                                         |
+| `$schema`                   | Ruta o dirección del esquema de temas (opcional)                                                                                       |
+| `colors`                    | Colores semilla (`#rgb` o `#rrggbb`) para `accent`, `danger`, `warning` y `success`. Un rol que falta usa la semilla del tema incluido |
+| `tokens`                    | Un árbol DTCG que cambia tokens comunes a ambos modos                                                                                  |
+| `modes.light`, `modes.dark` | Un árbol DTCG que cambia tokens de color en un modo                                                                                    |
+
+Los cambios solo aplican a tokens que existen, y cada valor debe corresponder al tipo del token. Un valor puede ser literal o un alias como `{palette.gray.900}`. Un token también puede definir en qué se convierte con cada preferencia, en `$extensions["dev.design-bedrock"]`: `contrastMore`, `reducedMotion` (un literal o un alias del mismo tipo) y `forcedColors` (un color del sistema de CSS como `CanvasText`).
+
+Un archivo de tema pesa como máximo 256 KiB, y cada árbol de tokens tiene como máximo 2000 tokens y grupos.
+
+El esquema está en [`packages/tokens/schema/theme.v1.schema.json`](packages/tokens/schema/theme.v1.schema.json) y se exporta como `@design-bedrock/tokens/theme.v1.schema.json`.
+
+### Temas con alcance
+
+`--selector .brand-b` (o `buildTheme(theme, { selector: ".brand-b" })`) define las variables en los elementos que coinciden en lugar de `:root`, así dos temas pueden compartir una página. El selector solo admite letras, dígitos, espacios y `_ . # : * > + ~ , = ^ $ | ( ) [ ] -`; los valores de atributo van sin comillas, como en `[data-theme=acme]`.
+
+Un alias se calcula en el elemento donde se declara. Cambiar `--bd-palette-accent-600` a mano en un elemento no cambia `--bd-color-accent-solid` ahí, porque esa variable se calculó en `:root`. Para cambiar los colores de una parte de la página, compila un tema con alcance.
+
+## Tokens
+
+| Grupo                                                         | Tokens                                                                                                                                                                                                            |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `palette.gray`                                                | 18 pasos neutros, de 0 (blanco) a 950                                                                                                                                                                             |
+| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 pasos cada una, de 50 a 950, generados con las semillas del tema, más la semilla misma y sus estados `seed-darker`, `seed-darkest`, `seed-lighter` y `seed-lightest`                                           |
+| `space`                                                       | De 0 a 16, de 0 a 4rem en una cuadrícula de 4px                                                                                                                                                                   |
+| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                                            |
+| `size.control`, `border-width`                                | Alturas de control `sm`, `md` y `lg`; líneas `thin` y `thick`                                                                                                                                                     |
+| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                                         |
+| `font`                                                        | Familias (`sans`, `mono`), tamaños (`xs` a `5xl`), pesos (`regular` a `bold`) y altos de línea                                                                                                                    |
+| `duration`, `easing`, `motion`                                | Tiempos, curvas (`standard`, `enter`, `exit`), distancias de deslizamiento (`sm`, `md`, `lg`) y la escala desde la que crecen las capas flotantes                                                                 |
+| `color.bg`                                                    | `canvas`, `surface`, `subtle` con sus estados al pasar el mouse y al presionar, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                                |
+| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                                                   |
+| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                                         |
+| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; el acento suma `indicator`, `indicator-hover`, `indicator-active` y `on-indicator`                     |
+| `color.focus-ring`, `focus`                                   | El color, el grosor y la separación del anillo de foco                                                                                                                                                            |
+| `control`                                                     | Radio y grosor de línea de todos los controles, y alto, relleno lateral, separación, tamaño de letra y de ícono para `sm`, `md` y `lg`; `touch-font-size`, el texto más chico de los campos en pantallas táctiles |
+| `surface`, `opacity`                                          | Radio y relleno de tarjetas y paneles; la opacidad de los controles deshabilitados                                                                                                                                |
+
+La variable CSS de un token es su ruta con guiones y el prefijo `--bd-`: `color.bg.canvas` es `--bd-color-bg-canvas`.
+
+### Contraste
+
+Cada compilación revisa, en modo claro y oscuro:
+
+- el texto principal a 7:1 sobre todos los fondos donde se lee (WCAG 1.4.6);
+- el texto secundario, tenue, de marcador, inverso y de cada rol a 4.5:1 sobre los fondos donde se usa, y el texto sobre colores sólidos a 4.5:1 sobre el color y sus estados al pasar el mouse y al presionar (WCAG 1.4.3);
+- el anillo de foco, los bordes de los controles, los bordes fuertes y de rol y el indicador de acento a 3:1 contra todos los fondos donde van controles; el anillo de foco, el borde al pasar el mouse y el indicador en cada estado también sobre filas que se iluminan al pasar el mouse o al elegirlas; y las marcas de check a 3:1 sobre el indicador en cada estado (WCAG 1.4.11).
+
+El texto sobre un color sólido es blanco o el paso más oscuro de su rol, el que se lea mejor en los tres estados, salvo que el tema lo defina.
+
+### Preferencias
+
+| Media query                      | Qué cambia                                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `prefers-contrast: more`         | El texto secundario, tenue y de marcador y todos los bordes se oscurecen o aclaran, y las líneas finas engrosan   |
+| `prefers-reduced-motion: reduce` | Las distancias de deslizamiento pasan a 0 y las capas flotantes dejan de crecer; los fundidos mantienen su tiempo |
+| `forced-colors: active`          | Fondos, texto, bordes, el anillo de foco y el acento usan colores del sistema                                     |
+
+## API
+
+```js
+import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-bedrock/tokens";
+```
+
+| Export                                                                   | Qué hace                                                                                                  |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `buildTheme(theme?, options?)`                                           | Compila un tema: `css`, `json`, los resultados de `contrast`, `warnings`, el `theme` leído y sus `tokens` |
+| `parseTheme(value)`                                                      | Valida un tema y lanza un `TokenError` si es inválido                                                     |
+| `themeSchema(tokens?)`                                                   | El JSON Schema de los temas, generado a partir de los tokens                                              |
+| `tokenCatalog(json)`, `formatCatalog(entries, options?)`                 | Cada token con su variable, tipo, valores y descripción, como datos o como texto alineado                 |
+| `stringifyJson(value)`                                                   | JSON seguro para poner dentro de HTML                                                                     |
+| `parseHex`, `toHex`, `contrastRatio`, `rgbToOklch`, `oklchToSrgbInGamut` | Funciones de color                                                                                        |
+| `COLOR_ROLES`, `MODES`, `CONTRAST_RULES`, `DEFAULT_THEME`, `TokenError`  | Constantes y la clase de error                                                                            |
+
+`@design-bedrock/tokens/internal` exporta todos los módulos, para herramientas que necesitan los pasos de más bajo nivel. Puede cambiar en cualquier versión.
+
+## Desarrollo
+
+```sh
+pnpm install
+pnpm check                      # lint, tipos, pruebas y la compilación estricta
+pnpm test
+pnpm build
+pnpm -C packages/tokens schema  # regenera el esquema de temas después de cambiar tokens
+```
+
+```
+packages/tokens/
+  src/tokens/   tokens fuente (DTCG)
+  src/themes/   el tema incluido
+  src/          paletas, temas, escritura de CSS y JSON, contraste, esquema, CLI
+  schema/       JSON Schema de los temas (generado)
+  scripts/      generador del esquema
+  test/
+```
+
+## Créditos
+
+- Formato de tokens: [Design Tokens Community Group](https://www.designtokens.org/) (W3C).
+- Matemática de color: el [espacio de color OKLab](https://bottosson.github.io/posts/oklab/) de Björn Ottosson.
+
+Los paquetes no tienen dependencias en tiempo de ejecución.
+
+## Licencia
+
+[Licencia Apache 2.0](LICENSE). Si redistribuyes design-bedrock o una obra basada en él, incluye el archivo [NOTICE](NOTICE). Si lo usas en un producto o proyecto, agradecemos mucho una mención con un enlace a este repositorio: ayuda a que otras personas lo conozcan.

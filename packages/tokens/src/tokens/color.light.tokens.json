@@ -1,0 +1,419 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$description": "Page background, behind everything else. It must be opaque: contrast is measured over it. Default text reaches 7:1 on it, secondary and muted text 4.5:1.",
+        "$value": "{palette.gray.50}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Canvas"
+          }
+        }
+      },
+      "surface": {
+        "$description": "Cards, panels and dialogs that sit on the canvas. Default text reaches 7:1 on it, secondary and muted text 4.5:1.",
+        "$value": "{palette.gray.0}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Canvas"
+          }
+        }
+      },
+      "subtle": {
+        "$description": "Quiet fills: table headers, code blocks, ghost buttons and tabs. Default text reaches 7:1 on it, secondary and muted text 4.5:1.",
+        "$value": "{palette.gray.100}"
+      },
+      "subtle-hover": {
+        "$description": "Hover state of bg.subtle and of rows, menu items and ghost buttons. Default text reaches 7:1 on it, secondary and muted text 4.5:1.",
+        "$value": "{palette.gray.150}"
+      },
+      "subtle-active": {
+        "$description": "Pressed state of bg.subtle and of rows, menu items and ghost buttons. Default text reaches 7:1 on it and secondary text 4.5:1; muted text is not checked on it.",
+        "$value": "{palette.gray.200}"
+      },
+      "field": {
+        "$description": "Inside text fields, selects and other inputs. Default text reaches 7:1 on it, placeholder text 4.5:1, and border.control and the focus ring 3:1.",
+        "$value": "{palette.gray.0}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Field"
+          }
+        }
+      },
+      "overlay": {
+        "$description": "Menus, popovers and other layers that float above the page. Default text reaches 7:1 on it, secondary, muted and role text 4.5:1, and control outlines 3:1.",
+        "$value": "{palette.gray.0}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Canvas"
+          }
+        }
+      },
+      "scrim": {
+        "$description": "Translucent layer behind modal dialogs that dims the page. It carries no text of its own.",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.4,
+          "hex": "#000000"
+        }
+      },
+      "inverse": {
+        "$description": "Tooltips and toasts, drawn in the opposite scheme so they stand out from the page. Text on it uses text.inverse, which reaches 4.5:1.",
+        "$value": "{palette.gray.900}"
+      },
+      "selected": {
+        "$description": "Selected rows, options and list items, tinted with the accent. Default text reaches 7:1 on it, secondary and muted text 4.5:1. Forced colors turn it into Canvas, so a selection also needs a mark drawn with accent.indicator.",
+        "$value": "{palette.accent.100}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Canvas"
+          }
+        }
+      }
+    },
+    "border": {
+      "default": {
+        "$description": "Dividers and the edges of cards and panels. Decorative: it is never the only cue of a control, so it has no minimum contrast. It darkens when the reader asks for more contrast.",
+        "$value": "{palette.gray.200}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "CanvasText",
+            "contrastMore": "{palette.gray.450}"
+          }
+        }
+      },
+      "strong": {
+        "$description": "Edges that need more weight, such as a table header or a toolbar: at least as far from the background as border.control, so 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.gray.500}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "CanvasText",
+            "contrastMore": "{palette.gray.600}"
+          }
+        }
+      },
+      "control": {
+        "$description": "Outline of fields, checkboxes, radios and other controls: 3:1 against canvas, surface, subtle, field and overlay, so a control can be found. Inside rows that light up on hover or selection, controls use border.control-hover.",
+        "$value": "{palette.gray.450}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "ButtonBorder",
+            "contrastMore": "{palette.gray.600}"
+          }
+        }
+      },
+      "control-hover": {
+        "$description": "Outline of fields and other controls on hover, and of controls inside rows that light up on hover or selection: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected.",
+        "$value": "{palette.gray.500}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "ButtonBorder",
+            "contrastMore": "{palette.gray.700}"
+          }
+        }
+      }
+    },
+    "text": {
+      "default": {
+        "$description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and accent.soft (autofilled fields).",
+        "$value": "{palette.gray.900}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "CanvasText"
+          }
+        }
+      },
+      "secondary": {
+        "$description": "Supporting text such as descriptions and table cells: 4.5:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay and selected.",
+        "$value": "{palette.gray.600}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "CanvasText",
+            "contrastMore": "{palette.gray.700}"
+          }
+        }
+      },
+      "muted": {
+        "$description": "Hints, captions, timestamps and keyboard shortcuts: 4.5:1 on canvas, surface, subtle, subtle-hover, field, overlay and selected.",
+        "$value": "{palette.gray.500}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "GrayText",
+            "contrastMore": "{palette.gray.600}"
+          }
+        }
+      },
+      "placeholder": {
+        "$description": "Placeholder text inside fields: 4.5:1 on bg.field. Never use it as a label: it disappears as soon as someone types.",
+        "$value": "{palette.gray.500}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "GrayText",
+            "contrastMore": "{palette.gray.600}"
+          }
+        }
+      },
+      "inverse": {
+        "$description": "Text and icons on bg.inverse, in tooltips and toasts: 4.5:1 on it.",
+        "$value": "{palette.gray.0}"
+      }
+    },
+    "focus-ring": {
+      "$description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected, so focus is always visible.",
+      "$value": "{palette.accent.600}",
+      "$extensions": {
+        "dev.design-bedrock": {
+          "forcedColors": "Highlight"
+        }
+      }
+    },
+    "accent": {
+      "solid": {
+        "$description": "Fill of the main action and of accent badges. Text on it uses accent.on-solid, which reaches 4.5:1.",
+        "$value": "{palette.accent.600}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "solid-hover": {
+        "$description": "Fill of accent solid controls on hover: darker than solid in light mode, lighter in dark mode. accent.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.accent.700}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "solid-active": {
+        "$description": "Fill of accent solid controls while pressed, one step further from solid than the hover. accent.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.accent.800}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "on-solid": {
+        "$description": "Text and icons on accent.solid, solid-hover and solid-active: 4.5:1 on all three. The theme picks it from white and a dark step, whichever reads best.",
+        "$value": "{palette.gray.0}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "HighlightText"
+          }
+        }
+      },
+      "soft": {
+        "$description": "Quiet accent fill for soft buttons, badges and callouts. accent.text reaches 4.5:1 on it.",
+        "$value": "{palette.accent.100}"
+      },
+      "soft-hover": {
+        "$description": "Fill of accent soft controls on hover. accent.text reaches 4.5:1 on it.",
+        "$value": "{palette.accent.150}"
+      },
+      "soft-active": {
+        "$description": "Fill of accent soft controls while pressed. accent.text reaches 4.5:1 on it.",
+        "$value": "{palette.accent.200}"
+      },
+      "text": {
+        "$description": "Accent text and icons, such as links: 4.5:1 on canvas, surface, subtle, overlay and the accent soft fills.",
+        "$value": "{palette.accent.700}"
+      },
+      "border": {
+        "$description": "Outline of accent outlined buttons and callouts: 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.accent.500}"
+      },
+      "indicator": {
+        "$description": "Checked checkboxes and radios, the selected tab line, progress bars and switches that are on: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected.",
+        "$value": "{palette.accent.600}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "indicator-hover": {
+        "$description": "accent.indicator under the pointer, a step further from the page (darker in light mode, lighter in dark mode): 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected.",
+        "$value": "{palette.accent.700}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "indicator-active": {
+        "$description": "accent.indicator while pressed, two steps further from the page (darker in light mode, lighter in dark mode): 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected.",
+        "$value": "{palette.accent.800}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "Highlight"
+          }
+        }
+      },
+      "on-indicator": {
+        "$description": "Check marks, dots and thumbs drawn on accent.indicator and its hover and active states: 3:1 against each. Picked automatically unless the theme sets it.",
+        "$value": "{palette.gray.0}",
+        "$extensions": {
+          "dev.design-bedrock": {
+            "forcedColors": "HighlightText"
+          }
+        }
+      }
+    },
+    "danger": {
+      "solid": {
+        "$description": "Fill of destructive buttons and error badges. Text on it uses danger.on-solid, which reaches 4.5:1.",
+        "$value": "{palette.danger.600}"
+      },
+      "solid-hover": {
+        "$description": "Fill of danger solid controls on hover: darker than solid in light mode, lighter in dark mode. danger.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.danger.700}"
+      },
+      "solid-active": {
+        "$description": "Fill of danger solid controls while pressed, one step further from solid than the hover. danger.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.danger.800}"
+      },
+      "on-solid": {
+        "$description": "Text and icons on danger.solid, solid-hover and solid-active: 4.5:1 on all three. The theme picks it from white and a dark step, whichever reads best.",
+        "$value": "{palette.gray.0}"
+      },
+      "soft": {
+        "$description": "Quiet danger fill for error callouts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it.",
+        "$value": "{palette.danger.100}"
+      },
+      "soft-hover": {
+        "$description": "Fill of danger soft controls on hover. danger.text reaches 4.5:1 on it.",
+        "$value": "{palette.danger.150}"
+      },
+      "soft-active": {
+        "$description": "Fill of danger soft controls while pressed. danger.text reaches 4.5:1 on it.",
+        "$value": "{palette.danger.200}"
+      },
+      "text": {
+        "$description": "Error messages and destructive menu items: 4.5:1 on canvas, surface, subtle, overlay and the danger soft fills.",
+        "$value": "{palette.danger.700}"
+      },
+      "border": {
+        "$description": "Outline of invalid fields, error callouts and outlined destructive buttons: 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.danger.500}"
+      }
+    },
+    "warning": {
+      "solid": {
+        "$description": "Fill of warning badges and buttons that call for caution. Text on it uses warning.on-solid, which reaches 4.5:1.",
+        "$value": "{palette.warning.600}"
+      },
+      "solid-hover": {
+        "$description": "Fill of warning solid controls on hover: darker than solid in light mode, lighter in dark mode. warning.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.warning.700}"
+      },
+      "solid-active": {
+        "$description": "Fill of warning solid controls while pressed, one step further from solid than the hover. warning.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.warning.800}"
+      },
+      "on-solid": {
+        "$description": "Text and icons on warning.solid, solid-hover and solid-active: 4.5:1 on all three. The theme picks it from white and a dark step, whichever reads best.",
+        "$value": "{palette.gray.0}"
+      },
+      "soft": {
+        "$description": "Quiet warning fill for callouts and badges. warning.text reaches 4.5:1 on it.",
+        "$value": "{palette.warning.100}"
+      },
+      "soft-hover": {
+        "$description": "Fill of warning soft controls on hover. warning.text reaches 4.5:1 on it.",
+        "$value": "{palette.warning.150}"
+      },
+      "soft-active": {
+        "$description": "Fill of warning soft controls while pressed. warning.text reaches 4.5:1 on it.",
+        "$value": "{palette.warning.200}"
+      },
+      "text": {
+        "$description": "Warning messages and icons: 4.5:1 on canvas, surface, subtle, overlay and the warning soft fills.",
+        "$value": "{palette.warning.700}"
+      },
+      "border": {
+        "$description": "Outline of warning callouts and of fields that need attention: 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.warning.500}"
+      }
+    },
+    "success": {
+      "solid": {
+        "$description": "Fill of success badges and confirming buttons. Text on it uses success.on-solid, which reaches 4.5:1.",
+        "$value": "{palette.success.600}"
+      },
+      "solid-hover": {
+        "$description": "Fill of success solid controls on hover: darker than solid in light mode, lighter in dark mode. success.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.success.700}"
+      },
+      "solid-active": {
+        "$description": "Fill of success solid controls while pressed, one step further from solid than the hover. success.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.success.800}"
+      },
+      "on-solid": {
+        "$description": "Text and icons on success.solid, solid-hover and solid-active: 4.5:1 on all three. The theme picks it from white and a dark step, whichever reads best.",
+        "$value": "{palette.gray.0}"
+      },
+      "soft": {
+        "$description": "Quiet success fill for confirmation callouts and badges. success.text reaches 4.5:1 on it.",
+        "$value": "{palette.success.100}"
+      },
+      "soft-hover": {
+        "$description": "Fill of success soft controls on hover. success.text reaches 4.5:1 on it.",
+        "$value": "{palette.success.150}"
+      },
+      "soft-active": {
+        "$description": "Fill of success soft controls while pressed. success.text reaches 4.5:1 on it.",
+        "$value": "{palette.success.200}"
+      },
+      "text": {
+        "$description": "Confirmation messages and icons: 4.5:1 on canvas, surface, subtle, overlay and the success soft fills.",
+        "$value": "{palette.success.700}"
+      },
+      "border": {
+        "$description": "Outline of success callouts and of fields that passed a check: 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.success.500}"
+      }
+    },
+    "neutral": {
+      "solid": {
+        "$description": "Fill of strong buttons and badges that carry no meaning of their own. Text on it uses neutral.on-solid, which reaches 4.5:1.",
+        "$value": "{palette.gray.800}"
+      },
+      "solid-hover": {
+        "$description": "Fill of neutral solid controls on hover: darker than solid in light mode, lighter in dark mode. neutral.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.gray.900}"
+      },
+      "solid-active": {
+        "$description": "Fill of neutral solid controls while pressed, one step further from solid than the hover. neutral.on-solid reaches 4.5:1 on it.",
+        "$value": "{palette.gray.950}"
+      },
+      "on-solid": {
+        "$description": "Text and icons on neutral.solid, solid-hover and solid-active: 4.5:1 on all three. The theme picks it from white and a dark step, whichever reads best.",
+        "$value": "{palette.gray.0}"
+      },
+      "soft": {
+        "$description": "Quiet gray fill for secondary buttons, tags and badges. neutral.text reaches 4.5:1 on it.",
+        "$value": "{palette.gray.100}"
+      },
+      "soft-hover": {
+        "$description": "Fill of neutral soft controls on hover. neutral.text reaches 4.5:1 on it.",
+        "$value": "{palette.gray.150}"
+      },
+      "soft-active": {
+        "$description": "Fill of neutral soft controls while pressed. neutral.text reaches 4.5:1 on it.",
+        "$value": "{palette.gray.200}"
+      },
+      "text": {
+        "$description": "Text and icons of neutral buttons, tags and badges: 4.5:1 on canvas, surface, subtle, overlay and the neutral soft fills.",
+        "$value": "{palette.gray.700}"
+      },
+      "border": {
+        "$description": "Outline of neutral outlined buttons and tags: 3:1 against canvas, surface, subtle, field and overlay.",
+        "$value": "{palette.gray.450}"
+      }
+    }
+  }
+}

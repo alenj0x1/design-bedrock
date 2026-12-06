@@ -1,0 +1,165 @@
+{
+  "control": {
+    "$type": "dimension",
+    "sm": {
+      "height": {
+        "$description": "Height of small buttons, fields and selects, so small controls line up in a row.",
+        "$value": "{size.control.sm}"
+      },
+      "padding-x": {
+        "$description": "Space between the side edges and the content of small controls.",
+        "$value": "{space.2}"
+      },
+      "gap": {
+        "$description": "Space between an icon and the label in small controls.",
+        "$value": "{space.1}"
+      },
+      "font-size": {
+        "$description": "Size of the label or value in small controls.",
+        "$value": "{font.size.sm}"
+      },
+      "icon-size": {
+        "$description": "Size of icons in small controls.",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        }
+      }
+    },
+    "md": {
+      "height": {
+        "$description": "Height of default buttons, fields and selects, so controls line up in a row.",
+        "$value": "{size.control.md}"
+      },
+      "padding-x": {
+        "$description": "Space between the side edges and the content of default controls.",
+        "$value": "{space.3}"
+      },
+      "gap": {
+        "$description": "Space between an icon and the label in default controls.",
+        "$value": "{space.2}"
+      },
+      "font-size": {
+        "$description": "Size of the label or value in default controls.",
+        "$value": "{font.size.md}"
+      },
+      "icon-size": {
+        "$description": "Size of icons in default controls.",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      }
+    },
+    "lg": {
+      "height": {
+        "$description": "Height of large buttons, fields and selects, so large controls line up in a row.",
+        "$value": "{size.control.lg}"
+      },
+      "padding-x": {
+        "$description": "Space between the side edges and the content of large controls.",
+        "$value": "{space.4}"
+      },
+      "gap": {
+        "$description": "Space between an icon and the label in large controls.",
+        "$value": "{space.2}"
+      },
+      "font-size": {
+        "$description": "Size of the label or value in large controls.",
+        "$value": "{font.size.lg}"
+      },
+      "icon-size": {
+        "$description": "Size of icons in large controls.",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        }
+      }
+    },
+    "touch-font-size": {
+      "$description": "Smallest text inside fields on touch screens, 1rem (16px by default), so Safari on iOS does not zoom the page when a field gets focus. Fields use it under @media (pointer: coarse).",
+      "$value": "{font.size.lg}"
+    },
+    "radius": {
+      "$description": "Corner radius shared by buttons, fields and selects of every size.",
+      "$value": "{radius.md}"
+    },
+    "border-width": {
+      "$description": "Width of the outline of fields and outlined buttons. It follows border-width.thin, which grows when the reader asks for more contrast.",
+      "$value": "{border-width.thin}"
+    }
+  },
+  "surface": {
+    "radius": {
+      "$description": "Corner radius of cards, panels and dialogs.",
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "padding": {
+      "$description": "Inner spacing of cards, panels and dialogs.",
+      "$type": "dimension",
+      "$value": "{space.4}"
+    }
+  },
+  "focus": {
+    "ring-width": {
+      "$description": "Width of the keyboard focus outline, drawn in color.focus-ring.",
+      "$type": "dimension",
+      "$value": "{border-width.thick}"
+    },
+    "ring-offset": {
+      "$description": "Gap between a control and its focus outline, so the ring stays visible on any fill.",
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "opacity": {
+    "disabled": {
+      "$description": "Opacity of disabled controls. WCAG exempts them from contrast minimums, so the state must also be clear from the markup (the disabled attribute or aria-disabled).",
+      "$type": "number",
+      "$value": 0.4
+    }
+  },
+  "z-index": {
+    "$type": "number",
+    "base": {
+      "$description": "Stacking level of ordinary page content.",
+      "$value": 0
+    },
+    "raised": {
+      "$description": "Content lifted just above its neighbors, such as the hovered or focused button in a group whose borders overlap.",
+      "$value": 1
+    },
+    "dropdown": {
+      "$description": "Dropdown menus and select lists opened from the page.",
+      "$value": 1000
+    },
+    "sticky": {
+      "$description": "Sticky headers, toolbars and sidebars, above page content and dropdowns that scroll under them.",
+      "$value": 1100
+    },
+    "overlay": {
+      "$description": "The scrim behind modal dialogs, above every layer of the page.",
+      "$value": 1200
+    },
+    "modal": {
+      "$description": "Modal dialogs and drawers, above their scrim.",
+      "$value": 1300
+    },
+    "popover": {
+      "$description": "Popovers and menus, above modal dialogs so they also work when opened from inside one.",
+      "$value": 1400
+    },
+    "toast": {
+      "$description": "Toasts and notifications, above dialogs and popovers.",
+      "$value": 1500
+    },
+    "tooltip": {
+      "$description": "Tooltips, the topmost layer.",
+      "$value": 1600
+    }
+  }
+}

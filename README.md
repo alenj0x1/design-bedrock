@@ -1,0 +1,257 @@
+English | [Español](README.es.md)
+
+<h1 align="center">design-bedrock</h1>
+
+<p align="center">A sober, neutral design system that adapts to any project: design tokens and themes you adjust with a few colors.</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+</p>
+
+## What it does
+
+- **Design tokens in the W3C format.** Palettes, spacing, radius, control sizes, layers, typography, motion and semantic tokens for backgrounds, borders, text, controls, overlays and focus, written in the [Design Tokens Format Module 2025.10](https://www.designtokens.org/tr/2025.10/format/). Every semantic token says where it is used and the contrast it guarantees.
+- **A theme is one small JSON file.** Four seed colors (accent, danger, warning, success) generate full palettes in OKLCH. Any token can be overridden, and colors can differ between light and dark mode.
+- **Your brand color, exactly.** When a seed color has enough contrast to fill a button, it is used as it is, with hover and pressed states built from it. When it does not, the palette step with the right contrast takes its place in that mode.
+- **Light and dark from one stylesheet.** Colors follow the system with `light-dark()`, and `data-bd-mode="light"` or `"dark"` forces a mode on any element.
+- **Follows each person's settings.** More contrast (`prefers-contrast: more`), reduced motion (`prefers-reduced-motion`) and forced colors such as Windows high contrast (`forced-colors`) are part of the tokens.
+- **Plain CSS variables.** Every token is a `--bd-*` variable inside the `bedrock.tokens` cascade layer, so your own styles win without `!important`.
+- **Accessible by default.** Every build checks 149 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
+- **Runs anywhere.** The builder is plain TypeScript with no file system access, so it works in Node and in the browser. A CLI writes `tokens.css` and `tokens.json`.
+- **Made for editors and agents.** The JSON Schema is generated from the tokens, so editors complete every token path, its type and the aliases it accepts. Invalid values fail with a message that names the token and says what to write instead, and seed colors that look alike or read as gray produce warnings.
+
+## Requirements
+
+- Node.js 24 or later
+- pnpm 12 (to build from source)
+
+## Install
+
+The packages are not on npm yet. Build them from this repository:
+
+```sh
+pnpm install
+pnpm build
+```
+
+The package is then in `packages/tokens/dist`, with the built-in theme in `packages/tokens/dist/tokens.css`.
+
+## Quick start
+
+**1. Describe your theme** in a file such as `acme.theme.json`:
+
+```json
+{
+  "name": "Acme",
+  "colors": { "accent": "#7c3aed" },
+  "tokens": {
+    "radius": { "md": { "$value": { "value": 6, "unit": "px" } } }
+  },
+  "modes": {
+    "light": { "color": { "bg": { "canvas": { "$value": "{palette.gray.0}" } } } }
+  }
+}
+```
+
+Add `"$schema"` with the path to `packages/tokens/schema/theme.v1.schema.json` and your editor completes and checks the file as you type.
+
+**2. Build it** from the repository folder:
+
+```sh
+node packages/tokens/dist/cli.js --theme acme.theme.json --out acme --strict
+```
+
+```
+Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/acme
+```
+
+**3. Use the variables:**
+
+```css
+@import "./acme/tokens.css";
+
+.button {
+  height: var(--bd-control-md-height);
+  padding-inline: var(--bd-control-md-padding-x);
+  font-size: var(--bd-control-md-font-size);
+  border-radius: var(--bd-control-radius);
+  background: var(--bd-color-accent-solid);
+  color: var(--bd-color-accent-on-solid);
+}
+
+.button:hover {
+  background: var(--bd-color-accent-solid-hover);
+}
+
+.button:active {
+  background: var(--bd-color-accent-solid-active);
+}
+
+.button:focus-visible {
+  outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+  outline-offset: var(--bd-focus-ring-offset);
+}
+```
+
+```html
+<section data-bd-mode="dark">Always dark, whatever the system says.</section>
+```
+
+**From code**, in Node or in the browser:
+
+```js
+import { buildTheme } from "@design-bedrock/tokens";
+
+const { css, json, contrast, warnings } = buildTheme({
+  name: "Acme",
+  colors: { accent: "#7c3aed" },
+});
+```
+
+An invalid theme throws a `TokenError` that names the path and the fix:
+
+```
+color.text.mutted: is not a token that modes.light can change; did you mean color.text.muted?
+color.text.muted: a color is an object, not text: write {"colorSpace":"srgb","components":[0.3333,0.3333,0.3333],"hex":"#555555"}
+```
+
+Contrast results and warnings are returned, not thrown.
+
+## CLI
+
+```
+bedrock-tokens [--theme <file>] [--out <dir>] [--selector <css>] [--strict]
+bedrock-tokens --list [<path>] [--theme <file>]
+```
+
+| Option             | What it does                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `--theme <file>`   | The theme to build (default: the built-in theme)                                             |
+| `--out <dir>`      | Where `tokens.css` and `tokens.json` are written (default: the current folder)               |
+| `--selector <css>` | The element that holds the variables (default: `:root`), see [Scoped themes](#scoped-themes) |
+| `--strict`         | Write nothing and fail when a color pair falls short of its contrast                         |
+| `--list [<path>]`  | Print every token, or those under a path, and write nothing                                  |
+
+Without `--strict`, contrast shortfalls are printed as warnings and the files are written.
+
+```
+$ node packages/tokens/dist/cli.js --list color.text
+Variable                     Type   Value (light / dark)  Description
+--bd-color-text-default      color  #1f1f1f / #ededed     Body text, headings and labels: 7:1 on ca…
+--bd-color-text-inverse      color  #ffffff / #1f1f1f     Text and icons on bg.inverse, in tooltips…
+--bd-color-text-muted        color  #6b6b6b / #a3a3a3     Hints, captions, timestamps and keyboard…
+--bd-color-text-placeholder  color  #6b6b6b / #8c8c8c     Placeholder text inside fields: 4.5:1 on…
+--bd-color-text-secondary    color  #5c5c5c / #bcbcbc     Supporting text such as descriptions and…
+```
+
+## Themes
+
+| Field                       | Content                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                      | 1 to 80 characters, written in the generated files                                                                               |
+| `version`                   | `1` (optional)                                                                                                                   |
+| `$schema`                   | Path or address of the theme schema (optional)                                                                                   |
+| `colors`                    | Seed colors (`#rgb` or `#rrggbb`) for `accent`, `danger`, `warning` and `success`. A missing role uses the built-in theme's seed |
+| `tokens`                    | A DTCG tree that overrides tokens shared by both modes                                                                           |
+| `modes.light`, `modes.dark` | A DTCG tree that overrides color tokens in one mode                                                                              |
+
+Overrides change existing tokens only, and each value must match the token's type. A value can be a literal or an alias such as `{palette.gray.900}`. A token can also set what it becomes under each preference, in `$extensions["dev.design-bedrock"]`: `contrastMore`, `reducedMotion` (a literal or an alias of the same type) and `forcedColors` (a CSS system color such as `CanvasText`).
+
+A theme file holds at most 256 KiB, and each token tree at most 2,000 tokens and groups.
+
+The schema is at [`packages/tokens/schema/theme.v1.schema.json`](packages/tokens/schema/theme.v1.schema.json) and is exported as `@design-bedrock/tokens/theme.v1.schema.json`.
+
+### Scoped themes
+
+`--selector .brand-b` (or `buildTheme(theme, { selector: ".brand-b" })`) defines the variables on the elements that match instead of `:root`, so two themes can share a page. The selector is limited to letters, digits, spaces and `_ . # : * > + ~ , = ^ $ | ( ) [ ] -`; attribute values go without quotes, as in `[data-theme=acme]`.
+
+An alias is computed on the element where it is declared. Setting `--bd-palette-accent-600` by hand on an element does not change `--bd-color-accent-solid` there, because that variable was computed on `:root`. To change colors for part of a page, build a scoped theme.
+
+## Tokens
+
+| Group                                                         | Tokens                                                                                                                                                                                       |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `palette.gray`                                                | 18 neutral steps, from 0 (white) to 950                                                                                                                                                      |
+| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 steps each, from 50 to 950, generated from the theme's seeds, plus the seed itself and its `seed-darker`, `seed-darkest`, `seed-lighter` and `seed-lightest` states                       |
+| `space`                                                       | 0 to 16, from 0 to 4rem on a 4px grid                                                                                                                                                        |
+| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                       |
+| `size.control`, `border-width`                                | `sm`, `md` and `lg` control heights; `thin` and `thick` lines                                                                                                                                |
+| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                    |
+| `font`                                                        | Families (`sans`, `mono`), sizes (`xs` to `5xl`), weights (`regular` to `bold`) and line heights                                                                                             |
+| `duration`, `easing`, `motion`                                | Timings, curves (`standard`, `enter`, `exit`), slide distances (`sm`, `md`, `lg`) and the scale overlays grow from                                                                           |
+| `color.bg`                                                    | `canvas`, `surface`, `subtle` with its hover and pressed states, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                          |
+| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                              |
+| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                    |
+| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; accent adds `indicator`, `indicator-hover`, `indicator-active` and `on-indicator` |
+| `color.focus-ring`, `focus`                                   | The focus ring's color, width and offset                                                                                                                                                     |
+| `control`                                                     | Radius and line width of every control, and height, side padding, gap, font size and icon size for `sm`, `md` and `lg`; `touch-font-size`, the smallest text of fields on touch screens      |
+| `surface`, `opacity`                                          | Radius and padding of cards and panels; the opacity of disabled controls                                                                                                                     |
+
+A token's CSS variable is its path with dashes and the `--bd-` prefix: `color.bg.canvas` is `--bd-color-bg-canvas`.
+
+### Contrast
+
+Each build checks, in light and dark mode:
+
+- default text at 7:1 on every background it is read on (WCAG 1.4.6);
+- secondary, muted, placeholder, inverse and role text at 4.5:1 on the backgrounds they are used on, and text on solid colors at 4.5:1 on the color and its hover and pressed states (WCAG 1.4.3);
+- the focus ring, control outlines, strong and role borders and the accent indicator at 3:1 against every background controls sit on; the focus ring, the hover outline and the indicator in each state also on rows that light up on hover or selection; and check marks at 3:1 on the indicator in each state (WCAG 1.4.11).
+
+Text on a solid color is white or the darkest step of its role, whichever reads better on all three states, unless the theme sets it.
+
+### Preferences
+
+| Media query                      | What changes                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `prefers-contrast: more`         | Secondary, muted and placeholder text and every border get darker or lighter, and thin lines get thicker |
+| `prefers-reduced-motion: reduce` | Slide distances become 0 and overlays stop growing; fades keep their timing                              |
+| `forced-colors: active`          | Backgrounds, text, outlines, the focus ring and the accent use system colors                             |
+
+## API
+
+```js
+import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-bedrock/tokens";
+```
+
+| Export                                                                   | What it does                                                                                       |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `buildTheme(theme?, options?)`                                           | Builds a theme: `css`, `json`, `contrast` results, `warnings`, the parsed `theme` and its `tokens` |
+| `parseTheme(value)`                                                      | Validates a theme object and throws a `TokenError` when it is invalid                              |
+| `themeSchema(tokens?)`                                                   | The theme JSON Schema, generated from the tokens                                                   |
+| `tokenCatalog(json)`, `formatCatalog(entries, options?)`                 | Every token with its variable, type, values and description, as data or as aligned text            |
+| `stringifyJson(value)`                                                   | JSON safe to put inside HTML                                                                       |
+| `parseHex`, `toHex`, `contrastRatio`, `rgbToOklch`, `oklchToSrgbInGamut` | Color helpers                                                                                      |
+| `COLOR_ROLES`, `MODES`, `CONTRAST_RULES`, `DEFAULT_THEME`, `TokenError`  | Constants and the error class                                                                      |
+
+`@design-bedrock/tokens/internal` exports every module, for tools that need the lower-level steps. It may change in any version.
+
+## Development
+
+```sh
+pnpm install
+pnpm check                      # lint, typecheck, tests and the strict build
+pnpm test
+pnpm build
+pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
+```
+
+```
+packages/tokens/
+  src/tokens/   source tokens (DTCG)
+  src/themes/   the built-in theme
+  src/          palettes, themes, CSS and JSON writers, contrast checks, schema, CLI
+  schema/       theme JSON Schema (generated)
+  scripts/      schema generator
+  test/
+```
+
+## Credits
+
+- Token format: [Design Tokens Community Group](https://www.designtokens.org/) (W3C).
+- Color math: the [OKLab color space](https://bottosson.github.io/posts/oklab/) by Björn Ottosson.
+
+The packages have no runtime dependencies.
+
+## License
+
+[Apache License 2.0](LICENSE). When you redistribute design-bedrock or a work based on it, keep the [NOTICE](NOTICE) file with it. If you use it in a product or a project, a mention with a link to this repository is much appreciated: it helps other people find it.

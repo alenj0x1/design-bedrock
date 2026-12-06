@@ -1,0 +1,43 @@
+{
+  "space": {
+    "$type": "dimension",
+    "$description": "Spacing scale on a 4 px grid, in rem so it follows the reader's font size.",
+    "0": { "$value": { "value": 0, "unit": "rem" } },
+    "1": { "$value": { "value": 0.25, "unit": "rem" } },
+    "2": { "$value": { "value": 0.5, "unit": "rem" } },
+    "3": { "$value": { "value": 0.75, "unit": "rem" } },
+    "4": { "$value": { "value": 1, "unit": "rem" } },
+    "5": { "$value": { "value": 1.25, "unit": "rem" } },
+    "6": { "$value": { "value": 1.5, "unit": "rem" } },
+    "8": { "$value": { "value": 2, "unit": "rem" } },
+    "10": { "$value": { "value": 2.5, "unit": "rem" } },
+    "12": { "$value": { "value": 3, "unit": "rem" } },
+    "16": { "$value": { "value": 4, "unit": "rem" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": { "$value": { "value": 0, "unit": "px" } },
+    "sm": { "$value": { "value": 0.25, "unit": "rem" } },
+    "md": { "$value": { "value": 0.5, "unit": "rem" } },
+    "lg": { "$value": { "value": 0.75, "unit": "rem" } },
+    "xl": { "$value": { "value": 1, "unit": "rem" } },
+    "full": { "$value": { "value": 9999, "unit": "px" } }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "$description": "Heights of buttons, fields and other controls.",
+      "sm": { "$value": { "value": 1.75, "unit": "rem" } },
+      "md": { "$value": { "value": 2, "unit": "rem" } },
+      "lg": { "$value": { "value": 2.5, "unit": "rem" } }
+    }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "thin": {
+      "$value": { "value": 1, "unit": "px" },
+      "$extensions": { "dev.design-bedrock": { "contrastMore": "{border-width.thick}" } }
+    },
+    "thick": { "$value": { "value": 2, "unit": "px" } }
+  }
+}

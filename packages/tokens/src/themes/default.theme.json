@@ -1,0 +1,10 @@
+{
+  "name": "Default",
+  "version": 1,
+  "colors": {
+    "accent": "#3b6fd4",
+    "danger": "#d14343",
+    "warning": "#c98a1b",
+    "success": "#2f9e5b"
+  }
+}

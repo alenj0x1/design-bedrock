@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+engineStrict: true
+strictPeerDependencies: true
+# Wait a day before installing a newly published version (in minutes).
+minimumReleaseAge: 1440

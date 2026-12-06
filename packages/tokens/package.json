@@ -1,0 +1,55 @@
+{
+  "name": "@design-bedrock/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens and themes for design-bedrock: DTCG source, palette generation, CSS variables and contrast checks.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/tokens"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./theme.v1.schema.json": "./schema/theme.v1.schema.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "bedrock-tokens": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/inline-json.ts && node dist/cli.js --out dist --strict",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "schema": "node scripts/write-schema.ts && biome format --write schema/theme.v1.schema.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "ajv": "8.20.0"
+  }
+}

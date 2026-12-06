@@ -1,0 +1,29 @@
+[English](CHANGELOG.md) | Español
+
+# Registro de cambios
+
+Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
+
+Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno).
+
+## [Sin publicar]
+
+### Añadido
+
+- `@design-bedrock/tokens`: tokens de diseño en el formato DTCG 2025.10 para paletas, espaciado, radios, tamaños de controles, capas, tipografía y movimiento, y tokens semánticos para fondos, bordes, texto, controles, capas flotantes y foco, cada uno con una descripción de dónde se usa y qué contraste garantiza.
+- Roles de color acento, peligro, advertencia, éxito y neutro, cada uno con relleno sólido y sus estados al pasar el mouse y al presionar, texto sobre el relleno, fondos suaves con sus estados, texto y borde, más un indicador de acento con sus estados al pasar el mouse y al presionar para controles marcados y seleccionados.
+- Temas en un solo archivo JSON: colores semilla para acento, peligro, advertencia y éxito, más cambios de tokens comunes y de colores por modo claro u oscuro.
+- Paletas generadas en OKLCH a partir de cada semilla, con pasos igualados en luminancia para que mantengan el mismo contraste en cualquier tono. Los amarillos oscuros pasan a ámbar en vez de verde oliva, y los pasos suaves siguen visiblemente teñidos.
+- El color semilla exacto como relleno de los controles sólidos cuando tiene el contraste, con los estados al pasar el mouse y al presionar construidos a partir de él.
+- `tokens.css` con variables `--bd-*` en la capa de cascada `bedrock.tokens`, el orden de las capas de design-bedrock declarado al inicio, modo claro y oscuro con `light-dark()`, y `data-bd-mode` para forzar un modo.
+- Valores para `prefers-contrast: more`, `prefers-reduced-motion: reduce` y `forced-colors: active`, definidos por token en `$extensions["dev.design-bedrock"]`.
+- `tokens.json` con el valor final, el alias y la descripción de cada token en cada modo.
+- Revisión de contraste de 149 pares de colores en ambos modos, incluidos los controles dentro de filas que se iluminan al pasar el mouse o al elegirlas, y texto sobre colores sólidos y sobre el indicador que elige blanco o el paso más oscuro de su rol.
+- Avisos cuando un color semilla semántico se lee como gris o cuando dos colores semilla se parecen.
+- Un JSON Schema de los temas, `theme.v1.schema.json`, generado a partir de los tokens, para que los editores completen la ruta, el tipo y los alias de cada token.
+- Un token para el texto más chico de los campos en pantallas táctiles, para que Safari en iOS no agrande la página cuando un campo recibe el foco.
+- Límites de tamaño para temas no confiables: 256 KiB por archivo de tema en la CLI y 2000 tokens y grupos por árbol de tokens.
+- Módulos que cargan en navegadores sin atributos de importación de JSON: el código publicado lleva los datos de los tokens adentro.
+- Mensajes de error que nombran el token y dicen qué escribir: el nombre de token más parecido, el objeto de color para un valor hex, un alias con llaves, una lista de fuentes en lugar de un nombre separado por comas.
+- CLI `bedrock-tokens`: compila un tema, lo limita a un selector con `--selector`, falla sin escribir con `--strict` cuando un par no llega a su contraste y lista los tokens con `--list`.
+- API pública con `buildTheme`, `parseTheme`, `themeSchema`, el catálogo de tokens y funciones de color, y todos los módulos en `@design-bedrock/tokens/internal`.
