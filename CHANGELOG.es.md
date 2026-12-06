@@ -6,7 +6,7 @@ Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Kee
 
 Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
-## [Sin publicar]
+## [0.1.0] - 2026-12-06
 
 ### Añadido
 
@@ -27,3 +27,5 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 - Mensajes de error que nombran el token y dicen qué escribir: el nombre de token más parecido, el objeto de color para un valor hex, un alias con llaves, una lista de fuentes en lugar de un nombre separado por comas.
 - CLI `bedrock-tokens`: compila un tema, lo limita a un selector con `--selector`, falla sin escribir con `--strict` cuando un par no llega a su contraste y lista los tokens con `--list`.
 - API pública con `buildTheme`, `parseTheme`, `themeSchema`, el catálogo de tokens y funciones de color, y todos los módulos en `@design-bedrock/tokens/internal`.
+
+[0.1.0]: https://github.com/alenj0x1/design-bedrock/releases/tag/v0.1.0

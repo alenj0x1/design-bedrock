@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/tokens",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Design tokens and themes for design-bedrock: DTCG source, palette generation, CSS variables and contrast checks.",
   "keywords": [
     "design-system",
