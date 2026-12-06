@@ -13,6 +13,7 @@ import { Stage } from "./Stage.tsx";
 import {
   hasTheme,
   type OpenFailure,
+  type PreviewView,
   readTheme,
   readView,
   save,
@@ -29,6 +30,7 @@ const URL_DELAY = 500;
 export function App(props: {
   store: ThemeStore;
   initialMode: ViewMode;
+  initialView: PreviewView;
   initialLang: Lang;
   failure: OpenFailure | null;
 }) {
@@ -36,6 +38,7 @@ export function App(props: {
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const [mode, setMode] = useState(props.initialMode);
   const [lang, setLang] = useState(props.initialLang);
+  const [view, setView] = useState(props.initialView);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [failure, setFailure] = useState(props.failure);
   const [buildMs, setBuildMs] = useState<number | null>(null);
@@ -67,7 +70,7 @@ export function App(props: {
     const id = setTimeout(async () => {
       save({ doc: state.doc, mode, lang });
       try {
-        const fragment = await writeFragment(state.doc, { mode, lang });
+        const fragment = await writeFragment(state.doc, { view, mode, lang });
         if (fragment !== location.hash) history.replaceState(null, "", fragment);
       } catch {
         // A theme too big for a link still lives in this browser; the address bar keeps the last one.
@@ -80,7 +83,7 @@ export function App(props: {
       clearTimeout(id);
       window.removeEventListener("pagehide", flush);
     };
-  }, [state.doc, mode, lang]);
+  }, [state.doc, view, mode, lang]);
 
   // A link pasted into the address bar of an open Studio. Decoding is async, so only the newest
   // link is applied.
@@ -89,6 +92,7 @@ export function App(props: {
     const onHash = async () => {
       const hash = location.hash;
       const view = readView(hash);
+      if (view.view) setView(view.view);
       if (view.mode) setMode(view.mode);
       if (view.lang) setLang(view.lang);
       if (!hasTheme(hash)) return;
@@ -128,7 +132,7 @@ export function App(props: {
 
   const share = useCallback(async () => {
     try {
-      const fragment = await writeFragment(store.getState().doc, { mode, lang });
+      const fragment = await writeFragment(store.getState().doc, { view, mode, lang });
       const url = new URL(location.href);
       url.hash = fragment;
       await navigator.clipboard.writeText(url.href);
@@ -137,7 +141,7 @@ export function App(props: {
     } catch {
       return false;
     }
-  }, [store, mode, lang]);
+  }, [store, view, mode, lang]);
 
   const failed = build?.contrast.filter((r) => !r.pass).length ?? 0;
   const checks = build?.contrast.length ?? 0;
@@ -181,7 +185,16 @@ export function App(props: {
               </button>
             </div>
           )}
-          <Stage doc={state.doc} mode={mode} reducedMotion={reducedMotion} onApplied={setBuildMs} />
+          <Stage
+            store={store}
+            doc={state.doc}
+            build={build}
+            view={view}
+            onView={setView}
+            mode={mode}
+            reducedMotion={reducedMotion}
+            onApplied={setBuildMs}
+          />
           <footer className="statusbar" aria-live="polite">
             <span className={failed ? "status-bad" : "status-ok"}>
               {failed

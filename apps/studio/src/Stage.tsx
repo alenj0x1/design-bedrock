@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import type { BuildResult } from "@design-bedrock/tokens";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "./i18n/index.ts";
 import { type PreviewMode, readFromPreview, type ToPreview } from "./preview/protocol.ts";
-import type { ViewMode } from "./state/location.ts";
+import { contrastGroups } from "./state/inventory.ts";
+import type { PreviewView, ViewMode } from "./state/location.ts";
+import type { ThemeStore } from "./state/store.ts";
 import type { ThemeDoc } from "./state/theme-doc.ts";
+import { Tabs } from "./ui/controls.tsx";
+import { Search } from "./ui/icons.tsx";
+import { ContrastView } from "./views/ContrastView.tsx";
+import { TokensView } from "./views/TokensView.tsx";
 
 // Next to the Studio page; Vite would hash an HTML file named through import.meta.url.
 const PREVIEW_URL = new URL("preview.html", document.baseURI).href;
@@ -15,19 +22,110 @@ const PREVIEW_URL = new URL("preview.html", document.baseURI).href;
 const SANDBOX = import.meta.env.PROD ? "allow-scripts" : undefined;
 
 export function Stage(props: {
+  store: ThemeStore;
   doc: ThemeDoc;
+  build: BuildResult | null;
+  view: PreviewView;
+  onView(view: PreviewView): void;
   mode: ViewMode;
   reducedMotion: boolean;
   onApplied(ms: number): void;
 }) {
+  const { t } = useI18n();
+  const { view, build } = props;
+  const [queries, setQueries] = useState<Record<PreviewView, string>>({
+    components: "",
+    tokens: "",
+    contrast: "",
+  });
   const modes: PreviewMode[] = props.mode === "both" ? ["light", "dark"] : [props.mode];
+  const groups = useMemo(() => (build ? contrastGroups(build.contrast) : []), [build]);
+  const problems = groups.reduce((sum, g) => sum + g.pairs.filter((p) => !p.pass).length, 0);
+  const [searching, setSearching] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const query = queries[view];
+  const setQuery = (value: string) => setQueries((q) => ({ ...q, [view]: value }));
+  const placeholder = view === "tokens" ? t.searchTokens : t.searchPairs;
+
   return (
-    <section className="stage" aria-label={useI18n().t.preview}>
-      <div className={props.mode === "both" ? "panes both" : "panes"}>
+    <section className="stage" aria-label={t.preview}>
+      <div className={searching && view !== "components" ? "stage-bar searching" : "stage-bar"}>
+        <Tabs<PreviewView>
+          label={t.viewsLabel}
+          idPrefix="view"
+          value={view}
+          onChange={props.onView}
+          options={[
+            { value: "components", label: t.views.components },
+            { value: "tokens", label: t.views.tokens },
+            { value: "contrast", label: t.views.contrast, count: problems, warn: true },
+          ]}
+        />
+        {view !== "components" && (
+          <div className="stage-tools">
+            <label className="search">
+              <Search />
+              <input
+                ref={searchInput}
+                type="search"
+                placeholder={placeholder}
+                aria-label={placeholder}
+                value={query}
+                onChange={(e) => setQuery(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Escape") return;
+                  setQuery("");
+                  setSearching(false);
+                }}
+                onBlur={() => query === "" && setSearching(false)}
+              />
+            </label>
+            {/* On a phone the field opens over the tabs. */}
+            <button
+              type="button"
+              className="icon-btn search-btn"
+              aria-label={placeholder}
+              aria-expanded={searching}
+              onClick={() => {
+                setSearching(true);
+                requestAnimationFrame(() => searchInput.current?.focus());
+              }}
+            >
+              <Search />
+            </button>
+          </div>
+        )}
+      </div>
+      <div
+        className={props.mode === "both" ? "panes both" : "panes"}
+        id="view-panel-components"
+        role="tabpanel"
+        aria-labelledby="view-tab-components"
+        hidden={view !== "components"}
+      >
         {modes.map((mode) => (
           <Frame key={mode} {...props} mode={mode} labelled={props.mode === "both"} />
         ))}
       </div>
+      {view === "tokens" && build && (
+        <TokensView
+          store={props.store}
+          doc={props.doc}
+          build={build}
+          query={query}
+          onClearQuery={() => setQuery("")}
+        />
+      )}
+      {view === "contrast" && build && (
+        <ContrastView
+          build={build}
+          groups={groups}
+          problems={problems}
+          checks={build.contrast.length}
+          query={query}
+          onClearQuery={() => setQuery("")}
+        />
+      )}
     </section>
   );
 }

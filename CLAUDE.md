@@ -49,7 +49,9 @@ A sober, adjustable design system. pnpm workspace with two packages: `packages/t
 - The preview is `preview.html` in an iframe with `sandbox="allow-scripts"` in the build, so it has an opaque origin. Only plain data crosses, through `postMessage`, and both sides check it on arrival (`src/preview/protocol.ts`); the preview builds the theme itself. Never send CSS, HTML or functions to it, and never add `allow-same-origin`.
 - The build adds a Content Security Policy in a `<meta>` tag (`vite.config.ts`): no inline scripts or styles, no network, no fonts. Styles change through `adoptedStyleSheets` and the CSSOM, never `<style>` text or `innerHTML`.
 - The Studio refuses to run inside a frame, since Pages cannot send `frame-ancestors`.
-- Every text the user sees comes from the typed dictionaries in `src/i18n` (English and Spanish, same keys).
+- Every text the user sees comes from the typed dictionaries in `src/i18n` (English and Spanish, same keys). Token names in words come from `src/i18n/names.ts`: a new token needs its words in both dictionaries (`test/names.test.ts`).
+- The Tokens and Contrast views read the build, through the pure helpers in `src/state/inventory.ts`. A hand edit is validated with `parseTheme` before it reaches the store. Contrast ratios are shown cut to one decimal, never rounded up.
+- A control reports `isCustom` when its tokens were edited by hand; its slider then shows Custom, and moving it rewrites them.
 
 ## Web platform
 

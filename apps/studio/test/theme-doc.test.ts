@@ -24,6 +24,7 @@ import {
   setPill,
   setSeed,
   setToken,
+  setTokens,
   type ThemeDoc,
 } from "../src/state/theme-doc.ts";
 
@@ -34,6 +35,25 @@ function expectPasses(doc: ThemeDoc) {
   expect(() => parseTheme(doc)).not.toThrow();
   const failures = buildTheme(doc).contrast.filter((result) => !result.pass);
   expect(failures).toEqual([]);
+}
+
+/** Every token path a document overrides, such as "radius.md". */
+function overriddenPaths(doc: ThemeDoc): string[] {
+  const paths: string[] = [];
+  const walk = (node: unknown, path: string[]) => {
+    if (typeof node !== "object" || node === null) return;
+    if ("$value" in node) paths.push(path.join("."));
+    else for (const [key, child] of Object.entries(node)) walk(child, [...path, key]);
+  };
+  walk(doc.tokens, []);
+  return paths;
+}
+
+/** A slightly different value of the same kind. */
+function nudge(value: unknown): unknown {
+  if (typeof value === "number") return value + 0.07;
+  const dimension = value as { value: number; unit: string };
+  return { ...dimension, value: dimension.value + 0.375 };
 }
 
 describe("setToken", () => {
@@ -112,6 +132,49 @@ describe("controls", () => {
     const c = CONTROLS[name];
     expect(c.read(c.write(base, c.max + 1000))).toBeCloseTo(c.max, 2);
     expect(c.read(c.write(base, c.min - 1000))).toBeCloseTo(c.min, 2);
+  });
+
+  it.each(names)("%s is never custom at a value it wrote itself", (name) => {
+    const c = CONTROLS[name];
+    expect(c.isCustom(base)).toBe(false);
+    for (const value of [c.min, c.max, ...c.stops])
+      expect(c.isCustom(c.write(base, value))).toBe(false);
+  });
+
+  it.each(names)("%s turns custom when one of its tokens is edited by hand", (name) => {
+    const c = CONTROLS[name];
+    const written = c.write(base, c.max);
+    for (const path of overriddenPaths(written)) {
+      const value = overrideOf(written, path);
+      const edited = setToken(written, path, nudge(value));
+      // Editing the token the control reads only moves the control; any other token is a hand edit.
+      if (c.read(edited) !== c.read(written)) continue;
+      expect(c.isCustom(edited), path).toBe(true);
+      expect(c.isCustom(c.write(edited, c.min))).toBe(false);
+    }
+  });
+
+  it("the same values in another unit or key order are not custom", () => {
+    const rem = setTokens(base, {
+      "radius.sm": { unit: "rem", value: 0.375 },
+      "radius.md": { value: 0.75, unit: "rem" },
+      "radius.lg": { value: 18, unit: "px" },
+      "radius.xl": { unit: "px", value: 24 },
+    });
+    expect(CONTROLS.radius.read(rem)).toBe(12);
+    expect(CONTROLS.radius.isCustom(rem)).toBe(false);
+    const seconds = setTokens(base, {
+      "duration.fast": { value: 0.12, unit: "s" },
+      "duration.normal": { value: 0.2, unit: "s" },
+      "duration.slow": { value: 0.32, unit: "s" },
+    });
+    expect(CONTROLS.duration.isCustom(seconds)).toBe(false);
+  });
+
+  it("a value read with its other tokens missing is custom", () => {
+    expect(CONTROLS.radius.isCustom(setToken(base, "radius.md", { value: 12, unit: "px" }))).toBe(
+      true,
+    );
   });
 
   it.each(names)("%s at either end builds a theme that passes every contrast rule", (name) => {
