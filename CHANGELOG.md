@@ -6,6 +6,12 @@ All notable changes to design-bedrock are listed here. The format follows [Keep 
 
 Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some); `scripts/release.ts` turns it into the new version.
 
+## [Unreleased]
+
+### Changed
+
+- The theme schema moves to https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, the schema's `$id`. The old github.io address redirects to it.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

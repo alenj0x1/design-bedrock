@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json",
+  "$id": "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json",
   "$comment": "Generated from the tokens by scripts/write-schema.ts: do not edit by hand.",
   "title": "design-bedrock theme",
   "description": "A theme names seed colors for the palettes and overrides existing tokens. Token values follow the Design Tokens Format Module 2025.10; the builder checks each value against its token's type.",

@@ -6,6 +6,12 @@ Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Kee
 
 Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
+## [Sin publicar]
+
+### Cambiado
+
+- El esquema de los temas pasa a https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, el `$id` del esquema. La dirección anterior en github.io redirige a esta.
+
 ## [0.1.0] - 2026-12-06
 
 ### Añadido

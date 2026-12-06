@@ -56,7 +56,7 @@ The built-in theme is ready to import:
 }
 ```
 
-Add `"$schema": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"` and your editor completes and checks the file as you type.
+Add `"$schema": "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json"` and your editor completes and checks the file as you type.
 
 **2. Build it:**
 
