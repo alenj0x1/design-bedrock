@@ -49,4 +49,4 @@ A sober, adjustable design system. pnpm workspace; today one package, `packages/
 
 - English for code, comments, commits and docs. README and CHANGELOG also exist in Spanish (`*.es.md`) with the same content.
 - Conventional Commits, with a body that lists every change. A user-visible change adds its line under Unreleased and Sin publicar in both CHANGELOGs in the same commit.
-- Apache-2.0: keep `LICENSE` and `NOTICE`.
+- Apache-2.0: keep `LICENSE` and `NOTICE`, and a copy of both in every published package, since npm packs only the package folder.
