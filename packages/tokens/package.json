@@ -2,7 +2,19 @@
   "name": "@design-bedrock/tokens",
   "version": "0.0.0",
   "description": "Design tokens and themes for design-bedrock: DTCG source, palette generation, CSS variables and contrast checks.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "dtcg",
+    "css-variables",
+    "theme",
+    "oklch",
+    "wcag",
+    "contrast"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alenj0x1/design-bedrock.git",
@@ -40,13 +52,13 @@
     "node": ">=24"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/inline-json.ts && node dist/cli.js --out dist --strict",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "schema": "node scripts/write-schema.ts && biome format --write schema/theme.v1.schema.json"
+    "schema": "node scripts/write-schema.ts && biome format --write schema/theme.v1.schema.json",
+    "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

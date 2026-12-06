@@ -4,7 +4,7 @@ English | [Español](CHANGELOG.es.md)
 
 All notable changes to design-bedrock are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some).
+Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some); `scripts/release.ts` turns it into the new version.
 
 ## [Unreleased]
 
@@ -20,7 +20,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 - `tokens.json` with the final value, the alias and the description of every token in each mode.
 - Contrast checks for 149 color pairs in both modes, including controls inside rows that light up on hover or selection, and text on solid colors and on the indicator that picks white or the darkest step of its role.
 - Warnings when a semantic seed color reads as gray or two seed colors look alike.
-- A theme JSON Schema, `theme.v1.schema.json`, generated from the tokens, so editors complete every token path, type and alias.
+- A theme JSON Schema, `theme.v1.schema.json`, generated from the tokens and served at https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json, so editors complete every token path, type and alias.
 - A token for the smallest text of fields on touch screens, so Safari on iOS does not zoom the page when a field gets focus.
 - Size limits for untrusted themes: 256 KiB per theme file in the CLI and 2,000 tokens and groups per token tree.
 - Modules that load in browsers without JSON import attributes: the published code carries its token data inline.

@@ -5,6 +5,8 @@ English | [Español](README.es.md)
 <p align="center">A sober, neutral design system that adapts to any project: design tokens and themes you adjust with a few colors.</p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@design-bedrock/tokens"><img alt="npm" src="https://img.shields.io/npm/v/@design-bedrock/tokens"></a>
+  <a href="https://github.com/alenj0x1/design-bedrock/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alenj0x1/design-bedrock/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
 </p>
 
@@ -22,19 +24,20 @@ English | [Español](README.es.md)
 
 ## Requirements
 
-- Node.js 24 or later
-- pnpm 12 (to build from source)
+- Node.js 24 or later, for the CLI
+- pnpm 12, to build from source
 
 ## Install
 
-The packages are not on npm yet. Build them from this repository:
-
 ```sh
-pnpm install
-pnpm build
+npm install @design-bedrock/tokens
 ```
 
-The package is then in `packages/tokens/dist`, with the built-in theme in `packages/tokens/dist/tokens.css`.
+The built-in theme is ready to import:
+
+```css
+@import "@design-bedrock/tokens/tokens.css";
+```
 
 ## Quick start
 
@@ -53,12 +56,12 @@ The package is then in `packages/tokens/dist`, with the built-in theme in `packa
 }
 ```
 
-Add `"$schema"` with the path to `packages/tokens/schema/theme.v1.schema.json` and your editor completes and checks the file as you type.
+Add `"$schema": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"` and your editor completes and checks the file as you type.
 
-**2. Build it** from the repository folder:
+**2. Build it:**
 
 ```sh
-node packages/tokens/dist/cli.js --theme acme.theme.json --out acme --strict
+npx bedrock-tokens --theme acme.theme.json --out acme --strict
 ```
 
 ```
@@ -135,7 +138,7 @@ bedrock-tokens --list [<path>] [--theme <file>]
 Without `--strict`, contrast shortfalls are printed as warnings and the files are written.
 
 ```
-$ node packages/tokens/dist/cli.js --list color.text
+$ npx bedrock-tokens --list color.text
 Variable                     Type   Value (light / dark)  Description
 --bd-color-text-default      color  #1f1f1f / #ededed     Body text, headings and labels: 7:1 on ca…
 --bd-color-text-inverse      color  #ffffff / #1f1f1f     Text and icons on bg.inverse, in tooltips…
@@ -233,6 +236,7 @@ pnpm check                      # lint, typecheck, tests and the strict build
 pnpm test
 pnpm build
 pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
+node scripts/release.ts 0.2.0   # bump the version, date the CHANGELOGs, commit and tag (--dry-run to preview)
 ```
 
 ```

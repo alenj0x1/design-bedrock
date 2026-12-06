@@ -4,7 +4,7 @@
 
 Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
-Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno).
+Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
 ## [Sin publicar]
 
@@ -20,7 +20,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 - `tokens.json` con el valor final, el alias y la descripción de cada token en cada modo.
 - Revisión de contraste de 149 pares de colores en ambos modos, incluidos los controles dentro de filas que se iluminan al pasar el mouse o al elegirlas, y texto sobre colores sólidos y sobre el indicador que elige blanco o el paso más oscuro de su rol.
 - Avisos cuando un color semilla semántico se lee como gris o cuando dos colores semilla se parecen.
-- Un JSON Schema de los temas, `theme.v1.schema.json`, generado a partir de los tokens, para que los editores completen la ruta, el tipo y los alias de cada token.
+- Un JSON Schema de los temas, `theme.v1.schema.json`, generado a partir de los tokens y publicado en https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json, para que los editores completen la ruta, el tipo y los alias de cada token.
 - Un token para el texto más chico de los campos en pantallas táctiles, para que Safari en iOS no agrande la página cuando un campo recibe el foco.
 - Límites de tamaño para temas no confiables: 256 KiB por archivo de tema en la CLI y 2000 tokens y grupos por árbol de tokens.
 - Módulos que cargan en navegadores sin atributos de importación de JSON: el código publicado lleva los datos de los tokens adentro.

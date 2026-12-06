@@ -6,6 +6,7 @@ A sober, adjustable design system. pnpm workspace; today one package, `packages/
 
 - `pnpm check`: Biome, typecheck, Vitest and the strict build. It must pass before every commit.
 - `pnpm test`, `pnpm build`, `pnpm format` (Biome with fixes).
+- `node scripts/release.ts X.Y.Z [--dry-run]` dates the Unreleased sections, sets the version in every package and creates the release commit and tag; it never pushes. Publishing to npm is a separate step: `pnpm -C packages/<name> publish` from a logged-in machine.
 - Node 24 runs the `.ts` sources directly; `pnpm build` compiles `dist/` with `tsc`, inlines the JSON imports (`scripts/inline-json.ts`, since import attributes are only Newly available in browsers) and then builds the default theme with `--strict`.
 - `pnpm -C packages/tokens schema` regenerates `schema/theme.v1.schema.json` from the tokens; run it after changing any token (a test fails when the file is stale). Snapshots: `pnpm exec vitest run -u packages/tokens/test/api.test.ts`.
 

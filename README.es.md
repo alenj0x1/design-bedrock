@@ -5,6 +5,8 @@
 <p align="center">Un sistema de diseño sobrio y neutral que se adapta a cualquier proyecto: tokens de diseño y temas que ajustas con unos pocos colores.</p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@design-bedrock/tokens"><img alt="npm" src="https://img.shields.io/npm/v/@design-bedrock/tokens"></a>
+  <a href="https://github.com/alenj0x1/design-bedrock/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alenj0x1/design-bedrock/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licencia: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
 </p>
 
@@ -22,19 +24,20 @@
 
 ## Requisitos
 
-- Node.js 24 o posterior
-- pnpm 12 (para compilar desde el código)
+- Node.js 24 o posterior, para la CLI
+- pnpm 12, para compilar desde el código
 
 ## Instalación
 
-Los paquetes todavía no están en npm. Compílalos desde este repositorio:
-
 ```sh
-pnpm install
-pnpm build
+npm install @design-bedrock/tokens
 ```
 
-El paquete queda en `packages/tokens/dist`, con el tema incluido en `packages/tokens/dist/tokens.css`.
+El tema incluido está listo para importar:
+
+```css
+@import "@design-bedrock/tokens/tokens.css";
+```
 
 ## Inicio rápido
 
@@ -53,12 +56,12 @@ El paquete queda en `packages/tokens/dist`, con el tema incluido en `packages/to
 }
 ```
 
-Agrega `"$schema"` con la ruta a `packages/tokens/schema/theme.v1.schema.json` y tu editor completa y revisa el archivo mientras escribes.
+Agrega `"$schema": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"` y tu editor completa y revisa el archivo mientras escribes.
 
-**2. Compílalo** desde la carpeta del repositorio:
+**2. Compílalo:**
 
 ```sh
-node packages/tokens/dist/cli.js --theme acme.theme.json --out acme --strict
+npx bedrock-tokens --theme acme.theme.json --out acme --strict
 ```
 
 ```
@@ -135,7 +138,7 @@ bedrock-tokens --list [<path>] [--theme <file>]
 Sin `--strict`, los pares que no llegan a su contraste se muestran como advertencias y los archivos se escriben igual.
 
 ```
-$ node packages/tokens/dist/cli.js --list color.text
+$ npx bedrock-tokens --list color.text
 Variable                     Type   Value (light / dark)  Description
 --bd-color-text-default      color  #1f1f1f / #ededed     Body text, headings and labels: 7:1 on ca…
 --bd-color-text-inverse      color  #ffffff / #1f1f1f     Text and icons on bg.inverse, in tooltips…
@@ -233,6 +236,7 @@ pnpm check                      # lint, tipos, pruebas y la compilación estrict
 pnpm test
 pnpm build
 pnpm -C packages/tokens schema  # regenera el esquema de temas después de cambiar tokens
+node scripts/release.ts 0.2.0   # sube la versión, fecha los CHANGELOG, hace el commit y la etiqueta (--dry-run para ver antes)
 ```
 
 ```
