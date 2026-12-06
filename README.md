@@ -274,6 +274,7 @@ pnpm check                      # lint, typecheck, tests and the strict build
 pnpm test
 pnpm build
 pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
+pnpm -C apps/studio dev         # run the Studio locally
 node scripts/release.ts 0.2.0   # bump the version, date the CHANGELOGs, commit and tag (--dry-run to preview)
 ```
 
@@ -288,6 +289,11 @@ packages/tokens/
 packages/link/
   src/          link format and the bedrock-link CLI
   schema/       link JSON Schema
+  test/
+apps/studio/
+  src/          the theme editor (React)
+  src/preview/  the sandboxed preview and its messages
+  src/state/    theme document, history, link and saved state
   test/
 ```
 

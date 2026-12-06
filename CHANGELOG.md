@@ -11,6 +11,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 ### Added
 
 - `@design-bedrock/link`: share a theme in a URL fragment (`#t=1.z.…`) with zlib and its checksum, or plain JSON, with limits on length, size and nesting and stable error codes, a `link.v1.schema.json` schema and the `bedrock-link` CLI to encode and decode links.
+- Studio (`apps/studio`): a theme editor with seed colors and their palettes, page background, shape, spacing, type and motion controls, a live preview of buttons and text fields in light, dark or both modes, undo and redo, English and Spanish, and a link that carries the theme. The preview runs in a sandboxed frame under a strict Content Security Policy.
 
 ## [0.1.0] - 2026-12-06
 

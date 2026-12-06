@@ -11,6 +11,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 ### Añadido
 
 - `@design-bedrock/link`: compartir un tema en el fragmento de una URL (`#t=1.z.…`) con zlib y su suma de verificación, o JSON sin comprimir, con límites de largo, tamaño y anidamiento, códigos de error estables, el esquema `link.v1.schema.json` y la CLI `bedrock-link` para escribir y leer enlaces.
+- Studio (`apps/studio`): un editor de temas con colores semilla y sus paletas, fondo de página, controles de forma, espaciado, texto y movimiento, una vista previa en vivo de botones y campos de texto en modo claro, oscuro o ambos, deshacer y rehacer, inglés y español, y un enlace que lleva el tema. La vista previa corre en un marco aislado con una política de seguridad de contenido estricta.
 
 ## [0.1.0] - 2026-12-06
 

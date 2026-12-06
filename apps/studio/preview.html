@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-bd-mode="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>design-bedrock preview</title>
+    <link rel="stylesheet" href="./src/preview/preview.css">
+    <script type="module" src="./src/preview/main.ts"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    </svg>
+    <main class="pane">
+      <section class="pv-card" aria-labelledby="g-button">
+        <div class="pv-card-head"><h3 class="pv-name" id="g-button" data-es="Botón">Button</h3></div>
+        <div class="pv-matrix-wrap">
+          <div class="pv-matrix">
+            <span></span>
+            <span class="pv-colhead" data-es="Normal">Default</span>
+            <span class="pv-colhead" data-es="Al pasar">Hover</span>
+            <span class="pv-colhead" data-es="Presionado">Pressed</span>
+            <span class="pv-colhead" data-es="Foco">Focus</span>
+            <span class="pv-colhead" data-es="Deshabilitado">Disabled</span>
+            <span class="pv-colhead" data-es="Cargando">Loading</span>
+
+            <span class="pv-rowhead" data-es="Sólido">Solid</span>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid hover" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid pressed" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid focus" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid disabled" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-solid" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-es="Guardando">Saving</span></button>
+
+            <span class="pv-rowhead" data-es="Suave">Soft</span>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft hover" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft pressed" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft focus" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft disabled" data-es="Guardar">Save</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-soft" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-es="Guardando">Saving</span></button>
+
+            <span class="pv-rowhead" data-es="Neutro">Neutral</span>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral" data-es="Cancelar">Cancel</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral hover" data-es="Cancelar">Cancel</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral pressed" data-es="Cancelar">Cancel</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral focus" data-es="Cancelar">Cancel</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral disabled" data-es="Cancelar">Cancel</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-neutral" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-es="Cargando">Loading</span></button>
+
+            <span class="pv-rowhead" data-es="Fantasma">Ghost</span>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost" data-es="Más">More</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost hover" data-es="Más">More</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost pressed" data-es="Más">More</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost focus" data-es="Más">More</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost disabled" data-es="Más">More</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-ghost" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-es="Cargando">Loading</span></button>
+
+            <span class="pv-rowhead" data-es="Peligro">Danger</span>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger" data-es="Eliminar">Delete</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger hover" data-es="Eliminar">Delete</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger pressed" data-es="Eliminar">Delete</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger focus" data-es="Eliminar">Delete</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger disabled" data-es="Eliminar">Delete</button>
+            <button type="button" tabindex="-1" class="pv-btn pv-danger" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-es="Eliminando">Deleting</span></button>
+          </div>
+        </div>
+        <div class="pv-divider"></div>
+        <div class="pv-row">
+          <button type="button" tabindex="-1" class="pv-btn pv-solid sm" data-es="Pequeño">Small</button>
+          <button type="button" tabindex="-1" class="pv-btn pv-solid" data-es="Mediano">Medium</button>
+          <button type="button" tabindex="-1" class="pv-btn pv-solid lg" data-es="Grande">Large</button>
+          <button type="button" tabindex="-1" class="pv-btn pv-soft"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-es="Nuevo proyecto">New project</span></button>
+          <button type="button" tabindex="-1" class="pv-btn pv-neutral icon" aria-label="Copy" data-es-label="Copiar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+          <button type="button" tabindex="-1" class="pv-btn pv-ghost icon" aria-label="More" data-es-label="Más"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button>
+        </div>
+      </section>
+
+      <section class="pv-card" aria-labelledby="g-field">
+        <div class="pv-card-head"><h3 class="pv-name" id="g-field" data-es="Campo de texto">Text field</h3></div>
+        <div class="pv-fields">
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Normal">Default</span>
+            <label class="pv-field"><span class="pv-label" data-es="Nombre del proyecto">Project name</span><input tabindex="-1" class="pv-input" placeholder="Northwind web"></label>
+          </div>
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Con valor">Filled</span>
+            <label class="pv-field"><span class="pv-label" data-es="Nombre del proyecto">Project name</span><input tabindex="-1" class="pv-input" value="Northwind web"><span class="pv-help" data-es="Lo ve todo tu equipo">Your whole team sees it</span></label>
+          </div>
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Foco">Focus</span>
+            <label class="pv-field"><span class="pv-label" data-es="Correo">Email</span><input tabindex="-1" class="pv-input focus" value="ana@northwind.app"></label>
+          </div>
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Inválido">Invalid</span>
+            <label class="pv-field"><span class="pv-label" data-es="Dominio">Domain</span><input tabindex="-1" class="pv-input invalid" value="northwind app" aria-invalid="true"><span class="pv-error"><svg class="i" aria-hidden="true"><use href="#i-alert-circle"/></svg><span data-es="Usa letras, números y guiones">Use letters, digits and dashes</span></span></label>
+          </div>
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Deshabilitado">Disabled</span>
+            <label class="pv-field disabled"><span class="pv-label">Plan</span><input tabindex="-1" class="pv-input" value="Free" data-es-value="Gratis" disabled></label>
+          </div>
+          <div class="pv-cell">
+            <span class="pv-colhead" data-es="Solo lectura">Read-only</span>
+            <label class="pv-field"><span class="pv-label" data-es="ID del proyecto">Project ID</span><input tabindex="-1" class="pv-input readonly" value="prj_8f2k1c" readonly></label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
