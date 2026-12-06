@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { formatNumber, useI18n } from "../i18n/index.ts";
+import { formatNumber, parseNumber, useI18n } from "../i18n/index.ts";
 
 export interface SliderProps {
   label: string;
@@ -20,6 +20,8 @@ export interface SliderProps {
   unit: string;
   /** Text shown instead of the number, such as "No motion" at 0 ms. */
   valueText?: string;
+  /** Its tokens were changed by hand: the value reads "Custom" and the track has no thumb. */
+  custom?: boolean;
   /** `gesture` is true while a drag goes on, so the drag becomes one undo step. */
   onChange(value: number, gesture: boolean): void;
   onCommit(): void;
@@ -34,8 +36,9 @@ function snap(value: number, step: number, min: number): number {
 }
 
 export function Slider(props: SliderProps) {
-  const { label, description, value, min, max, step, stops, fallback, unit, valueText } = props;
-  const { lang } = useI18n();
+  const { label, description, value, min, max, step, stops, fallback, unit, custom } = props;
+  const { lang, t } = useI18n();
+  const valueText = custom ? t.custom : props.valueText;
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -80,9 +83,9 @@ export function Slider(props: SliderProps) {
 
   const commitDraft = () => {
     if (draft === null) return;
-    const parsed = Number(draft.replace(",", "."));
+    const parsed = parseNumber(draft);
     setDraft(null);
-    if (Number.isFinite(parsed)) {
+    if (parsed !== null) {
       set(parsed);
       props.onCommit();
     }
@@ -125,7 +128,7 @@ export function Slider(props: SliderProps) {
       </div>
       <div
         ref={track}
-        className={dragging ? "track dragging" : "track"}
+        className={["track", dragging && "dragging", custom && "custom"].filter(Boolean).join(" ")}
         role="slider"
         tabIndex={0}
         aria-labelledby={`${id}-label`}

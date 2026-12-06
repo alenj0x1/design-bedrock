@@ -125,6 +125,15 @@ function msOf(value: unknown): number | undefined {
   return undefined;
 }
 
+/** Equal values in any spelling: 8px and 0.5rem, 200ms and 0.2s, keys in any order. */
+function sameValue(a: unknown, b: unknown): boolean {
+  const px = [pxOf(a), pxOf(b)];
+  if (px[0] !== undefined && px[1] !== undefined) return Math.abs(px[0] - px[1]) < 1e-6;
+  const ms = [msOf(a), msOf(b)];
+  if (ms[0] !== undefined && ms[1] !== undefined) return Math.abs(ms[0] - ms[1]) < 1e-6;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 /** A control's value, its range, its usual stops and how it reads and writes the document. */
 export interface Control {
   min: number;
@@ -135,6 +144,8 @@ export interface Control {
   unit: "px" | "%" | "ms" | "";
   read(doc: ThemeDoc): number;
   write(doc: ThemeDoc, value: number): ThemeDoc;
+  /** True when its tokens were changed by hand, so no single value of the control matches them. */
+  isCustom(doc: ThemeDoc): boolean;
 }
 
 const SPACE_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16] as const;
@@ -152,7 +163,7 @@ const FONT_SIZES: Record<string, number> = {
 
 /** Builds a control whose default value clears the tokens it writes. */
 function control(
-  spec: Omit<Control, "write" | "read"> & {
+  spec: Omit<Control, "write" | "read" | "isCustom"> & {
     read: (doc: ThemeDoc) => number | undefined;
     tokens: (value: number) => Record<string, unknown>;
   },
@@ -160,6 +171,15 @@ function control(
   return {
     ...spec,
     read: (doc) => spec.read(doc) ?? spec.fallback,
+    isCustom: (doc) => {
+      const value = spec.read(doc);
+      const expected = spec.tokens(value ?? spec.fallback);
+      return Object.entries(expected).some(([token, wanted]) => {
+        const actual = overrideOf(doc, token);
+        if (actual === undefined) return value !== undefined && value !== spec.fallback;
+        return !sameValue(actual, wanted);
+      });
+    },
     write: (doc, value) => {
       const clamped = Math.min(spec.max, Math.max(spec.min, value));
       const values = spec.tokens(clamped);

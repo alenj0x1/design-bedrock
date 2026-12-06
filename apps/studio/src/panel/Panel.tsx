@@ -96,6 +96,7 @@ export function Panel({ store, doc, build, reducedMotion, onReducedMotion }: Pan
         label={label}
         {...extra}
         value={c.read(doc)}
+        custom={c.isCustom(doc)}
         min={c.min}
         max={c.max}
         step={c.step}

@@ -3,19 +3,23 @@ import { parseTheme, TokenError } from "@design-bedrock/tokens";
 import type { ThemeDoc } from "./theme-doc.ts";
 
 export type ViewMode = "light" | "dark" | "both";
+export type PreviewView = "components" | "tokens" | "contrast";
 
-/** What the fragment holds besides the theme: the mode (`m`) and the language (`l`). */
+/** What the fragment holds besides the theme: the view (`v`), the mode (`m`) and the language (`l`). */
 export interface FragmentView {
+  view?: PreviewView;
   mode?: ViewMode;
   lang?: "en" | "es";
 }
 
 const MODES: readonly ViewMode[] = ["light", "dark", "both"];
+const VIEWS: readonly PreviewView[] = ["components", "tokens", "contrast"];
 
 export function readView(hash: string): FragmentView {
   const view: FragmentView = {};
   for (const part of hash.replace(/^#/, "").split("&")) {
     const [key, value] = part.split("=", 2);
+    if (key === "v" && VIEWS.includes(value as PreviewView)) view.view = value as PreviewView;
     if (key === "m" && MODES.includes(value as ViewMode)) view.mode = value as ViewMode;
     if (key === "l" && (value === "en" || value === "es")) view.lang = value;
   }
@@ -49,7 +53,8 @@ export async function readTheme(
 
 export async function writeFragment(doc: ThemeDoc, view: Required<FragmentView>): Promise<string> {
   const param = await encodeLink({ theme: doc });
-  return `#${param}&m=${view.mode}&l=${view.lang}`;
+  const shown = view.view === "components" ? "" : `&v=${view.view}`;
+  return `#${param}${shown}&m=${view.mode}&l=${view.lang}`;
 }
 
 const STORAGE_KEY = "design-bedrock.studio.v1";

@@ -12,6 +12,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 
 - `@design-bedrock/link`: compartir un tema en el fragmento de una URL (`#t=1.z.…`) con zlib y su suma de verificación, o JSON sin comprimir, con límites de largo, tamaño y anidamiento, códigos de error estables, el esquema `link.v1.schema.json` y la CLI `bedrock-link` para escribir y leer enlaces.
 - Studio (`apps/studio`): un editor de temas con colores semilla y sus paletas, fondo de página, controles de forma, espaciado, texto y movimiento, una vista previa en vivo de botones y campos de texto en modo claro, oscuro o ambos, deshacer y rehacer, inglés y español, y un enlace que lleva el tema. La vista previa corre en un marco aislado con una política de seguridad de contenido estricta.
+- Studio: una vista Tokens que lista cada token por grupo con su nombre en palabras y su variable CSS, marca y restablece los cambiados, edita tamaños y duraciones en px o ms, y elige el paso de paleta de cada color en claro y oscuro con el contraste de cada paso; una vista Contraste con los 149 pares en ambos modos, proporciones cortadas a un decimal y un filtro para los pares que no llegan; búsqueda en ambas vistas; y deslizadores que muestran Personalizado cuando sus tokens se editaron a mano.
 
 ## [0.1.0] - 2026-12-06
 

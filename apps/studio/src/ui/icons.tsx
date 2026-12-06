@@ -29,3 +29,8 @@ export const Mark = () => (
     <path d="M3 19h18M5 15h14M7 11h10M9 7h6" />
   </svg>
 );
+export const Search = () => <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-3.5-3.5" />;
+export const Warning = () => <Icon d="M12 4 2.8 19.5h18.4L12 4M12 10v4M12 16.8v.01" />;
+export const Reset = () => <Icon d="M4 4v5h5M4.6 15a8 8 0 1 0 1.4-8.4L4 9" />;
+export const Contrast = () => <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v18" />;
+export const Layers = () => <Icon d="m12 3 9 5-9 5-9-5 9-5M3 13l9 5 9-5" />;

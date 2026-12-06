@@ -27,6 +27,15 @@ export function formatNumber(lang: Lang, value: number, digits = 2): string {
   }).format(value);
 }
 
+/**
+ * A number as a person types it, with a period or a comma as the decimal mark. Empty text, hex,
+ * exponents and anything else are null, so a cleared field is never read as 0.
+ */
+export function parseNumber(text: string): number | null {
+  const trimmed = text.trim();
+  return /^-?\d*[.,]?\d+$/.test(trimmed) ? Number(trimmed.replace(",", ".")) : null;
+}
+
 export const I18n = createContext<{ lang: Lang; t: Messages }>({ lang: "en", t: en });
 
 export function useI18n() {

@@ -11,9 +11,23 @@ import {
 import { newDoc, setPill } from "../src/state/theme-doc.ts";
 
 describe("fragment", () => {
-  it("reads the mode and language and ignores anything else", () => {
-    expect(readView("#t=1.b.x&m=dark&l=es")).toEqual({ mode: "dark", lang: "es" });
-    expect(readView("#m=sepia&l=fr&x=1")).toEqual({});
+  it("reads the view, mode and language and ignores anything else", () => {
+    expect(readView("#t=1.b.x&v=contrast&m=dark&l=es")).toEqual({
+      view: "contrast",
+      mode: "dark",
+      lang: "es",
+    });
+    expect(readView("#v=screens&m=sepia&l=fr&x=1")).toEqual({});
+  });
+
+  it("leaves the default view out of the fragment", async () => {
+    const doc = newDoc("Acme");
+    expect(await writeFragment(doc, { view: "components", mode: "light", lang: "en" })).not.toMatch(
+      /v=/,
+    );
+    expect(await writeFragment(doc, { view: "tokens", mode: "light", lang: "en" })).toMatch(
+      /&v=tokens&/,
+    );
   });
 
   it("finds the theme parameter only as a whole key", () => {
@@ -24,8 +38,8 @@ describe("fragment", () => {
 
   it("round-trips a theme through the fragment", async () => {
     const doc = setPill(newDoc("Acme"), true);
-    const hash = await writeFragment(doc, { mode: "both", lang: "en" });
-    expect(readView(hash)).toEqual({ mode: "both", lang: "en" });
+    const hash = await writeFragment(doc, { view: "contrast", mode: "both", lang: "en" });
+    expect(readView(hash)).toEqual({ view: "contrast", mode: "both", lang: "en" });
     expect(await readTheme(hash)).toEqual({ doc });
   });
 

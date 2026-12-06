@@ -1,5 +1,6 @@
 import "virtual:bedrock-base.css";
 import "./studio.css";
+import "./views/views.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -31,6 +32,7 @@ async function start() {
       <App
         store={new ThemeStore(doc)}
         initialMode={view.mode ?? saved.mode ?? "light"}
+        initialView={view.view ?? "components"}
         initialLang={lang}
         failure={failure}
       />
