@@ -14,3 +14,7 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # The packages support Node 24, so its types stay on 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
