@@ -6,6 +6,12 @@ Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Kee
 
 Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
+## Sin publicar
+
+### Añadido
+
+- `@design-bedrock/link`: compartir un tema en el fragmento de una URL (`#t=1.z.…`) con zlib y su suma de verificación, o JSON sin comprimir, con límites de largo, tamaño y anidamiento, códigos de error estables, el esquema `link.v1.schema.json` y la CLI `bedrock-link` para escribir y leer enlaces.
+
 ## [0.1.0] - 2026-12-06
 
 ### Añadido

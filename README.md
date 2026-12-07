@@ -20,6 +20,7 @@ English | [Español](README.es.md)
 - **Plain CSS variables.** Every token is a `--bd-*` variable inside the `bedrock.tokens` cascade layer, so your own styles win without `!important`.
 - **Accessible by default.** Every build checks 149 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
 - **Runs anywhere.** The builder is plain TypeScript with no file system access, so it works in Node and in the browser. A CLI writes `tokens.css` and `tokens.json`.
+- **Themes travel in a link.** `@design-bedrock/link` carries a theme in a URL fragment, with a checksum and limits, so a person and an agent can hand it back and forth.
 - **Made for editors and agents.** The JSON Schema is generated from the tokens, so editors complete every token path, its type and the aliases it accepts. Invalid values fail with a message that names the token and says what to write instead, and seed colors that look alike or read as gray produce warnings.
 
 ## Requirements
@@ -228,6 +229,43 @@ import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-be
 
 `@design-bedrock/tokens/internal` exports every module, for tools that need the lower-level steps. It may change in any version.
 
+## Links
+
+`@design-bedrock/link` puts a whole theme in a URL fragment, which browsers never send to the server. People and agents pass themes back and forth with it, without accounts or a backend.
+
+```sh
+npm install @design-bedrock/link
+npx bedrock-link encode acme.theme.json --base https://example.com/studio/
+npx bedrock-link decode "https://example.com/studio/#t=1.z.eJyr…" --out acme.theme.json
+```
+
+```js
+import { decodeLink, encodeLink, linkUrl } from "@design-bedrock/link";
+
+const url = linkUrl("https://example.com/studio/", await encodeLink({ theme }));
+const { theme: received } = await decodeLink(url); // untrusted: validate it with parseTheme
+```
+
+A link looks like `#t=1.z.eJyr…`: the format (`1`), the codec and the data in base64url without padding. Codec `z` is zlib deflate (RFC 1950), whose checksum rejects a link that was cut or mistyped; codec `b` is the JSON without compression, for tools that cannot compress. The JSON is `{"theme": {…}}` and nothing else ([`link.v1.schema.json`](packages/link/schema/link.v1.schema.json)). Other fragment parameters, separated by `&`, are ignored. To write a link in another language, compress the JSON with zlib (`zlib.compress` in Python, `zlib.deflateSync` in Node) and encode it in base64url; never type the data by hand.
+
+`decodeLink` reads a whole URL, a fragment or the bare parameter. It checks the structure, not the theme, and stops at the first limit with a `LinkError` whose `code` is stable:
+
+| Code            | When                                                         |
+| --------------- | ------------------------------------------------------------ |
+| `too-long`      | The `t=` parameter passes 16,384 characters                  |
+| `malformed`     | It is not `t=<format>.<codec>.<data>`                        |
+| `newer-format`  | The format is newer than the reader                          |
+| `unknown-codec` | The codec is not `z` or `b`                                  |
+| `bad-base64`    | The data is not base64url or has an impossible length        |
+| `corrupt`       | The zlib data is cut, padded or fails its checksum           |
+| `too-big`       | The JSON passes 256 KiB, counted while it inflates           |
+| `not-utf8`      | The text is not valid UTF-8                                  |
+| `too-deep`      | The JSON nests deeper than 64 levels, checked before parsing |
+| `not-json`      | The content is not JSON                                      |
+| `bad-envelope`  | It is not an object with a `theme` object and nothing else   |
+
+`encodeLink` refuses to write a link that `decodeLink` would refuse. Every published format stays readable.
+
 ## Development
 
 ```sh
@@ -246,6 +284,10 @@ packages/tokens/
   src/          palettes, themes, CSS and JSON writers, contrast checks, schema, CLI
   schema/       theme JSON Schema (generated)
   scripts/      schema generator
+  test/
+packages/link/
+  src/          link format and the bedrock-link CLI
+  schema/       link JSON Schema
   test/
 ```
 

@@ -20,7 +20,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/*/src/**", "!packages/tokens/src/cli.ts"],
+      "includes": ["packages/*/src/**", "!packages/*/src/cli.ts"],
       "linter": {
         "rules": {
           "correctness": {
