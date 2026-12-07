@@ -17,6 +17,7 @@ English | [Español](README.es.md)
 - **Your brand color, exactly.** When a seed color has enough contrast to fill a button, it is used as it is, with hover and pressed states built from it. When it does not, the palette step with the right contrast takes its place in that mode.
 - **Light and dark from one stylesheet.** Colors follow the system with `light-dark()`, and `data-bd-mode="light"` or `"dark"` forces a mode on any element.
 - **Follows each person's settings.** More contrast (`prefers-contrast: more`), reduced motion (`prefers-reduced-motion`) and forced colors such as Windows high contrast (`forced-colors`) are part of the tokens.
+- **A Studio to adjust it.** Try themes in the browser at [designbedrock.alenj.dev](https://designbedrock.alenj.dev/), check every contrast pair and export the theme file, the CSS or a link.
 - **Plain CSS variables.** Every token is a `--bd-*` variable inside the `bedrock.tokens` cascade layer, so your own styles win without `!important`.
 - **Accessible by default.** Every build checks 149 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
 - **Runs anywhere.** The builder is plain TypeScript with no file system access, so it works in Node and in the browser. A CLI writes `tokens.css` and `tokens.json`.
@@ -57,7 +58,7 @@ The built-in theme is ready to import:
 }
 ```
 
-Add `"$schema": "https://alenj0x1.github.io/design-bedrock/schemas/theme.v1.schema.json"` and your editor completes and checks the file as you type.
+Add `"$schema": "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json"` and your editor completes and checks the file as you type.
 
 **2. Build it:**
 

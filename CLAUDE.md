@@ -52,6 +52,8 @@ A sober, adjustable design system. pnpm workspace with two packages: `packages/t
 - Every text the user sees comes from the typed dictionaries in `src/i18n` (English and Spanish, same keys). Token names in words come from `src/i18n/names.ts`: a new token needs its words in both dictionaries (`test/names.test.ts`).
 - The Tokens and Contrast views read the build, through the pure helpers in `src/state/inventory.ts`. A hand edit is validated with `parseTheme` before it reaches the store. Contrast ratios are shown cut to one decimal, never rounded up.
 - A control reports `isCustom` when its tokens were edited by hand; its slider then shows Custom, and moving it rewrites them.
+- A contrast fix (`src/state/fixes.ts`) is offered only after the real `buildTheme` shows that the pair passes and no other pair starts failing. Marks in the preview come from its own table (`src/preview/marks.ts`): the Studio sends two color token paths, never a selector.
+- Export (`src/state/export.ts`) writes the theme file with `$schema` rewritten to the published schema and a slugged file name; only that slug from the theme reaches the code snippets. Downloads are made in the browser with a Blob, never uploaded.
 
 ## Web platform
 

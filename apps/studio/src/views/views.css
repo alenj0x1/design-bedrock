@@ -261,6 +261,35 @@ button.tswatch[aria-expanded="true"] {
   width: var(--bd-space-3);
   height: var(--bd-space-3);
 }
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bd-space-2);
+  margin: var(--bd-space-1) 0;
+}
+.view-body:focus {
+  outline: none;
+}
+.mark-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--bd-space-2);
+  min-width: 0;
+  padding: var(--bd-space-1) var(--bd-space-2) var(--bd-space-1) var(--bd-space-6);
+  border-bottom: var(--st-line);
+  background: var(--bd-color-bg-surface);
+  font-size: var(--bd-font-size-sm);
+}
+.mark-bar > svg.i {
+  color: var(--bd-color-text-secondary);
+}
+.mark-bar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .empty {
   display: grid;
   justify-items: center;

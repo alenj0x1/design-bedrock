@@ -1,0 +1,187 @@
+/* Export dialog: fixed header and footer, one scroll in the middle, the same height on every tab. */
+
+.dialog {
+  width: min(calc(var(--bd-space-16) * 11.5), calc(100vw - var(--bd-space-8)));
+  height: min(calc(var(--bd-space-16) * 9.5), calc(100dvh - var(--bd-space-16)));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: var(--st-line);
+  border-radius: var(--bd-radius-xl);
+  background: var(--bd-color-bg-overlay);
+  color: var(--bd-color-text-default);
+}
+.dialog::backdrop {
+  background: var(--bd-color-bg-scrim);
+}
+.dialog-inner {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--bd-space-4) var(--bd-space-4) var(--bd-space-2) var(--bd-space-6);
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: var(--bd-font-size-lg);
+  font-weight: var(--bd-font-weight-semibold);
+}
+.dialog-tabs {
+  padding: 0 var(--bd-space-6) var(--bd-space-4);
+}
+.dialog-body {
+  display: grid;
+  align-content: start;
+  gap: var(--bd-space-4);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 var(--bd-space-6) var(--bd-space-6);
+}
+.dialog-body::-webkit-scrollbar {
+  display: none;
+}
+.dialog-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--bd-space-3);
+  padding: var(--bd-space-3) var(--bd-space-4) var(--bd-space-3) var(--bd-space-6);
+  border-top: var(--st-line);
+}
+.dialog-foot .status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bd-space-2);
+  min-width: 0;
+  margin-right: auto;
+  font-size: var(--bd-font-size-sm);
+  color: var(--bd-color-text-secondary);
+}
+.dialog-foot .status > svg.i {
+  color: var(--bd-color-success-text);
+}
+.dialog-foot .status-warn > svg.i {
+  color: var(--bd-color-warning-text);
+}
+.dialog-actions {
+  display: flex;
+  gap: var(--bd-space-2);
+}
+.file-row,
+.info-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bd-space-3);
+}
+.info-icon {
+  display: grid;
+  place-items: center;
+  width: var(--bd-space-8);
+  height: var(--bd-space-8);
+  border-radius: var(--bd-radius-md);
+  background: var(--bd-color-bg-subtle);
+  color: var(--bd-color-text-secondary);
+}
+.file-row .info-icon {
+  background: color-mix(in srgb, var(--bd-color-accent-solid) 12%, var(--bd-color-bg-overlay));
+  color: var(--bd-color-accent-text);
+}
+.code {
+  margin: 0;
+  padding: var(--bd-space-3) var(--bd-space-4);
+  border: var(--st-line);
+  border-radius: var(--bd-radius-md);
+  background: var(--bd-color-bg-surface);
+  font-family: var(--bd-font-family-mono);
+  font-size: var(--bd-font-size-xs);
+  line-height: var(--bd-font-line-height-normal);
+  /* Long lines wrap, so the dialog has a single scroll. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.code-block {
+  display: grid;
+  gap: var(--bd-space-2);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bd-space-3);
+}
+.link-field {
+  display: flex;
+  align-items: center;
+  gap: var(--bd-space-2);
+  height: var(--bd-size-control-md);
+  padding: 0 var(--bd-space-3);
+  border: var(--bd-border-width-thin) solid var(--bd-color-border-control);
+  border-radius: var(--bd-radius-md);
+  background: var(--bd-color-bg-field);
+  color: var(--bd-color-text-secondary);
+}
+.link-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--bd-color-text-default);
+  font-family: var(--bd-font-family-mono);
+  font-size: var(--bd-font-size-xs);
+  text-overflow: ellipsis;
+  outline: none;
+}
+.link-field:focus-within {
+  outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+  outline-offset: var(--bd-focus-ring-offset);
+}
+.dialog-note {
+  display: flex;
+  align-items: center;
+  gap: var(--bd-space-2);
+  margin: 0;
+  font-size: var(--bd-font-size-sm);
+  color: var(--bd-color-text-secondary);
+}
+.dialog-note > svg.i {
+  color: var(--bd-color-warning-text);
+}
+
+@media (max-width: 45rem) {
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .dialog-head {
+    padding-left: var(--bd-space-4);
+  }
+  .dialog-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--bd-space-4);
+  }
+  .dialog-body {
+    padding-inline: var(--bd-space-4);
+  }
+  .dialog-foot {
+    flex-wrap: wrap;
+    padding: var(--bd-space-3) var(--bd-space-4);
+  }
+  .dialog-foot .status {
+    flex-basis: 100%;
+  }
+  .dialog-actions {
+    flex: 1;
+  }
+  .dialog-actions .btn {
+    flex: 1;
+  }
+}

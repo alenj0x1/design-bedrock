@@ -6,13 +6,20 @@ All notable changes to design-bedrock are listed here. The format follows [Keep 
 
 Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some); `scripts/release.ts` turns it into the new version.
 
-## Unreleased
+## [Unreleased]
 
 ### Added
 
 - `@design-bedrock/link`: share a theme in a URL fragment (`#t=1.z.…`) with zlib and its checksum, or plain JSON, with limits on length, size and nesting and stable error codes, a `link.v1.schema.json` schema and the `bedrock-link` CLI to encode and decode links.
 - Studio (`apps/studio`): a theme editor with seed colors and their palettes, page background, shape, spacing, type and motion controls, a live preview of buttons and text fields in light, dark or both modes, undo and redo, English and Spanish, and a link that carries the theme. The preview runs in a sandboxed frame under a strict Content Security Policy.
 - Studio: a Tokens view that lists every token by group with its name in words and its CSS variable, marks and resets changed ones, edits sizes and durations in px or ms, and picks the palette step of each color in light and dark with the contrast of every step; a Contrast view with all 149 pairs in both modes, ratios cut to one decimal and a filter for the pairs that fall short; search in both views; and sliders that show Custom once their tokens were edited by hand.
+- Studio: one-click contrast fixes that move a color to the nearest palette step that passes without breaking another pair, checked with the real build and offered once when it fixes several pairs, and a Show button that marks the elements a failing pair affects in the preview, in the mode where it fails.
+- Studio: an Export dialog with the theme file (with the published `$schema` and a file name made from the theme name), `tokens.css`, the command and CSS to use them, and a link that can carry the current view, each with Copy and Download; its footer says whether the strict contrast build passes. Share and Export in the top bar, and the E and L keys.
+- Studio: online at https://designbedrock.alenj.dev/. Preview rows wider than their pane fade on the side where more is hidden and scroll sideways with the mouse wheel.
+
+### Changed
+
+- The theme schema moves to https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, the schema's `$id`. The link schema moves the same way, to https://designbedrock.alenj.dev/schemas/link.v1.schema.json. The old github.io address redirects to it.
 
 ## [0.1.0] - 2026-12-06
 

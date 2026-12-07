@@ -191,6 +191,22 @@ svg.i {
   scrollbar-width: none;
   margin: 0 calc(var(--bd-surface-padding) * -1);
   padding: var(--bd-space-1) var(--bd-surface-padding);
+  --fade: var(--bd-space-12);
+}
+.pv-matrix-wrap.more-end {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.pv-matrix-wrap.more-start {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.pv-matrix-wrap.more-start.more-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
 }
 .pv-matrix {
   display: grid;
@@ -300,6 +316,18 @@ svg.i {
   .pv-fields {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.pv-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pv-mark {
+  position: absolute;
+  /* A system color, not the theme's: the theme's own text may be the color that fails. */
+  border: 2px dashed CanvasText;
+  border-radius: calc(var(--bd-control-radius) + 4px);
 }
 
 button,

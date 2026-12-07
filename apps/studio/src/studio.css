@@ -112,7 +112,9 @@ svg.i {
   gap: var(--bd-space-1);
 }
 .btn:disabled,
-.icon-btn:disabled {
+.btn[aria-disabled="true"],
+.icon-btn:disabled,
+.icon-btn[aria-disabled="true"] {
   opacity: var(--bd-opacity-disabled);
   cursor: default;
 }
@@ -808,7 +810,7 @@ svg.i {
 /* ---------- Stage (preview) ---------- */
 .stage {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 }
@@ -977,35 +979,6 @@ svg.i {
   }
   .panel-nav .tabs {
     justify-content: space-between;
-  }
-  .scrim {
-    padding: 0;
-    place-items: stretch;
-  }
-  .dialog {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    border: 0;
-  }
-  .dialog-tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-inline: var(--bd-space-4);
-  }
-  .dialog-body {
-    padding-inline: var(--bd-space-4);
-  }
-  .dialog-foot {
-    flex-wrap: wrap;
-    padding: var(--bd-space-3) var(--bd-space-4);
-  }
-  .dialog-foot .status {
-    flex-basis: 100%;
-    margin-bottom: var(--bd-space-1);
-  }
-  .dialog-foot .btn {
-    flex: 1;
   }
 }
 

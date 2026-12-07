@@ -1,5 +1,6 @@
 import { buildTheme } from "@design-bedrock/tokens";
-import { type FromPreview, readToPreview } from "./protocol.ts";
+import { selectorFor } from "./marks.ts";
+import { type FromPreview, type MarkPair, readToPreview } from "./protocol.ts";
 
 // The theme's CSS goes into a constructed stylesheet: no <style> element, so the page's
 // Content Security Policy keeps styles to files of this site, and @import is ignored.
@@ -27,6 +28,91 @@ function translate(lang: "en" | "es") {
   root.lang = lang;
 }
 
+// Marks are outlines drawn in a layer over the page, so they never change an element's own
+// outline, such as a focus ring that is itself the problem.
+const layer = document.createElement("div");
+layer.className = "pv-marks";
+layer.setAttribute("aria-hidden", "true");
+document.body.append(layer);
+let marked: MarkPair = null;
+let themed = false;
+let revealPending = false;
+const GAP = 4;
+
+/** The part of an element that its scrolling container shows; null when none of it is shown. */
+function visibleBox(element: HTMLElement): DOMRect | null {
+  const box = element.getBoundingClientRect();
+  const clip = element.closest(".pv-matrix-wrap")?.getBoundingClientRect();
+  if (box.width === 0 || box.height === 0) return null;
+  if (!clip) return box;
+  const left = Math.max(box.left, clip.left);
+  const right = Math.min(box.right, clip.right);
+  return right - left < 1 ? null : new DOMRect(left, box.top, right - left, box.height);
+}
+
+function drawMarks() {
+  const selector = marked ? selectorFor(marked.foreground, marked.background) : "";
+  const elements = selector ? [...document.querySelectorAll<HTMLElement>(selector)] : [];
+  const boxes = elements.map(visibleBox).filter((box) => box !== null);
+  layer.replaceChildren(
+    ...boxes.map((box) => {
+      const mark = document.createElement("span");
+      mark.className = "pv-mark";
+      mark.style.setProperty("left", `${box.left + window.scrollX - GAP}px`);
+      mark.style.setProperty("top", `${box.top + window.scrollY - GAP}px`);
+      mark.style.setProperty("width", `${box.width + GAP * 2}px`);
+      mark.style.setProperty("height", `${box.height + GAP * 2}px`);
+      return mark;
+    }),
+  );
+  return elements;
+}
+
+/** Draws the marks and, once the theme has laid the page out, brings the first one into view. */
+function reveal() {
+  const [first] = drawMarks();
+  if (!revealPending || !themed || !first) return;
+  revealPending = false;
+  first.scrollIntoView({ block: "nearest", inline: "nearest" });
+  drawMarks();
+}
+
+function mark(pair: MarkPair) {
+  marked = pair;
+  revealPending = pair !== null;
+  reveal();
+}
+
+// A row wider than its pane scrolls sideways: it fades on the edge where more is hidden, and the
+// wheel moves it until that edge, then scrolls the page as usual.
+const rows = [...document.querySelectorAll<HTMLElement>(".pv-matrix-wrap")];
+function updateFades() {
+  for (const row of rows) {
+    const end = row.scrollWidth - row.clientWidth - row.scrollLeft;
+    row.classList.toggle("more-start", row.scrollLeft > 1);
+    row.classList.toggle("more-end", end > 1);
+  }
+}
+for (const row of rows) {
+  row.addEventListener("scroll", updateFades, { passive: true });
+  row.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const room =
+        event.deltaY > 0 ? row.scrollWidth - row.clientWidth - row.scrollLeft : row.scrollLeft;
+      if (room <= 1) return;
+      event.preventDefault();
+      row.scrollLeft += event.deltaY;
+    },
+    { passive: false },
+  );
+}
+new ResizeObserver(updateFades).observe(document.body);
+
+window.addEventListener("resize", drawMarks);
+document.addEventListener("scroll", drawMarks, { capture: true, passive: true });
+
 function reply(message: FromPreview) {
   // The Studio filters by source, and nothing here is secret; a sandboxed page cannot name
   // its parent's origin reliably, so the target is "*".
@@ -37,6 +123,10 @@ window.addEventListener("message", (event) => {
   if (event.source !== window.parent) return;
   const message = readToPreview(event.data);
   if (!message) return;
+  if (message.type === "mark") {
+    mark(message.pair);
+    return;
+  }
   const start = performance.now();
   try {
     const { css } = buildTheme(message.doc);
@@ -44,6 +134,9 @@ window.addEventListener("message", (event) => {
     root.dataset.bdMode = message.mode;
     root.classList.toggle("reduced", message.reducedMotion);
     translate(message.lang);
+    themed = true;
+    updateFades();
+    reveal();
     reply({
       type: "applied",
       seq: message.seq,

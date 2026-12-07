@@ -6,13 +6,20 @@ Aquí se listan los cambios importantes de design-bedrock. El formato sigue [Kee
 
 Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (esa sección solo existe mientras haya alguno); `scripts/release.ts` la convierte en la versión nueva.
 
-## Sin publicar
+## [Sin publicar]
 
 ### Añadido
 
 - `@design-bedrock/link`: compartir un tema en el fragmento de una URL (`#t=1.z.…`) con zlib y su suma de verificación, o JSON sin comprimir, con límites de largo, tamaño y anidamiento, códigos de error estables, el esquema `link.v1.schema.json` y la CLI `bedrock-link` para escribir y leer enlaces.
 - Studio (`apps/studio`): un editor de temas con colores semilla y sus paletas, fondo de página, controles de forma, espaciado, texto y movimiento, una vista previa en vivo de botones y campos de texto en modo claro, oscuro o ambos, deshacer y rehacer, inglés y español, y un enlace que lleva el tema. La vista previa corre en un marco aislado con una política de seguridad de contenido estricta.
 - Studio: una vista Tokens que lista cada token por grupo con su nombre en palabras y su variable CSS, marca y restablece los cambiados, edita tamaños y duraciones en px o ms, y elige el paso de paleta de cada color en claro y oscuro con el contraste de cada paso; una vista Contraste con los 149 pares en ambos modos, proporciones cortadas a un decimal y un filtro para los pares que no llegan; búsqueda en ambas vistas; y deslizadores que muestran Personalizado cuando sus tokens se editaron a mano.
+- Studio: arreglos de contraste en un clic que llevan un color al paso de paleta más cercano que pasa sin romper otro par, comprobados con la compilación real y ofrecidos una sola vez cuando arreglan varios pares, y un botón Ver que marca en la vista previa los elementos que afecta un par que falla, en el modo donde falla.
+- Studio: un diálogo Exportar con el archivo de tema (con el `$schema` publicado y un nombre de archivo hecho con el nombre del tema), `tokens.css`, el comando y el CSS para usarlos, y un enlace que puede llevar la vista actual, cada uno con Copiar y Descargar; su pie dice si pasa la compilación estricta de contraste. Compartir y Exportar en la barra superior, y las teclas E y L.
+- Studio: en línea en https://designbedrock.alenj.dev/. Las filas de la vista previa más anchas que su panel se desvanecen del lado donde hay más y se desplazan de lado con la rueda del mouse.
+
+### Cambiado
+
+- El esquema de los temas pasa a https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, el `$id` del esquema. El esquema de los enlaces cambia igual, a https://designbedrock.alenj.dev/schemas/link.v1.schema.json. La dirección anterior en github.io redirige a esta.
 
 ## [0.1.0] - 2026-12-06
 

@@ -60,3 +60,27 @@ describe("readFromPreview", () => {
     expect(readFromPreview(value)).toBeNull();
   });
 });
+
+describe("mark messages", () => {
+  it("accepts a pair of color paths, or null, and copies only the paths", () => {
+    const pair = { foreground: "color.accent.on-solid", background: "color.bg.subtle-hover" };
+    expect(readToPreview({ type: "mark", pair: { ...pair, selector: "*" } })).toEqual({
+      type: "mark",
+      pair,
+    });
+    expect(readToPreview({ type: "mark", pair: null })).toEqual({ type: "mark", pair: null });
+  });
+
+  it.each([
+    { foreground: "body", background: "color.bg.canvas" },
+    { foreground: "color.text.default", background: ".pv-btn" },
+    { foreground: "color.text.default", background: "color.bg.canvas, *" },
+    { foreground: "color.Text.default", background: "color.bg.canvas" },
+    { foreground: `color.${"a".repeat(70)}`, background: "color.bg.canvas" },
+    { foreground: "color.text.default" },
+    "color.text.default",
+    undefined,
+  ])("refuses %j", (pair) => {
+    expect(readToPreview({ type: "mark", pair })).toBeNull();
+  });
+});

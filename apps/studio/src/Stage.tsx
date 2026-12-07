@@ -1,13 +1,19 @@
 import type { BuildResult } from "@design-bedrock/tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useI18n } from "./i18n/index.ts";
-import { type PreviewMode, readFromPreview, type ToPreview } from "./preview/protocol.ts";
+import { format, useI18n } from "./i18n/index.ts";
+import { placeName, tokenName } from "./i18n/names.ts";
+import {
+  type MarkPair,
+  type PreviewMode,
+  readFromPreview,
+  type ToPreview,
+} from "./preview/protocol.ts";
 import { contrastGroups } from "./state/inventory.ts";
 import type { PreviewView, ViewMode } from "./state/location.ts";
 import type { ThemeStore } from "./state/store.ts";
 import type { ThemeDoc } from "./state/theme-doc.ts";
 import { Tabs } from "./ui/controls.tsx";
-import { Search } from "./ui/icons.tsx";
+import { Close, Eye, Search } from "./ui/icons.tsx";
 import { ContrastView } from "./views/ContrastView.tsx";
 import { TokensView } from "./views/TokensView.tsx";
 
@@ -28,10 +34,24 @@ export function Stage(props: {
   view: PreviewView;
   onView(view: PreviewView): void;
   mode: ViewMode;
+  onMode(mode: ViewMode): void;
   reducedMotion: boolean;
   onApplied(ms: number): void;
 }) {
   const { t } = useI18n();
+  const [marked, setMarked] = useState<{
+    pair: { foreground: string; background: string };
+    mode: PreviewMode;
+  } | null>(null);
+  // A mark shows the theme it was made for: any change of the theme clears it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the document is the trigger.
+  useEffect(() => setMarked(null), [props.doc]);
+  useEffect(() => {
+    if (!marked) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMarked(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [marked]);
   const { view, build } = props;
   const [queries, setQueries] = useState<Record<PreviewView, string>>({
     components: "",
@@ -96,6 +116,30 @@ export function Stage(props: {
           </div>
         )}
       </div>
+      {/* Always present, so the panes keep their row; empty when nothing is marked. */}
+      <div className="mark-slot">
+        {marked && view === "components" && (
+          <div className="mark-bar" role="status">
+            <Eye />
+            <span>
+              {format(t.marking, {
+                name: tokenName(marked.pair.foreground, t),
+                place: format(t.over, { place: placeName(marked.pair.background, t) }),
+                mode: t.modeWords[marked.mode],
+              })}
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={t.clearMark}
+              title={t.clearMark}
+              onClick={() => setMarked(null)}
+            >
+              <Close />
+            </button>
+          </div>
+        )}
+      </div>
       <div
         className={props.mode === "both" ? "panes both" : "panes"}
         id="view-panel-components"
@@ -104,7 +148,13 @@ export function Stage(props: {
         hidden={view !== "components"}
       >
         {modes.map((mode) => (
-          <Frame key={mode} {...props} mode={mode} labelled={props.mode === "both"} />
+          <Frame
+            key={mode}
+            {...props}
+            mode={mode}
+            labelled={props.mode === "both"}
+            mark={marked?.mode === mode ? marked.pair : null}
+          />
         ))}
       </div>
       {view === "tokens" && build && (
@@ -118,7 +168,14 @@ export function Stage(props: {
       )}
       {view === "contrast" && build && (
         <ContrastView
+          store={props.store}
+          doc={props.doc}
           build={build}
+          onShow={(pair, mode) => {
+            setMarked({ pair: { foreground: pair.foreground, background: pair.background }, mode });
+            if (props.mode !== "both" && props.mode !== mode) props.onMode(mode);
+            props.onView("components");
+          }}
           groups={groups}
           problems={problems}
           checks={build.contrast.length}
@@ -134,6 +191,7 @@ function Frame(props: {
   doc: ThemeDoc;
   mode: PreviewMode;
   labelled: boolean;
+  mark: MarkPair;
   reducedMotion: boolean;
   onApplied(ms: number): void;
 }) {
@@ -181,6 +239,15 @@ function Frame(props: {
     });
     return () => cancelAnimationFrame(pending.current);
   }, [ready, props.doc, props.mode, props.reducedMotion, lang]);
+
+  // The mark goes on its own: drawing it never rebuilds the theme.
+  const { foreground, background } = props.mark ?? {};
+  useEffect(() => {
+    if (ready === 0) return;
+    const pair = foreground && background ? { foreground, background } : null;
+    const message: ToPreview = { type: "mark", pair };
+    frame.current?.contentWindow?.postMessage(message, "*");
+  }, [ready, foreground, background]);
 
   return (
     <iframe

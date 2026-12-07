@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { type Lang, useI18n } from "./i18n/index.ts";
 import type { ViewMode } from "./state/location.ts";
 import type { ThemeStore } from "./state/store.ts";
 import { rename, type ThemeDoc } from "./state/theme-doc.ts";
 import { Segmented } from "./ui/controls.tsx";
-import { Check, Columns, Globe, LinkIcon, Mark, Moon, Redo, Sun, Undo } from "./ui/icons.tsx";
+import { Columns, Download, Globe, LinkIcon, Mark, Moon, Redo, Sun, Undo } from "./ui/icons.tsx";
 
 export function Topbar(props: {
   store: ThemeStore;
@@ -14,10 +13,10 @@ export function Topbar(props: {
   mode: ViewMode;
   onMode(mode: ViewMode): void;
   onLang(lang: Lang): void;
-  onShare(): Promise<boolean>;
+  onShare(): void;
+  onExport(): void;
 }) {
   const { lang, t } = useI18n();
-  const [copied, setCopied] = useState(false);
   const { store, doc } = props;
 
   return (
@@ -89,17 +88,25 @@ export function Topbar(props: {
       </button>
       <button
         type="button"
-        className="btn btn-solid iconable"
-        aria-label={copied ? t.copied : t.share}
-        onClick={async () => {
-          if (await props.onShare()) {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
-          }
-        }}
+        className="btn btn-ghost iconable"
+        aria-label={t.share}
+        title={`${t.share}  L`}
+        aria-keyshortcuts="L"
+        onClick={props.onShare}
       >
-        {copied ? <Check /> : <LinkIcon />}
-        <span className="label">{copied ? t.copied : t.share}</span>
+        <LinkIcon />
+        <span className="label">{t.share}</span>
+      </button>
+      <button
+        type="button"
+        className="btn btn-solid iconable"
+        aria-label={t.exportAction}
+        title={`${t.exportAction}  E`}
+        aria-keyshortcuts="E"
+        onClick={props.onExport}
+      >
+        <Download />
+        <span className="label">{t.exportAction}</span>
       </button>
     </header>
   );
