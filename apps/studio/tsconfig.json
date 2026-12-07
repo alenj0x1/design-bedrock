@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@design-bedrock/tokens": ["../../packages/tokens/src/index.ts"],
+      "@design-bedrock/link": ["../../packages/link/src/index.ts"]
+    }
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

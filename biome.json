@@ -28,6 +28,19 @@
           }
         }
       }
+    },
+    {
+      "includes": ["apps/studio/src/**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          },
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
     }
   ]
 }

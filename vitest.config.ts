@@ -1,7 +1,17 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineConfig({
+  // The Studio's tests use the packages from source, as the Studio does, so they run before a build.
+  resolve: {
+    alias: {
+      "@design-bedrock/tokens": source("./packages/tokens/src/index.ts"),
+      "@design-bedrock/link": source("./packages/link/src/index.ts"),
+    },
+  },
   test: {
-    include: ["packages/*/test/**/*.test.ts"],
+    include: ["packages/*/test/**/*.test.ts", "apps/*/test/**/*.test.ts"],
   },
 });

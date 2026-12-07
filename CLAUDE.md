@@ -1,6 +1,6 @@
 # design-bedrock
 
-A sober, adjustable design system. pnpm workspace with two packages: `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI; and `packages/link` (`@design-bedrock/link`): the `#t=` link format that carries a theme in a URL fragment, and the `bedrock-link` CLI.
+A sober, adjustable design system. pnpm workspace with two packages: `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI; and `packages/link` (`@design-bedrock/link`): the `#t=` link format that carries a theme in a URL fragment, and the `bedrock-link` CLI. `apps/studio` is the Studio, a private Vite + React theme editor that uses both packages from source.
 
 ## Commands
 
@@ -41,6 +41,17 @@ A sober, adjustable design system. pnpm workspace with two packages: `packages/t
 - Never write control or bidi characters as `\u` escapes inside a regular expression character class: editing tools have saved them as the invisible characters themselves, and Biome turns a `new RegExp` string back into a literal. Check code points in a function (`escapeUnsafe` in `packages/link/src/text.ts`).
 - Names, descriptions, aliases, numbers, nesting and the tokens in one tree have hard limits (`src/dtcg.ts`), and the CLI reads at most 256 KiB of theme; keep new input under a limit too.
 - The schema and `buildTheme` must accept and reject the same themes (`test/schema.test.ts`), except the rules that test lists as the builder's alone (loops, `hex` matching `components`, an opaque canvas).
+
+## Studio
+
+- `pnpm -C apps/studio dev` runs it; `build` writes `apps/studio/dist` with relative paths, for GitHub Pages.
+- The Studio edits the theme JSON document itself (`src/state/theme-doc.ts`), never the parsed theme; every operation returns a new document. A control whose value is the default removes the tokens it writes. Every control at either end must still pass every contrast rule (`test/theme-doc.test.ts`).
+- The preview is `preview.html` in an iframe with `sandbox="allow-scripts"` in the build, so it has an opaque origin. Only plain data crosses, through `postMessage`, and both sides check it on arrival (`src/preview/protocol.ts`); the preview builds the theme itself. Never send CSS, HTML or functions to it, and never add `allow-same-origin`.
+- The build adds a Content Security Policy in a `<meta>` tag (`vite.config.ts`): no inline scripts or styles, no network, no fonts. Styles change through `adoptedStyleSheets` and the CSSOM, never `<style>` text or `innerHTML`.
+- The Studio refuses to run inside a frame, since Pages cannot send `frame-ancestors`.
+- Every text the user sees comes from the typed dictionaries in `src/i18n` (English and Spanish, same keys). Token names in words come from `src/i18n/names.ts`: a new token needs its words in both dictionaries (`test/names.test.ts`).
+- The Tokens and Contrast views read the build, through the pure helpers in `src/state/inventory.ts`. A hand edit is validated with `parseTheme` before it reaches the store. Contrast ratios are shown cut to one decimal, never rounded up.
+- A control reports `isCustom` when its tokens were edited by hand; its slider then shows Custom, and moving it rewrites them.
 
 ## Web platform
 
