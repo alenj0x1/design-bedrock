@@ -17,6 +17,7 @@
 - **El color de tu marca, exacto.** Cuando un color semilla tiene el contraste suficiente para rellenar un botón, se usa tal cual, con los estados al pasar el mouse y al presionar construidos a partir de él. Si no lo tiene, en ese modo toma su lugar el paso de la paleta con el contraste correcto.
 - **Claro y oscuro con una sola hoja de estilos.** Los colores siguen al sistema con `light-dark()`, y `data-bd-mode="light"` o `"dark"` fuerza un modo en cualquier elemento.
 - **Respeta los ajustes de cada persona.** Más contraste (`prefers-contrast: more`), movimiento reducido (`prefers-reduced-motion`) y colores forzados como el alto contraste de Windows (`forced-colors`) son parte de los tokens.
+- **Un Studio para ajustarlo.** Prueba temas en el navegador en [designbedrock.alenj.dev](https://designbedrock.alenj.dev/), revisa cada par de contraste y exporta el archivo de tema, el CSS o un enlace.
 - **Variables CSS simples.** Cada token es una variable `--bd-*` dentro de la capa de cascada `bedrock.tokens`, así tus propios estilos ganan sin `!important`.
 - **Accesible desde el inicio.** Cada compilación revisa 149 pares de colores contra el contraste de WCAG 2.2 en ambos modos. El texto principal llega a 7:1, y los pasos de las paletas mantienen el mismo contraste sea cual sea el tono de la semilla.
 - **Funciona en cualquier lado.** El compilador es TypeScript sin acceso al sistema de archivos, así que corre en Node y en el navegador. Una CLI escribe `tokens.css` y `tokens.json`.

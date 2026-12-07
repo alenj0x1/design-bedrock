@@ -191,6 +191,22 @@ svg.i {
   scrollbar-width: none;
   margin: 0 calc(var(--bd-surface-padding) * -1);
   padding: var(--bd-space-1) var(--bd-surface-padding);
+  --fade: var(--bd-space-12);
+}
+.pv-matrix-wrap.more-end {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.pv-matrix-wrap.more-start {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+.pv-matrix-wrap.more-start.more-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
 }
 .pv-matrix {
   display: grid;

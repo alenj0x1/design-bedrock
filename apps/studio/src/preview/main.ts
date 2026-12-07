@@ -83,6 +83,33 @@ function mark(pair: MarkPair) {
   reveal();
 }
 
+// A row wider than its pane scrolls sideways: it fades on the edge where more is hidden, and the
+// wheel moves it until that edge, then scrolls the page as usual.
+const rows = [...document.querySelectorAll<HTMLElement>(".pv-matrix-wrap")];
+function updateFades() {
+  for (const row of rows) {
+    const end = row.scrollWidth - row.clientWidth - row.scrollLeft;
+    row.classList.toggle("more-start", row.scrollLeft > 1);
+    row.classList.toggle("more-end", end > 1);
+  }
+}
+for (const row of rows) {
+  row.addEventListener("scroll", updateFades, { passive: true });
+  row.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const room =
+        event.deltaY > 0 ? row.scrollWidth - row.clientWidth - row.scrollLeft : row.scrollLeft;
+      if (room <= 1) return;
+      event.preventDefault();
+      row.scrollLeft += event.deltaY;
+    },
+    { passive: false },
+  );
+}
+new ResizeObserver(updateFades).observe(document.body);
+
 window.addEventListener("resize", drawMarks);
 document.addEventListener("scroll", drawMarks, { capture: true, passive: true });
 
@@ -108,6 +135,7 @@ window.addEventListener("message", (event) => {
     root.classList.toggle("reduced", message.reducedMotion);
     translate(message.lang);
     themed = true;
+    updateFades();
     reveal();
     reply({
       type: "applied",

@@ -68,6 +68,15 @@ export function ContrastView(props: {
     return fixes.get(key) ?? null;
   };
 
+  // One change often fixes every failing pair of a token: it is offered once, on its first row.
+  const offered = new Set<string>();
+  const firstOffer = (fix: ContrastFix) => {
+    const key = `${fix.token}|${fix.mode}|${fix.family}|${fix.step}`;
+    if (offered.has(key)) return false;
+    offered.add(key);
+    return true;
+  };
+
   const place = (pair: ContrastPair) => format(t.over, { place: placeName(pair.background, t) });
   const apply = (pair: ContrastPair, fix: ContrastFix) => {
     // A fix was checked against one document; it never lands on another.
@@ -153,7 +162,7 @@ export function ContrastView(props: {
                       <span className="ct-actions">
                         {(["light", "dark"] as const).map((mode) => {
                           const fix = fixFor(pair, mode);
-                          if (!fix) return null;
+                          if (!fix || !firstOffer(fix)) return null;
                           const words = { step: fix.step, mode: t.modeWords[mode] };
                           return (
                             <button
