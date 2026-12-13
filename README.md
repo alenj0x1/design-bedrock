@@ -67,7 +67,7 @@ npx bedrock-tokens --theme acme.theme.json --out acme --strict
 ```
 
 ```
-Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/acme
+Built "Acme" in 18.9 ms: 246 tokens, 298/298 contrast checks pass → /path/to/acme
 ```
 
 **3. Use the variables:**
@@ -76,9 +76,9 @@ Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/a
 @import "./acme/tokens.css";
 
 .button {
-  height: var(--bd-control-md-height);
-  padding-inline: var(--bd-control-md-padding-x);
-  font-size: var(--bd-control-md-font-size);
+  height: var(--bd-control-height);
+  padding-inline: var(--bd-control-padding-x);
+  font-size: var(--bd-control-font-size);
   border-radius: var(--bd-control-radius);
   background: var(--bd-color-accent-solid);
   color: var(--bd-color-accent-on-solid);
@@ -174,23 +174,23 @@ An alias is computed on the element where it is declared. Setting `--bd-palette-
 
 ## Tokens
 
-| Group                                                         | Tokens                                                                                                                                                                                       |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `palette.gray`                                                | 18 neutral steps, from 0 (white) to 950                                                                                                                                                      |
-| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 steps each, from 50 to 950, generated from the theme's seeds, plus the seed itself and its `seed-darker`, `seed-darkest`, `seed-lighter` and `seed-lightest` states                       |
-| `space`                                                       | 0 to 16, from 0 to 4rem on a 4px grid                                                                                                                                                        |
-| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                       |
-| `size.control`, `border-width`                                | `sm`, `md` and `lg` control heights; `thin` and `thick` lines                                                                                                                                |
-| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                    |
-| `font`                                                        | Families (`sans`, `mono`), sizes (`xs` to `5xl`), weights (`regular` to `bold`) and line heights                                                                                             |
-| `duration`, `easing`, `motion`                                | Timings, curves (`standard`, `enter`, `exit`), slide distances (`sm`, `md`, `lg`) and the scale overlays grow from                                                                           |
-| `color.bg`                                                    | `canvas`, `surface`, `subtle` with its hover and pressed states, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                          |
-| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                              |
-| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                    |
-| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; accent adds `indicator`, `indicator-hover`, `indicator-active` and `on-indicator` |
-| `color.focus-ring`, `focus`                                   | The focus ring's color, width and offset                                                                                                                                                     |
-| `control`                                                     | Radius and line width of every control, and height, side padding, gap, font size and icon size for `sm`, `md` and `lg`; `touch-font-size`, the smallest text of fields on touch screens      |
-| `surface`, `opacity`                                          | Radius and padding of cards and panels; the opacity of disabled controls                                                                                                                     |
+| Group                                                         | Tokens                                                                                                                                                                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `palette.gray`                                                | 18 neutral steps, from 0 (white) to 950                                                                                                                                                                                            |
+| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 steps each, from 50 to 950, generated from the theme's seeds, plus the seed itself and its `seed-darker`, `seed-darkest`, `seed-lighter` and `seed-lightest` states                                                             |
+| `space`                                                       | 0 to 16, from 0 to 4rem on a 4px grid                                                                                                                                                                                              |
+| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                                                             |
+| `size.control`, `border-width`                                | `sm`, `md` and `lg` control heights; `thin` and `thick` lines                                                                                                                                                                      |
+| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                                                          |
+| `font`                                                        | Families (`sans`, `mono`), sizes (`xs` to `5xl`), weights (`regular` to `bold`) and line heights                                                                                                                                   |
+| `duration`, `easing`, `motion`                                | Timings, curves (`standard`, `enter`, `exit`), slide distances (`sm`, `md`, `lg`) and the scale overlays grow from                                                                                                                 |
+| `color.bg`                                                    | `canvas`, `surface`, `subtle` with its hover and pressed states, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                                                                |
+| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                                                                    |
+| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                                                          |
+| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; accent adds `indicator`, `indicator-hover`, `indicator-active` and `on-indicator`                                       |
+| `color.focus-ring`, `focus`                                   | The focus ring's color, width and offset                                                                                                                                                                                           |
+| `control`                                                     | Radius and line width of every control, and height, side padding, gap, font size and icon size for `sm`, `md` and `lg` and for the current size (`md` by default); `touch-font-size`, the smallest text of fields on touch screens |
+| `surface`, `opacity`                                          | Radius and padding of cards and panels; the opacity of disabled controls                                                                                                                                                           |
 
 A token's CSS variable is its path with dashes and the `--bd-` prefix: `color.bg.canvas` is `--bd-color-bg-canvas`.
 

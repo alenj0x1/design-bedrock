@@ -76,6 +76,26 @@
         }
       }
     },
+    "height": {
+      "$description": "Height of buttons, fields and selects at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg.",
+      "$value": "{control.md.height}"
+    },
+    "padding-x": {
+      "$description": "Space between the side edges and the content of controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg.",
+      "$value": "{control.md.padding-x}"
+    },
+    "gap": {
+      "$description": "Space between an icon and the label in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg.",
+      "$value": "{control.md.gap}"
+    },
+    "font-size": {
+      "$description": "Size of the label or value in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg.",
+      "$value": "{control.md.font-size}"
+    },
+    "icon-size": {
+      "$description": "Size of icons in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg.",
+      "$value": "{control.md.icon-size}"
+    },
     "touch-font-size": {
       "$description": "Smallest text inside fields on touch screens, 1rem (16px by default), so Safari on iOS does not zoom the page when a field gets focus. Fields use it under @media (pointer: coarse).",
       "$value": "{font.size.lg}"

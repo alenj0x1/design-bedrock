@@ -67,7 +67,7 @@ npx bedrock-tokens --theme acme.theme.json --out acme --strict
 ```
 
 ```
-Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/acme
+Built "Acme" in 18.9 ms: 246 tokens, 298/298 contrast checks pass → /path/to/acme
 ```
 
 **3. Usa las variables:**
@@ -76,9 +76,9 @@ Built "Acme" in 18.9 ms: 241 tokens, 298/298 contrast checks pass → /path/to/a
 @import "./acme/tokens.css";
 
 .button {
-  height: var(--bd-control-md-height);
-  padding-inline: var(--bd-control-md-padding-x);
-  font-size: var(--bd-control-md-font-size);
+  height: var(--bd-control-height);
+  padding-inline: var(--bd-control-padding-x);
+  font-size: var(--bd-control-font-size);
   border-radius: var(--bd-control-radius);
   background: var(--bd-color-accent-solid);
   color: var(--bd-color-accent-on-solid);
@@ -174,23 +174,23 @@ Un alias se calcula en el elemento donde se declara. Cambiar `--bd-palette-accen
 
 ## Tokens
 
-| Grupo                                                         | Tokens                                                                                                                                                                                                            |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `palette.gray`                                                | 18 pasos neutros, de 0 (blanco) a 950                                                                                                                                                                             |
-| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 pasos cada una, de 50 a 950, generados con las semillas del tema, más la semilla misma y sus estados `seed-darker`, `seed-darkest`, `seed-lighter` y `seed-lightest`                                           |
-| `space`                                                       | De 0 a 16, de 0 a 4rem en una cuadrícula de 4px                                                                                                                                                                   |
-| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                                            |
-| `size.control`, `border-width`                                | Alturas de control `sm`, `md` y `lg`; líneas `thin` y `thick`                                                                                                                                                     |
-| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                                         |
-| `font`                                                        | Familias (`sans`, `mono`), tamaños (`xs` a `5xl`), pesos (`regular` a `bold`) y altos de línea                                                                                                                    |
-| `duration`, `easing`, `motion`                                | Tiempos, curvas (`standard`, `enter`, `exit`), distancias de deslizamiento (`sm`, `md`, `lg`) y la escala desde la que crecen las capas flotantes                                                                 |
-| `color.bg`                                                    | `canvas`, `surface`, `subtle` con sus estados al pasar el mouse y al presionar, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                                |
-| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                                                   |
-| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                                         |
-| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; el acento suma `indicator`, `indicator-hover`, `indicator-active` y `on-indicator`                     |
-| `color.focus-ring`, `focus`                                   | El color, el grosor y la separación del anillo de foco                                                                                                                                                            |
-| `control`                                                     | Radio y grosor de línea de todos los controles, y alto, relleno lateral, separación, tamaño de letra y de ícono para `sm`, `md` y `lg`; `touch-font-size`, el texto más chico de los campos en pantallas táctiles |
-| `surface`, `opacity`                                          | Radio y relleno de tarjetas y paneles; la opacidad de los controles deshabilitados                                                                                                                                |
+| Grupo                                                         | Tokens                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `palette.gray`                                                | 18 pasos neutros, de 0 (blanco) a 950                                                                                                                                                                                                                        |
+| `palette.accent`, `.danger`, `.warning`, `.success`           | 13 pasos cada una, de 50 a 950, generados con las semillas del tema, más la semilla misma y sus estados `seed-darker`, `seed-darkest`, `seed-lighter` y `seed-lightest`                                                                                      |
+| `space`                                                       | De 0 a 16, de 0 a 4rem en una cuadrícula de 4px                                                                                                                                                                                                              |
+| `radius`                                                      | `none`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                                                                                       |
+| `size.control`, `border-width`                                | Alturas de control `sm`, `md` y `lg`; líneas `thin` y `thick`                                                                                                                                                                                                |
+| `z-index`                                                     | `base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`                                                                                                                                                                    |
+| `font`                                                        | Familias (`sans`, `mono`), tamaños (`xs` a `5xl`), pesos (`regular` a `bold`) y altos de línea                                                                                                                                                               |
+| `duration`, `easing`, `motion`                                | Tiempos, curvas (`standard`, `enter`, `exit`), distancias de deslizamiento (`sm`, `md`, `lg`) y la escala desde la que crecen las capas flotantes                                                                                                            |
+| `color.bg`                                                    | `canvas`, `surface`, `subtle` con sus estados al pasar el mouse y al presionar, `field`, `overlay`, `scrim`, `inverse`, `selected`                                                                                                                           |
+| `color.border`                                                | `default`, `strong`, `control`, `control-hover`                                                                                                                                                                                                              |
+| `color.text`                                                  | `default`, `secondary`, `muted`, `placeholder`, `inverse`                                                                                                                                                                                                    |
+| `color.accent`, `.danger`, `.warning`, `.success`, `.neutral` | `solid`, `solid-hover`, `solid-active`, `on-solid`, `soft`, `soft-hover`, `soft-active`, `text`, `border`; el acento suma `indicator`, `indicator-hover`, `indicator-active` y `on-indicator`                                                                |
+| `color.focus-ring`, `focus`                                   | El color, el grosor y la separación del anillo de foco                                                                                                                                                                                                       |
+| `control`                                                     | Radio y grosor de línea de todos los controles, y alto, relleno lateral, separación, tamaño de letra y de ícono para `sm`, `md` y `lg` y para el tamaño actual (`md` por defecto); `touch-font-size`, el texto más chico de los campos en pantallas táctiles |
+| `surface`, `opacity`                                          | Radio y relleno de tarjetas y paneles; la opacidad de los controles deshabilitados                                                                                                                                                                           |
 
 La variable CSS de un token es su ruta con guiones y el prefijo `--bd-`: `color.bg.canvas` es `--bd-color-bg-canvas`.
 

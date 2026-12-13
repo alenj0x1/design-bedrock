@@ -16,6 +16,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 - Studio: one-click contrast fixes that move a color to the nearest palette step that passes without breaking another pair, checked with the real build and offered once when it fixes several pairs, and a Show button that marks the elements a failing pair affects in the preview, in the mode where it fails.
 - Studio: an Export dialog with the theme file (with the published `$schema` and a file name made from the theme name), `tokens.css`, the command and CSS to use them, and a link that can carry the current view, each with Copy and Download; its footer says whether the strict contrast build passes. Share and Export in the top bar, and the E and L keys.
 - Studio: online at https://designbedrock.alenj.dev/. Preview rows wider than their pane fade on the side where more is hidden and scroll sideways with the mouse wheel.
+- `@design-bedrock/tokens`: `control.height`, `control.padding-x`, `control.gap`, `control.font-size` and `control.icon-size`, the measures of controls at the current size, which point at `control.md` by default, so components read one variable for every size.
 
 ### Changed
 
