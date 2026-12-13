@@ -5,9 +5,6 @@ import { buildTheme } from "../../packages/tokens/src/index.ts";
 
 const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// The scripts load this file with Node's own loader and the "source" condition, so the workspace
-// packages it imports (tokens, and the specs tokens reads) come from source, with no build first.
-
 /** The Studio's own chrome always uses the built-in theme, compiled when the site is built. */
 function baseTokens(): Plugin {
   const id = "virtual:bedrock-base.css";
@@ -63,7 +60,6 @@ export default defineConfig({
     alias: {
       "@design-bedrock/tokens": source("../../packages/tokens/src/index.ts"),
       "@design-bedrock/link": source("../../packages/link/src/index.ts"),
-      "@design-bedrock/specs": source("../../packages/specs/src/index.ts"),
     },
   },
   build: {

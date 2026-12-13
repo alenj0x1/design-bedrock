@@ -279,11 +279,10 @@ importers:
         version: 24.19.5
 
   packages/tokens:
-    dependencies:
-      '@design-bedrock/specs':
-        specifier: workspace:^
-        version: link:../specs
     devDependencies:
+      '@design-bedrock/specs':
+        specifier: workspace:*
+        version: link:../specs
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5

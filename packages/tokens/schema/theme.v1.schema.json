@@ -6339,7 +6339,7 @@
           "additionalProperties": false,
           "properties": {
             "focusableWhenDisabled": {
-              "description": "Keeps a disabled button in the tab order (aria-disabled instead of disabled) so a description can explain why.",
+              "description": "The default of button's focusableWhenDisabled option; see its spec in @design-bedrock/specs.",
               "default": false,
               "type": "boolean"
             }

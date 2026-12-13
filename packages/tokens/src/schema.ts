@@ -1,7 +1,6 @@
-import type { OptionSpec } from "@design-bedrock/specs";
 import { DEFAULT_THEME } from "./base.ts";
 import { buildTheme } from "./build.ts";
-import { type ComponentRegistry, componentRegistry } from "./components.ts";
+import { type BehaviorOption, type ComponentRegistry, componentRegistry } from "./components.ts";
 import { cssVar } from "./css.ts";
 import {
   aliasTarget,
@@ -158,8 +157,11 @@ function componentsSchema(tokens: Token[]): JsonSchema {
   return { ...groupSchema(toTree(tokens), 0, "component"), additionalProperties: false };
 }
 
-function optionSchema(option: OptionSpec): JsonSchema {
-  const about = { description: option.description, default: option.default };
+function optionSchema(component: string, name: string, option: BehaviorOption): JsonSchema {
+  const about = {
+    description: `The default of ${component}'s ${name} option; see its spec in @design-bedrock/specs.`,
+    default: option.default,
+  };
   switch (option.type) {
     case "boolean":
       return { ...about, type: "boolean" };
@@ -197,7 +199,7 @@ function behaviorSchema(registry: ComponentRegistry): JsonSchema {
           type: "object",
           additionalProperties: false,
           properties: Object.fromEntries(
-            [...options].map(([name, option]) => [name, optionSchema(option)]),
+            [...options].map(([name, option]) => [name, optionSchema(component, name, option)]),
           ),
         },
       ]),

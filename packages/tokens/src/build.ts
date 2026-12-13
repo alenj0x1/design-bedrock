@@ -108,7 +108,7 @@ export function buildTheme(input?: unknown, options: BuildOptions = {}): BuildRe
   return {
     theme,
     tokens,
-    css: toCss(tokens, { name: theme.name, ...options }, components.declarations),
+    css: toCss(tokens, { name: theme.name, ...options }, components.rules),
     json: toJson(tokens, resolved, theme.name, {
       components: components.json,
       behavior: theme.behavior,

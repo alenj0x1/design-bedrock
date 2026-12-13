@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { type ComponentSpec, SPECS } from "@design-bedrock/specs";
 import { describe, expect, it } from "vitest";
+import { registryFromSpecs } from "../scripts/component-registry.ts";
 import { buildTheme } from "../src/build.ts";
 import { COMPONENT_CONTRAST_RULES, componentRegistry, createRegistry } from "../src/components.ts";
 import { CONTRAST_RULES } from "../src/contrast.ts";
@@ -22,6 +25,8 @@ const fake = (overrides: Partial<ComponentSpec>): ComponentSpec => ({
   contrast: [],
   ...overrides,
 });
+
+const fromSpecs = (specs: ComponentSpec[]) => createRegistry(registryFromSpecs(specs));
 
 const message = (input: unknown): string => {
   try {
@@ -46,6 +51,27 @@ const acme = {
 };
 
 describe("the component registry", () => {
+  it("is generated from the specs", () => {
+    const committed: unknown = JSON.parse(
+      readFileSync(new URL("../src/components.registry.json", import.meta.url), "utf8"),
+    );
+    expect(
+      isDeepStrictEqual(committed, registryFromSpecs(SPECS)),
+      "src/components.registry.json is out of date: run pnpm -C packages/tokens schema",
+    ).toBe(true);
+  });
+
+  it("keeps the specs out of the build: only scripts and tests import them", () => {
+    const src = new URL("../src/", import.meta.url);
+    for (const file of readdirSync(src).filter((name) => name.endsWith(".ts"))) {
+      expect(readFileSync(new URL(file, src), "utf8"), file).not.toMatch(
+        /from "@design-bedrock\/specs"/,
+      );
+    }
+    const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    expect(manifest.dependencies?.["@design-bedrock/specs"]).toBeUndefined();
+  });
+
   it("reads every token of every spec, with a fallback of its type", () => {
     const count = SPECS.reduce((sum, spec) => sum + spec.tokens.length, 0);
     expect(registry.tokens.size).toBe(count);
@@ -92,19 +118,19 @@ describe("the component registry", () => {
 
   it("refuses specs that would write a broken theme", () => {
     const token = { name: "fill", type: "color", fallback: "color.bg.canvas", description: "x" };
-    expect(() => createRegistry([fake({ tokens: [{ ...token, name: "a b" } as never] })])).toThrow(
+    expect(() => fromSpecs([fake({ tokens: [{ ...token, name: "a b" } as never] })])).toThrow(
       TokenError,
     );
     expect(() =>
-      createRegistry([fake({ tokens: [token, { ...token, name: "fill" }] as never })]),
+      fromSpecs([fake({ tokens: [token, { ...token, name: "fill" }] as never })]),
     ).toThrow("are both --bd-fake-fill");
     expect(() =>
-      createRegistry([
+      fromSpecs([
         fake({ tokens: [{ ...token, type: "dimension", fallback: "transparent" }] as never }),
       ]),
     ).toThrow("not a token path");
     expect(() =>
-      createRegistry([
+      fromSpecs([
         fake({
           options: {
             href: { type: "url", default: null, reflect: null, themeable: true, description: "x" },
@@ -113,14 +139,14 @@ describe("the component registry", () => {
       ]),
     ).toThrow("cannot set url options");
     expect(() =>
-      createRegistry([
+      fromSpecs([
         fake({
           contrast: [{ foreground: "fake.ink", backgrounds: ["color.bg.canvas"], minimum: 4.5 }],
         }),
       ]),
     ).toThrow("not its token");
     expect(() =>
-      createRegistry([
+      fromSpecs([
         fake({
           tokens: [{ ...token, fallback: "currentColor" }] as never,
           contrast: [{ foreground: "fake.fill", backgrounds: ["color.bg.canvas"], minimum: 3 }],
@@ -133,19 +159,51 @@ describe("the component registry", () => {
 describe("a theme with component tokens", () => {
   const result = buildTheme(acme);
 
-  it("writes only the tokens it sets, after the global ones, colors per mode", () => {
-    const lines = result.css.split("\n").filter((line) => line.includes("--bd-button-"));
-    expect(lines).toEqual([
-      "    --bd-button-font-weight: 600;",
-      "    --bd-button-pressed-bg: light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800));",
-      "    --bd-button-radius: var(--bd-radius-full);",
-    ]);
-    const block = result.css.slice(0, result.css.indexOf("color-scheme"));
-    expect(block.indexOf("--bd-button-font-weight")).toBeGreaterThan(
-      block.lastIndexOf("\n    --bd-color-"),
+  it("writes only the tokens it sets, on the component, colors per mode", () => {
+    expect(result.css).toContain(
+      [
+        "  :where(.bd-button) {",
+        "    --bd-button-font-weight: 600;",
+        "    --bd-button-pressed-bg: light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800));",
+        "    --bd-button-radius: var(--bd-radius-full);",
+        "  }",
+      ].join("\n"),
     );
+    const layer = result.css.slice(result.css.indexOf("@layer bedrock.tokens {"));
+    expect(layer).toContain(":where(.bd-button) {");
+    expect(result.css.match(/--bd-button-/g)).toHaveLength(3);
     expect(buildTheme().css).not.toContain("--bd-button-");
     expect(buildTheme().css).not.toContain("--bd-icon-");
+  });
+
+  it("scopes the component rules to the theme's selector, on it or inside it", () => {
+    const { css } = buildTheme(acme, { selector: "[data-theme=acme]" });
+    expect(css).toContain(
+      "  :where([data-theme=acme]) :where(.bd-button), :where([data-theme=acme]):where(.bd-button) {\n    --bd-button-font-weight: 600;",
+    );
+    expect(buildTheme(acme, { selector: ":root" }).css).toContain("  :where(.bd-button) {\n");
+    expect(() => buildTheme(acme, { selector: "a{} b" })).toThrow("invalid selector");
+  });
+
+  it("computes an alias on the component, so it follows the size scope around it", () => {
+    // jsdom cannot compute var(), so this checks the structure that makes it work: the alias is
+    // declared on .bd-button itself, with no specificity, and base.css redeclares the control
+    // tokens on [data-bd-size] scopes, which the button is in or is.
+    const { css } = buildTheme({
+      name: "A",
+      components: { button: { radius: { $value: "{control.height}" } } },
+    });
+    const rule = css.match(
+      /\n {2}(:where\(\.bd-button\)) \{\n {4}(--bd-button-radius: [^;]+);\n {2}\}/,
+    );
+    expect(rule?.[1]).toBe(":where(.bd-button)");
+    expect(rule?.[2]).toBe("--bd-button-radius: var(--bd-control-height)");
+    const root = css.slice(css.indexOf(":where(:root) {"), css.indexOf("\n  }\n"));
+    expect(root).not.toContain("--bd-button-");
+    const base = readFileSync(new URL("../../css/src/base.css", import.meta.url), "utf8");
+    expect(base).toMatch(
+      /\[data-bd-size="sm"\] \{\s*--bd-control-height: var\(--bd-control-sm-height\);/,
+    );
   });
 
   it("lists them in tokens.json with final values and aliases, and the behavior", () => {

@@ -182,9 +182,9 @@ Un archivo de tema pesa como máximo 256 KiB, y cada árbol de tokens tiene como
 }
 ```
 
-`components` acepta solo los tokens que declara la especificación de cada componente (`tokens` en `@design-bedrock/specs`), cada uno con su tipo: un literal o un alias de un token global. Cada token se escribe como `--bd-<componente>-<token>` (`--bd-button-radius`) en el selector del tema dentro de `@layer bedrock.tokens`, y aparece en `tokens.json` bajo `components`. Un token que el tema no define no se escribe, y el componente usa su respaldo, un token semántico. Los colores también se pueden definir en un modo bajo `modes.light.components` o `modes.dark.components`, que gana sobre `components` en ese modo; el otro modo conserva el valor de `components` o el respaldo, como en `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Las preferencias en `$extensions["dev.design-bedrock"]` van en el token global al que apunta el token del componente.
+`components` acepta solo los tokens que declara la especificación de cada componente (`tokens` en `@design-bedrock/specs`), cada uno con su tipo: un literal o un alias de un token global. Cada token se escribe como `--bd-<componente>-<token>` (`--bd-button-radius`) en el propio componente dentro de `@layer bedrock.tokens`: en `:where(.bd-button)`, o con un selector como `.brand-b` en los botones dentro de él o sobre él (`:where(.brand-b) :where(.bd-button), :where(.brand-b):where(.bd-button)`), y aparece en `tokens.json` bajo `components`. Un token que el tema no define no se escribe, y el componente usa su respaldo, un token semántico. Los colores también se pueden definir en un modo bajo `modes.light.components` o `modes.dark.components`, que gana sobre `components` en ese modo; el otro modo conserva el valor de `components` o el respaldo, como en `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Las preferencias en `$extensions["dev.design-bedrock"]` van en el token global al que apunta el token del componente.
 
-Un alias se calcula en el elemento del tema, como todo token. Un token de componente que apunta a un token que cambia con un ámbito de tamaño (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` o `control.icon-size`) conserva el tamaño mediano dentro de los ámbitos `data-bd-size`; para que siga el tamaño, no definas ese token del componente.
+Como el alias se calcula en el componente, un token de componente que apunta a un token que cambia con un ámbito de tamaño (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` o `control.icon-size`) sigue el ámbito `data-bd-size` en el que está el componente. Para cambiar a mano un token de componente en una parte de la página, defínelo en los componentes de esa parte (o compila un tema con alcance): un valor definido en un contenedor no les llega, porque el tema lo declara en cada componente.
 
 `behavior` acepta, por componente, las opciones que su especificación marca como `themeable`, con su tipo y sus valores. Va a `tokens.json` bajo `behavior`, no al CSS. Un componente cuya opción el tema no define conserva el valor por defecto de su especificación.
 
@@ -301,7 +301,7 @@ pnpm install
 pnpm check                      # lint, tipos, pruebas y la compilación estricta
 pnpm test
 pnpm build
-pnpm -C packages/tokens schema  # regenera el esquema de temas después de cambiar tokens
+pnpm -C packages/tokens schema  # regenera el esquema de temas y el registro de componentes después de cambiar tokens o especificaciones
 pnpm -C apps/studio dev         # corre el Studio en local
 pnpm -C apps/studio e2e         # compila el Studio y lo usa en Chromium, escritorio y teléfono
 node scripts/release.ts 0.2.0   # sube la versión, fecha los CHANGELOG, hace el commit y la etiqueta (--dry-run para ver antes)
@@ -313,7 +313,7 @@ packages/tokens/
   src/themes/   el tema incluido
   src/          paletas, temas, escritura de CSS y JSON, contraste, esquema, CLI
   schema/       JSON Schema de los temas (generado)
-  scripts/      generador del esquema
+  scripts/      generadores del esquema y del registro de componentes
   test/
 packages/link/
   src/          formato de los enlaces y la CLI bedrock-link

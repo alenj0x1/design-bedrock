@@ -82,6 +82,7 @@ describe("public API", () => {
     expect(surface(internal, modules)).toMatchInlineSnapshot(`
       {
         "types": [
+          "BehaviorOption",
           "BehaviorValue",
           "BuildOptions",
           "BuildResult",
@@ -90,6 +91,7 @@ describe("public API", () => {
           "CatalogOptions",
           "ColorRole",
           "ComponentRegistry",
+          "ComponentRule",
           "ComponentToken",
           "ComponentTokenJson",
           "ContrastResult",
@@ -101,6 +103,7 @@ describe("public API", () => {
           "Palette",
           "PaletteStep",
           "RawToken",
+          "RegistryData",
           "Resolved",
           "ResolvedComponents",
           "ResolvedSet",

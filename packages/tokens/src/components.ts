@@ -1,6 +1,6 @@
-import { type ComponentSpec, type OptionSpec, SPECS } from "@design-bedrock/specs";
+import registryData from "./components.registry.json" with { type: "json" };
 import type { ContrastRule } from "./contrast.ts";
-import { cssValue, cssVar } from "./css.ts";
+import { type ComponentRule, cssValue, cssVar } from "./css.ts";
 import {
   aliasTarget,
   closestPath,
@@ -11,6 +11,7 @@ import {
   quoted,
   type RawToken,
   type Resolved,
+  TOKEN_TYPES,
   TokenError,
   type TokenType,
   validateValue,
@@ -33,19 +34,47 @@ export type BehaviorValue = string | number | boolean;
 /** Per component, the options whose default a theme changes, with their values. */
 export type ThemeBehavior = Record<string, Record<string, BehaviorValue>>;
 
+/** An option a theme may give a new default, as its spec declares it. */
+export interface BehaviorOption {
+  type: "boolean" | "enum" | "number" | "string";
+  default: BehaviorValue | null;
+  values?: string[];
+  min?: number;
+  max?: number;
+  maxLength?: number;
+}
+
+/**
+ * What the component specs let a theme set, without their prose: components.registry.json,
+ * written from @design-bedrock/specs by scripts/write-registry.ts, so a build never loads the
+ * specs.
+ */
+export interface RegistryData {
+  components: {
+    /** The component's name: its root class is `.bd-<name>`. */
+    name: string;
+    tokens: { name: string; type: TokenType; fallback: string; description: string }[];
+    /** Every option's name, so a theme that sets one where it cannot is told why. */
+    options: string[];
+    behavior: Record<string, BehaviorOption>;
+    contrast: { foreground: string; backgrounds: string[]; minimum: number }[];
+  }[];
+}
+
 /** What the specs let a theme set. Built from the specs only, never from a theme. */
 export interface ComponentRegistry {
   /** Every component token by path, sorted by path. */
   tokens: Map<string, ComponentToken>;
-  /** Per component, its option specs: the themeable ones are in `behavior`. */
-  options: Map<string, Readonly<Record<string, OptionSpec>>>;
-  behavior: Map<string, Map<string, OptionSpec>>;
+  /** Per component, the names of all its options: the themeable ones are in `behavior`. */
+  options: Map<string, Set<string>>;
+  behavior: Map<string, Map<string, BehaviorOption>>;
   /** The pairs the specs ask to check, one rule per background. */
   contrast: ContrastRule[];
 }
 
 const KEYWORDS = new Set(["transparent", "currentColor"]);
 const BEHAVIOR_TYPES = new Set(["boolean", "enum", "number", "string"]);
+const COMPONENT_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** The limits validateValue and isSafeText use for token values and text (dtcg.ts). */
 const MAX_NUMBER = 1e6;
 const MAX_TEXT = 300;
@@ -54,48 +83,57 @@ const EXTENSION_PATH = `$extensions[${JSON.stringify(EXTENSION)}]`;
 const byPath = new Intl.Collator("en", { numeric: true }).compare;
 
 /**
- * Reads the specs into what a theme may set. A spec that breaks a rule here is a bug in this
- * repository, not in a theme, so it throws a plain Error.
+ * Reads the registry data into what a theme may set. Data that breaks a rule here is a bug in
+ * this repository, not in a theme, so it throws a plain Error.
  */
-export function createRegistry(specs: readonly ComponentSpec[]): ComponentRegistry {
+export function createRegistry(data: RegistryData): ComponentRegistry {
   const tokens: ComponentToken[] = [];
-  const options = new Map<string, Readonly<Record<string, OptionSpec>>>();
-  const behavior = new Map<string, Map<string, OptionSpec>>();
+  const options = new Map<string, Set<string>>();
+  const behavior = new Map<string, Map<string, BehaviorOption>>();
   const contrast: ContrastRule[] = [];
   const cssNames = new Map<string, string>();
-  for (const spec of specs) {
-    options.set(spec.name, spec.options);
-    for (const token of spec.tokens) {
-      const path = `${spec.name}.${token.name}`;
+  for (const component of data.components) {
+    if (!COMPONENT_NAME.test(component.name) || options.has(component.name)) {
+      throw new Error(
+        `${JSON.stringify(component.name)} is not a unique kebab-case component name`,
+      );
+    }
+    options.set(component.name, new Set(component.options));
+    for (const token of component.tokens) {
+      const path = `${component.name}.${token.name}`;
       const css = cssVar(path);
       const other = cssNames.get(css);
       if (other) throw new Error(`component tokens ${other} and ${path} are both ${css}`);
       cssNames.set(css, path);
+      if (!(TOKEN_TYPES as readonly string[]).includes(token.type)) {
+        throw new Error(`${path} has the unknown type ${token.type}`);
+      }
       if (
         KEYWORDS.has(token.fallback) ? token.type !== "color" : !aliasTarget(`{${token.fallback}}`)
       ) {
         throw new Error(`${path} falls back to ${token.fallback}, which is not a token path`);
       }
       const { type, fallback, description } = token;
-      tokens.push({ component: spec.name, path, type, fallback, description });
+      tokens.push({ component: component.name, path, type, fallback, description });
     }
-    const themeable = new Map<string, OptionSpec>();
-    for (const [name, option] of Object.entries(spec.options)) {
-      if (!option.themeable) continue;
+    const themeable = new Map<string, BehaviorOption>();
+    for (const [name, option] of Object.entries(component.behavior)) {
       if (!BEHAVIOR_TYPES.has(option.type)) {
-        throw new Error(`${spec.name}.${name}: a theme cannot set ${option.type} options`);
+        throw new Error(`${component.name}.${name}: a theme cannot set ${option.type} options`);
       }
       themeable.set(name, option);
     }
-    if (themeable.size > 0) behavior.set(spec.name, themeable);
+    if (themeable.size > 0) behavior.set(component.name, themeable);
   }
   const known = new Map(tokens.map((token) => [token.path, token]));
-  for (const spec of specs) {
-    for (const pair of spec.contrast ?? []) {
+  for (const component of data.components) {
+    for (const pair of component.contrast) {
       for (const path of [pair.foreground, ...pair.backgrounds]) {
         const token = known.get(path);
-        if (path.startsWith(`${spec.name}.`) && token?.component !== spec.name) {
-          throw new Error(`${spec.name} checks the contrast of ${path}, which is not its token`);
+        if (path.startsWith(`${component.name}.`) && token?.component !== component.name) {
+          throw new Error(
+            `${component.name} checks the contrast of ${path}, which is not its token`,
+          );
         }
         if (token && (token.type !== "color" || token.fallback === "currentColor")) {
           throw new Error(`${path} has no color of its own to check the contrast of`);
@@ -119,7 +157,7 @@ let registry: ComponentRegistry | undefined;
 
 /** The registry of the published specs, read once. */
 export function componentRegistry(): ComponentRegistry {
-  registry ??= createRegistry(SPECS);
+  registry ??= createRegistry(registryData as RegistryData);
   return registry;
 }
 
@@ -198,7 +236,7 @@ export function parseComponentTokens(input: unknown, mode?: Mode): RawToken[] {
   return raws;
 }
 
-function optionValue(option: OptionSpec, value: unknown, path: string): BehaviorValue {
+function optionValue(option: BehaviorOption, value: unknown, path: string): BehaviorValue {
   switch (option.type) {
     case "boolean":
       if (typeof value === "boolean") return value;
@@ -251,7 +289,7 @@ export function parseBehavior(input: unknown): ThemeBehavior {
       const names = [...themeable.keys()];
       throw new TokenError(
         where,
-        Object.hasOwn(options.get(component) ?? {}, name)
+        options.get(component)?.has(name)
           ? `${quoted(name)} is set where the component is used, not in a theme; a theme can set ${inWords(names)}`
           : `${quoted(name)} is not an option of ${component} a theme can set; ${suggestion(name, names)}`,
       );
@@ -283,8 +321,8 @@ export interface ComponentTokenJson {
 }
 
 export interface ResolvedComponents {
-  /** CSS declarations of the tokens the theme sets, sorted by path. */
-  declarations: string[];
+  /** Per component, in name order, the CSS declarations of the tokens the theme sets. */
+  rules: ComponentRule[];
   /** The tokens the theme sets, by component and token name. */
   json: Record<string, Record<string, ComponentTokenJson>>;
   /** The final value of every component color in each mode, set or fallen back, for contrast. */
@@ -359,7 +397,7 @@ export function resolveComponents(
   resolved: ResolvedSet,
 ): ResolvedComponents {
   const { tokens } = componentRegistry();
-  const declarations: string[] = [];
+  const rules: ComponentRule[] = [];
   const json: ResolvedComponents["json"] = {};
   const colors: ResolvedSet = { light: new Map(), dark: new Map() };
   const sharedByPath = new Map(shared.map((raw) => [raw.path, raw]));
@@ -383,7 +421,10 @@ export function resolveComponents(
     if (!isSet) continue;
     const { light, dark } = values;
     const css = light.css === dark.css ? light.css : `light-dark(${light.css}, ${dark.css})`;
-    declarations.push(`${cssVar(path)}: ${css};`);
+    const declaration = `${cssVar(path)}: ${css};`;
+    const rule = rules.find((r) => r.component === token.component);
+    if (rule) rule.declarations.push(declaration);
+    else rules.push({ component: token.component, declarations: [declaration] });
     const final = (value: Value) =>
       value.final ? cssValue(token.type, value.final.value, path) : value.css;
     const name = path.slice(token.component.length + 1);
@@ -417,5 +458,5 @@ export function resolveComponents(
     json[token.component] ??= {};
     (json[token.component] as Record<string, ComponentTokenJson>)[name] = entry;
   }
-  return { declarations, json, colors };
+  return { rules, json, colors };
 }

@@ -260,18 +260,40 @@ export interface CssOptions {
 export const LAYER_ORDER =
   "@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;";
 
+/** The declarations of one component's tokens, written on the component itself. */
+export interface ComponentRule {
+  /** The component's name: its root class is `.bd-<name>`. */
+  component: string;
+  declarations: string[];
+}
+
+const COMPONENT_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+/**
+ * The elements of a component inside the theme's scope, or on it. Without a selector, or with
+ * :root, every element of the component.
+ */
+function componentScope(component: string, selector: string | undefined): string {
+  if (!COMPONENT_NAME.test(component)) throw new Error(`invalid component name ${component}`);
+  const own = `:where(.bd-${component})`;
+  if (selector === undefined || selector === ":root") return own;
+  const scope = `:where(${checkSelector(selector)})`;
+  return `${scope} ${own}, ${scope}${own}`;
+}
+
 /**
  * Writes every token as a custom property inside the `bedrock.tokens` cascade layer, so any
  * unlayered style in a project wins without !important. Mode colors use light-dark(), which
  * follows `color-scheme`: the system setting by default, or `data-bd-mode` on any element.
  * Tokens with design-bedrock extensions are declared again under the matching media query.
- * `components` are the declarations of the component tokens a theme sets (resolveComponents),
- * written after the global tokens.
+ * `components` hold the component tokens a theme sets (resolveComponents). They are declared on
+ * the component's own elements, so an alias is computed there: one that points at a control
+ * token follows the `data-bd-size` scope the component is in.
  */
 export function toCss(
   set: TokenSet,
   options: CssOptions,
-  components: readonly string[] = [],
+  components: readonly ComponentRule[] = [],
 ): string {
   const scope = `:where(${checkSelector(options.selector ?? ":root")})`;
   assertUniqueCssNames(set);
@@ -294,7 +316,12 @@ export function toCss(
     `/* ${header} */`,
     LAYER_ORDER,
     "@layer bedrock.tokens {",
-    ...rule([...declarations(set), ...components], "  "),
+    ...rule(declarations(set), "  "),
+    ...components.flatMap(({ component, declarations: lines }) => [
+      `  ${componentScope(component, options.selector)} {`,
+      ...lines.map((line) => `    ${line}`),
+      "  }",
+    ]),
     `  ${scope}:not(:where([data-bd-mode="light"] *, [data-bd-mode="dark"] *)) {`,
     "    color-scheme: light dark;",
     "  }",

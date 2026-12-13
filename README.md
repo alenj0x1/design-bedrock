@@ -182,9 +182,9 @@ A theme file holds at most 256 KiB, and each token tree at most 2,000 tokens and
 }
 ```
 
-`components` takes only the tokens each component's spec declares (`tokens` in `@design-bedrock/specs`), each with its type: a literal, or an alias of a global token. A token is written as `--bd-<component>-<token>` (`--bd-button-radius`) on the theme's selector inside `@layer bedrock.tokens`, and listed in `tokens.json` under `components`. A token the theme leaves out is not written, and the component uses its fallback, a semantic token. Colors can also be set in one mode under `modes.light.components` or `modes.dark.components`, which wins over `components` in that mode; the other mode keeps the value under `components` or the fallback, as in `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Preferences in `$extensions["dev.design-bedrock"]` go on the global token a component token references.
+`components` takes only the tokens each component's spec declares (`tokens` in `@design-bedrock/specs`), each with its type: a literal, or an alias of a global token. A token is written as `--bd-<component>-<token>` (`--bd-button-radius`) on the component itself inside `@layer bedrock.tokens`: on `:where(.bd-button)`, or with a selector such as `.brand-b` on the buttons inside it or on it (`:where(.brand-b) :where(.bd-button), :where(.brand-b):where(.bd-button)`), and listed in `tokens.json` under `components`. A token the theme leaves out is not written, and the component uses its fallback, a semantic token. Colors can also be set in one mode under `modes.light.components` or `modes.dark.components`, which wins over `components` in that mode; the other mode keeps the value under `components` or the fallback, as in `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Preferences in `$extensions["dev.design-bedrock"]` go on the global token a component token references.
 
-An alias is computed on the theme's element, like every token. A component token that points at a token a size scope changes (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` or `control.icon-size`) keeps the medium size inside `data-bd-size` scopes; to follow the size, leave that component token unset.
+Since the alias is computed on the component, a component token that points at a token a size scope changes (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` or `control.icon-size`) follows the `data-bd-size` scope the component is in. To change a component token for part of a page by hand, set it on the components there (or build a scoped theme): a value set on a container does not reach them, because the theme declares it on each component.
 
 `behavior` takes, per component, the options its spec marks `themeable`, with their type and values. It goes to `tokens.json` under `behavior`, not to the CSS. A component whose option the theme does not set keeps the default of its spec.
 
@@ -301,7 +301,7 @@ pnpm install
 pnpm check                      # lint, typecheck, tests and the strict build
 pnpm test
 pnpm build
-pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
+pnpm -C packages/tokens schema  # regenerate the theme schema and the component registry after changing tokens or specs
 pnpm -C apps/studio dev         # run the Studio locally
 pnpm -C apps/studio e2e         # build the Studio and drive it in Chromium, desktop and phone
 node scripts/release.ts 0.2.0   # bump the version, date the CHANGELOGs, commit and tag (--dry-run to preview)
@@ -313,7 +313,7 @@ packages/tokens/
   src/themes/   the built-in theme
   src/          palettes, themes, CSS and JSON writers, contrast checks, schema, CLI
   schema/       theme JSON Schema (generated)
-  scripts/      schema generator
+  scripts/      schema and component registry generators
   test/
 packages/link/
   src/          link format and the bedrock-link CLI

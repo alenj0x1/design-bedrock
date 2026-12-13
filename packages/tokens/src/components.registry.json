@@ -1,0 +1,80 @@
+{
+  "components": [
+    {
+      "name": "button",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "control.radius",
+          "description": "Corner radius."
+        },
+        {
+          "name": "font-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.medium",
+          "description": "Weight of the label."
+        },
+        {
+          "name": "border-width",
+          "type": "dimension",
+          "fallback": "control.border-width",
+          "description": "Never 0: in forced colors the border is what outlines the button."
+        },
+        {
+          "name": "pressed-bg",
+          "type": "color",
+          "fallback": "color.accent.soft",
+          "description": "Fill of a toggle button that is on."
+        },
+        {
+          "name": "pressed-fg",
+          "type": "color",
+          "fallback": "color.accent.text",
+          "description": "Text of a toggle button that is on."
+        }
+      ],
+      "options": [
+        "variant",
+        "tone",
+        "size",
+        "as",
+        "href",
+        "type",
+        "disabled",
+        "focusableWhenDisabled",
+        "loading",
+        "loadingLabel",
+        "pressed",
+        "fullWidth"
+      ],
+      "behavior": {
+        "focusableWhenDisabled": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "contrast": [
+        {
+          "foreground": "button.pressed-fg",
+          "backgrounds": ["button.pressed-bg"],
+          "minimum": 4.5
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "tokens": [
+        {
+          "name": "size",
+          "type": "dimension",
+          "fallback": "control.icon-size",
+          "description": "Width and height. Buttons and fields set it from their size."
+        }
+      ],
+      "options": ["name", "label"],
+      "behavior": {},
+      "contrast": []
+    }
+  ]
+}
