@@ -56,6 +56,8 @@ export interface Knowledge {
   anyAttribute: ReadonlyMap<string, ReadonlySet<string> | null>;
   variables: ReadonlySet<string>;
   primitives: ReadonlySet<string>;
+  /** Component token variables that take part in a spec's contrast pair, with the pairs. */
+  contrastPairs: ReadonlyMap<string, readonly string[]>;
 }
 
 let tokens: { variables: string[]; primitives: string[] } | undefined;
@@ -131,6 +133,30 @@ export function knowledge(specs: readonly ComponentSpec[] = SPECS): Knowledge {
     for (const token of spec.tokens) allVariables.add(componentVariable(spec.name, token.name));
   }
 
+  const names = new Map(specs.map((spec) => [spec.name, spec]));
+  const variableOf = (path: string): string | undefined => {
+    const dot = path.indexOf(".");
+    const spec = names.get(path.slice(0, dot));
+    const token = path.slice(dot + 1);
+    if (dot === -1 || !spec?.tokens.some((t) => t.name === token)) return undefined;
+    return componentVariable(spec.name, token);
+  };
+  const contrastPairs = new Map<string, string[]>();
+  for (const spec of specs) {
+    for (const pair of spec.contrast ?? []) {
+      for (const background of pair.backgrounds) {
+        const text = `${pair.foreground} on ${background} (${pair.minimum}:1)`;
+        for (const path of [pair.foreground, background]) {
+          const variable = variableOf(path);
+          if (!variable) continue;
+          const list = contrastPairs.get(variable) ?? [];
+          if (!list.includes(text)) list.push(text);
+          contrastPairs.set(variable, list);
+        }
+      }
+    }
+  }
+
   const result: Knowledge = {
     specs,
     byName: new Map(specs.map((spec) => [spec.name, spec])),
@@ -141,6 +167,7 @@ export function knowledge(specs: readonly ComponentSpec[] = SPECS): Knowledge {
     anyAttribute,
     variables: allVariables,
     primitives: new Set(primitives),
+    contrastPairs,
   };
   cache.set(specs, result);
   return result;

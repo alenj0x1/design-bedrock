@@ -219,6 +219,10 @@ describe("lintJsx elements and variables", () => {
       "variable/semantic-color",
     ]);
     expect(rules("const s = { '--bd-button-radius': '0' };")).toEqual([]);
+    expect(rules("const a = <Button style={{ '--bd-button-pressed-fg': '#fff' }} />;")).toEqual([
+      "variable/component-contrast",
+    ]);
+    expect(rules("const s = { color: 'var(--bd-button-pressed-fg)' };")).toEqual([]);
   });
 
   it("finds elements in maps, conditions, attributes and nested functions", () => {
