@@ -1,9 +1,7 @@
-import { buildTheme, tokenCatalog } from "@design-bedrock/tokens";
 import { describe, expect, it } from "vitest";
 import { DocumentError, getSpec, parseDocument, parseNode, SPECS } from "../src/index.ts";
 
 const byName = new Map(SPECS.map((spec) => [spec.name, spec]));
-const globalTokens = new Set(tokenCatalog(buildTheme().json).map((entry) => entry.path));
 
 describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s spec", (name, spec) => {
   it("is plain JSON data", () => {
@@ -39,13 +37,23 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s spec", (name,
     }
   });
 
-  it("falls back from every component token to a global token", () => {
-    for (const token of spec.tokens) {
-      expect(token.name).toMatch(/^[a-z0-9]+([.-][a-z0-9]+)*$/);
-      if (token.fallback === "transparent" || token.fallback === "currentColor") continue;
-      expect(globalTokens.has(token.fallback), `${name}.${token.name} → ${token.fallback}`).toBe(
-        true,
-      );
+  // That each fallback and each global name in a pair is a token of that type is checked in
+  // @design-bedrock/tokens, which reads these specs.
+  it("names its tokens and its contrast pairs from its own tokens", () => {
+    const names = spec.tokens.map((token) => token.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const token of spec.tokens) expect(token.name).toMatch(/^[a-z0-9]+([.-][a-z0-9]+)*$/);
+    const colors = new Set(
+      spec.tokens.filter((token) => token.type === "color").map((token) => `${name}.${token.name}`),
+    );
+    for (const pair of spec.contrast ?? []) {
+      expect(pair.backgrounds.length).toBeGreaterThan(0);
+      expect(pair.minimum).toBeGreaterThanOrEqual(3);
+      expect(pair.minimum).toBeLessThanOrEqual(21);
+      for (const path of [pair.foreground, ...pair.backgrounds]) {
+        if (path.startsWith(`${name}.`)) expect(colors.has(path), path).toBe(true);
+        else expect(path, path).toMatch(/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/);
+      }
     }
   });
 

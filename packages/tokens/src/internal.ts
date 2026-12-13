@@ -7,6 +7,7 @@ export * from "./base.ts";
 export * from "./build.ts";
 export * from "./catalog.ts";
 export * from "./color.ts";
+export * from "./components.ts";
 export * from "./contrast.ts";
 export * from "./css.ts";
 export * from "./dtcg.ts";

@@ -100,6 +100,9 @@ describe("parseTheme", () => {
       colors: {},
       tokens: [],
       modes: { light: [], dark: [] },
+      components: [],
+      componentModes: { light: [], dark: [] },
+      behavior: {},
     });
   });
 

@@ -1,7 +1,9 @@
 import { contrastRatio, parseHex, type Rgb } from "./color.ts";
+import { parseBehavior, parseComponentTokens, type ThemeBehavior } from "./components.ts";
 import { over } from "./contrast.ts";
 import {
   aliasTarget,
+  closestPath,
   dtcgToRgb,
   flattenTree,
   isPlainObject,
@@ -36,15 +38,33 @@ const CONTROL_CONTRAST = 3;
 /** Hover and active differ at least as much as the soft states do (steps 100, 150, 200). */
 const STATE_CONTRAST = 1.075;
 
-/** A theme: a name, seed colors for the palettes, and overrides of existing tokens. */
+/**
+ * A theme: a name, seed colors for the palettes, overrides of existing tokens, values of the
+ * component tokens the specs declare, and new defaults for the component options they let a
+ * theme set.
+ */
 export interface Theme {
   name: string;
   colors: Partial<Record<ColorRole, string>>;
   tokens: RawToken[];
   modes: Record<Mode, RawToken[]>;
+  /** Component tokens the same in both modes, by path such as "button.radius". */
+  components: RawToken[];
+  /** Component colors in one mode, which win over the shared ones there. */
+  componentModes: Record<Mode, RawToken[]>;
+  behavior: ThemeBehavior;
 }
 
-const THEME_KEYS = new Set(["$schema", "name", "version", "colors", "tokens", "modes"]);
+const THEME_KEYS = new Set([
+  "$schema",
+  "name",
+  "version",
+  "colors",
+  "tokens",
+  "modes",
+  "components",
+  "behavior",
+]);
 const SEED = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /** Validates a theme document (for example a parsed theme.json) and reads it. */
@@ -53,7 +73,7 @@ export function parseTheme(input: unknown): Theme {
   for (const key of Object.keys(input)) {
     if (!THEME_KEYS.has(key)) throw new TokenError("", `${quoted(key)} is not a theme property`);
   }
-  const { $schema, name, version, colors, tokens, modes } = input;
+  const { $schema, name, version, colors, tokens, modes, components, behavior } = input;
   if ($schema !== undefined && typeof $schema !== "string") {
     throw new TokenError("$schema", "must be text: the address of the theme schema");
   }
@@ -82,13 +102,21 @@ export function parseTheme(input: unknown): Theme {
   }
 
   const modeTokens: Record<Mode, RawToken[]> = { light: [], dark: [] };
+  const componentModes: Record<Mode, RawToken[]> = { light: [], dark: [] };
   if (modes !== undefined) {
     if (!isPlainObject(modes)) throw new TokenError("modes", "must be an object");
     for (const [mode, tree] of Object.entries(modes)) {
       if (!(MODES as readonly string[]).includes(mode)) {
         throw new TokenError("modes", `${quoted(mode)} is not a mode (${MODES.join(", ")})`);
       }
-      modeTokens[mode as Mode] = flattenTree(tree);
+      // "components" in a mode is its own tree, not a group of global tokens.
+      if (isPlainObject(tree) && Object.hasOwn(tree, "components")) {
+        const { components: own, ...global } = tree;
+        componentModes[mode as Mode] = parseComponentTokens(own, mode as Mode);
+        modeTokens[mode as Mode] = flattenTree(global);
+      } else {
+        modeTokens[mode as Mode] = flattenTree(tree);
+      }
     }
   }
 
@@ -97,6 +125,9 @@ export function parseTheme(input: unknown): Theme {
     colors: seeds,
     tokens: tokens === undefined ? [] : flattenTree(tokens),
     modes: modeTokens,
+    components: components === undefined ? [] : parseComponentTokens(components),
+    componentModes,
+    behavior: behavior === undefined ? {} : parseBehavior(behavior),
   };
 }
 
@@ -271,45 +302,4 @@ function unknownToken(set: TokenSet, path: string, mode: Mode | undefined): Toke
   if (!guess) return new TokenError(path, message);
   const hint = target.has(guess) ? "" : ` It ${where}`;
   return new TokenError(path, `${message}; did you mean ${guess}?${hint}`);
-}
-
-/** The path a typo away from `path`: the closest within a few edits, the first on a tie. */
-function closestPath(path: string, candidates: string[]): string | undefined {
-  const limit = Math.min(3, Math.max(1, Math.floor(path.length / 6)));
-  let best: string | undefined;
-  let bestDistance = limit + 1;
-  for (const candidate of candidates) {
-    // Paths whose lengths differ by more than the limit cannot be closer, so long input is cheap.
-    if (Math.abs(candidate.length - path.length) >= bestDistance) continue;
-    const distance = editDistance(path, candidate);
-    if (distance < bestDistance) {
-      best = candidate;
-      bestDistance = distance;
-    }
-  }
-  return best;
-}
-
-/** Insertions, deletions, substitutions and swaps of neighbors that turn `a` into `b`. */
-function editDistance(a: string, b: string): number {
-  let before: number[] = [];
-  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const current = [i];
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let distance = Math.min(
-        (previous[j] as number) + 1,
-        (current[j - 1] as number) + 1,
-        (previous[j - 1] as number) + cost,
-      );
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        distance = Math.min(distance, (before[j - 2] as number) + 1);
-      }
-      current.push(distance);
-    }
-    before = previous;
-    previous = current;
-  }
-  return previous[b.length] as number;
 }

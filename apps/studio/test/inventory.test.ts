@@ -1,4 +1,9 @@
-import { buildTheme, CONTRAST_RULES, type ContrastResult } from "@design-bedrock/tokens";
+import {
+  buildTheme,
+  COMPONENT_CONTRAST_RULES,
+  CONTRAST_RULES,
+  type ContrastResult,
+} from "@design-bedrock/tokens";
 import { describe, expect, it } from "vitest";
 import {
   aliasStep,
@@ -70,7 +75,7 @@ describe("contrast groups", () => {
   const pairs = groups.flatMap((g) => g.pairs);
 
   it("joins both modes of every rule into one pair", () => {
-    expect(pairs).toHaveLength(CONTRAST_RULES.length);
+    expect(pairs).toHaveLength(CONTRAST_RULES.length + COMPONENT_CONTRAST_RULES.length);
     expect(pairs.length * 2).toBe(build.contrast.length);
     for (const pair of pairs) {
       expect(pair.light).toBeGreaterThan(1);

@@ -286,5 +286,8 @@ export const es: Messages = {
     popover: "ventanas flotantes",
     toast: "notificaciones",
     tooltip: "descripciones emergentes",
+    button: "botón",
+    "pressed-fg": "texto al estar presionado",
+    "pressed-bg": "relleno al estar presionado",
   },
 };

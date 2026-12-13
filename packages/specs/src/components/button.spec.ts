@@ -256,6 +256,7 @@ export const button = defineSpec({
       description: "Text of a toggle button that is on.",
     },
   ],
+  contrast: [{ foreground: "button.pressed-fg", backgrounds: ["button.pressed-bg"], minimum: 4.5 }],
   motion: {
     transitions: "Fill, border and text colors over duration.fast with easing.standard.",
     reducedMotion: "Color changes stay (nothing moves). The spinner pulses instead of turning.",

@@ -27,6 +27,8 @@ const json: TokensJson = {
       value: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     },
   },
+  components: {},
+  behavior: {},
 };
 
 describe("tokenCatalog", () => {

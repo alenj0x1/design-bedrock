@@ -19,7 +19,7 @@ English | [Español](README.es.md)
 - **Follows each person's settings.** More contrast (`prefers-contrast: more`), reduced motion (`prefers-reduced-motion`) and forced colors such as Windows high contrast (`forced-colors`) are part of the tokens.
 - **A Studio to adjust it.** Try themes in the browser at [designbedrock.alenj.dev](https://designbedrock.alenj.dev/), check every contrast pair and export the theme file, the CSS or a link.
 - **Plain CSS variables.** Every token is a `--bd-*` variable inside the `bedrock.tokens` cascade layer, so your own styles win without `!important`.
-- **Accessible by default.** Every build checks 160 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
+- **Accessible by default.** Every build checks 161 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
 - **Runs anywhere.** The builder is plain TypeScript with no file system access, so it works in Node and in the browser. A CLI writes `tokens.css` and `tokens.json`.
 - **Themes travel in a link.** `@design-bedrock/link` carries a theme in a URL fragment, with a checksum and limits, so a person and an agent can hand it back and forth.
 - **Made for editors and agents.** The JSON Schema is generated from the tokens, so editors complete every token path, its type and the aliases it accepts. Invalid values fail with a message that names the token and says what to write instead, and seed colors that look alike or read as gray produce warnings.
@@ -159,10 +159,34 @@ Variable                     Type   Value (light / dark)  Description
 | `colors`                    | Seed colors (`#rgb` or `#rrggbb`) for `accent`, `danger`, `warning` and `success`. A missing role uses the built-in theme's seed |
 | `tokens`                    | A DTCG tree that overrides tokens shared by both modes                                                                           |
 | `modes.light`, `modes.dark` | A DTCG tree that overrides color tokens in one mode                                                                              |
+| `components`                | Values of component tokens, per component, the same in both modes; component colors can also go under `modes.<mode>.components`  |
+| `behavior`                  | New defaults for the component options a theme may set, per component                                                            |
 
 Overrides change existing tokens only, and each value must match the token's type. A value can be a literal or an alias such as `{palette.gray.900}`. A token can also set what it becomes under each preference, in `$extensions["dev.design-bedrock"]`: `contrastMore`, `reducedMotion` (a literal or an alias of the same type) and `forcedColors` (a CSS system color such as `CanvasText`).
 
 A theme file holds at most 256 KiB, and each token tree at most 2,000 tokens and groups.
+
+### Components in a theme
+
+```json
+{
+  "name": "Acme",
+  "colors": { "accent": "#7c3aed" },
+  "components": {
+    "button": { "radius": { "$value": "{radius.full}" }, "font-weight": { "$value": 600 } }
+  },
+  "modes": {
+    "dark": { "components": { "button": { "pressed-bg": { "$value": "{palette.accent.800}" } } } }
+  },
+  "behavior": { "button": { "focusableWhenDisabled": true } }
+}
+```
+
+`components` takes only the tokens each component's spec declares (`tokens` in `@design-bedrock/specs`), each with its type: a literal, or an alias of a global token. A token is written as `--bd-<component>-<token>` (`--bd-button-radius`) on the component itself inside `@layer bedrock.tokens`: on `:where(.bd-button)`, or with a selector such as `.brand-b` on the buttons inside it or on it (`:where(.brand-b) :where(.bd-button), :where(.brand-b):where(.bd-button)`), and listed in `tokens.json` under `components`. A token the theme leaves out is not written, and the component uses its fallback, a semantic token. Colors can also be set in one mode under `modes.light.components` or `modes.dark.components`, which wins over `components` in that mode; the other mode keeps the value under `components` or the fallback, as in `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Preferences in `$extensions["dev.design-bedrock"]` go on the global token a component token references.
+
+Since the alias is computed on the component, a component token that points at a token a size scope changes (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` or `control.icon-size`) follows the `data-bd-size` scope the component is in. To change a component token for part of a page by hand, set it on the components there (or build a scoped theme): a value set on a container does not reach them, because the theme declares it on each component.
+
+`behavior` takes, per component, the options its spec marks `themeable`, with their type and values. It goes to `tokens.json` under `behavior`, not to the CSS. A component whose option the theme does not set keeps the default of its spec.
 
 The schema is at [`packages/tokens/schema/theme.v1.schema.json`](packages/tokens/schema/theme.v1.schema.json) and is exported as `@design-bedrock/tokens/theme.v1.schema.json`.
 
@@ -204,6 +228,8 @@ Each build checks, in light and dark mode:
 
 Text on a solid color is white or the darkest step of its role, whichever reads better on all three states, unless the theme sets it.
 
+Component specs add their own pairs: today the Button's pressed text on its pressed fill at 4.5:1. A component token the theme does not set is checked with its fallback.
+
 ### Preferences
 
 | Media query                      | What changes                                                                                             |
@@ -227,6 +253,7 @@ import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-be
 | `stringifyJson(value)`                                                   | JSON safe to put inside HTML                                                                       |
 | `parseHex`, `toHex`, `contrastRatio`, `rgbToOklch`, `oklchToSrgbInGamut` | Color helpers                                                                                      |
 | `COLOR_ROLES`, `MODES`, `CONTRAST_RULES`, `DEFAULT_THEME`, `TokenError`  | Constants and the error class                                                                      |
+| `COMPONENT_CONTRAST_RULES`                                               | The color pairs the component specs add to every build's contrast checks                           |
 
 `@design-bedrock/tokens/internal` exports every module, for tools that need the lower-level steps. It may change in any version.
 
@@ -274,7 +301,7 @@ pnpm install
 pnpm check                      # lint, typecheck, tests and the strict build
 pnpm test
 pnpm build
-pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
+pnpm -C packages/tokens schema  # regenerate the theme schema and the component registry after changing tokens or specs
 pnpm -C apps/studio dev         # run the Studio locally
 pnpm -C apps/studio e2e         # build the Studio and drive it in Chromium, desktop and phone
 node scripts/release.ts 0.2.0   # bump the version, date the CHANGELOGs, commit and tag (--dry-run to preview)
@@ -286,7 +313,7 @@ packages/tokens/
   src/themes/   the built-in theme
   src/          palettes, themes, CSS and JSON writers, contrast checks, schema, CLI
   schema/       theme JSON Schema (generated)
-  scripts/      schema generator
+  scripts/      schema and component registry generators
   test/
 packages/link/
   src/          link format and the bedrock-link CLI

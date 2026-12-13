@@ -283,8 +283,11 @@ function unknownProperty(key: string, kind: "group" | "token"): string {
     : `unknown ${kind} property ${quoted(key)}`;
 }
 
-/** Walks a DTCG tree and lists its tokens, with their own $type and their nearest group's. */
-export function flattenTree(tree: unknown): RawToken[] {
+/**
+ * Walks a DTCG tree and lists its tokens, with their own $type and their nearest group's. `root`
+ * is the tree's place in the theme, put before every path, such as "components".
+ */
+export function flattenTree(tree: unknown, root = ""): RawToken[] {
   const tokens: RawToken[] = [];
   let nodes = 0;
   const walk = (
@@ -297,11 +300,11 @@ export function flattenTree(tree: unknown): RawToken[] {
       throw new TokenError(path, `is nested too deeply (at most ${MAX_DEPTH} levels)`);
     }
     if (++nodes > MAX_NODES) {
-      throw new TokenError("", `a token tree holds at most ${MAX_NODES} tokens and groups`);
+      throw new TokenError(root, `a token tree holds at most ${MAX_NODES} tokens and groups`);
     }
     if (!isPlainObject(node)) throw new TokenError(path, "expected a group or a token object");
     if (Object.hasOwn(node, "$value")) {
-      if (!path) throw new TokenError("", "the root of a token file must be a group");
+      if (depth === 0) throw new TokenError(root, "the root of a token file must be a group");
       for (const key of Object.keys(node)) {
         if (!TOKEN_KEYS.has(key)) throw new TokenError(path, unknownProperty(key, "token"));
       }
@@ -332,7 +335,7 @@ export function flattenTree(tree: unknown): RawToken[] {
     }
     // A token object that lost its $value would otherwise be read as a group.
     if (
-      path &&
+      depth > 0 &&
       (node.$type !== undefined || node.$description !== undefined) &&
       (children.length === 0 || children.some((key) => !isPlainObject(node[key])))
     ) {
@@ -351,7 +354,7 @@ export function flattenTree(tree: unknown): RawToken[] {
       walk(node[key], path ? `${path}.${key}` : key, type, depth + 1);
     }
   };
-  walk(tree, "", undefined, 0);
+  walk(tree, root, undefined, 0);
   return tokens;
 }
 
@@ -706,4 +709,45 @@ export function rgbToDtcg(color: Rgb): Record<string, unknown> {
     ...(color.alpha < 1 ? { alpha: round(color.alpha) } : {}),
     hex: toHex({ r, g, b, alpha: 1 }),
   };
+}
+
+/** The name a typo away from `path`: the closest within a few edits, the first on a tie. */
+export function closestPath(path: string, candidates: string[]): string | undefined {
+  const limit = Math.min(3, Math.max(1, Math.floor(path.length / 6)));
+  let best: string | undefined;
+  let bestDistance = limit + 1;
+  for (const candidate of candidates) {
+    // Paths whose lengths differ by more than the limit cannot be closer, so long input is cheap.
+    if (Math.abs(candidate.length - path.length) >= bestDistance) continue;
+    const distance = editDistance(path, candidate);
+    if (distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/** Insertions, deletions, substitutions and swaps of neighbors that turn `a` into `b`. */
+function editDistance(a: string, b: string): number {
+  let before: number[] = [];
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let distance = Math.min(
+        (previous[j] as number) + 1,
+        (current[j - 1] as number) + 1,
+        (previous[j - 1] as number) + cost,
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        distance = Math.min(distance, (before[j - 2] as number) + 1);
+      }
+      current.push(distance);
+    }
+    before = previous;
+    previous = current;
+  }
+  return previous[b.length] as number;
 }
