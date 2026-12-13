@@ -1,9 +1,12 @@
 import {
   directionOf,
+  markOverflow,
   nextIndex,
   panelValue,
   renderTabPanel,
   renderTabs,
+  revealInList,
+  scrollByWheel,
   selectedIndex,
   type TabPanelOptions,
   type TabsAttrs,
@@ -11,13 +14,16 @@ import {
   type TabsPanel,
 } from "@design-bedrock/core";
 import {
+  type FocusEvent,
   isValidElement,
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
+  useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { childList, flatten } from "./children.ts";
@@ -97,9 +103,46 @@ export function Tabs(props: TabsProps): ReactNode {
     if (options.activation !== "manual") select(next);
   };
 
+  // The list scrolls when its tabs do not fit: fades on the edges that hide tabs, the wheel
+  // scrolls it sideways, and a focused or selected tab scrolls fully into view.
+  const listRef = useRef<HTMLElement>(null);
+  const orientation = options.orientation === "vertical" ? "vertical" : "horizontal";
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const update = () => markOverflow(list, orientation);
+    const onWheel = (event: WheelEvent) => {
+      if (orientation === "horizontal" && scrollByWheel(list, event, directionOf(list))) {
+        event.preventDefault();
+      }
+    };
+    list.addEventListener("scroll", update, { passive: true });
+    list.addEventListener("wheel", onWheel, { passive: false });
+    const view = list.ownerDocument.defaultView;
+    const resize = view && "ResizeObserver" in view ? new view.ResizeObserver(update) : null;
+    resize?.observe(list);
+    update();
+    return () => {
+      list.removeEventListener("scroll", update);
+      list.removeEventListener("wheel", onWheel);
+      resize?.disconnect();
+    };
+  }, [orientation]);
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelectorAll(":scope > [role=tab]")[selected];
+    if (list && tab) revealInList(list, tab, orientation);
+    if (list) markOverflow(list, orientation);
+  }, [selected, orientation]);
+
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    const tab = tabOf(event.target, event.currentTarget);
+    if (tab) revealInList(event.currentTarget, tab, orientation);
+  };
+
   const tabsOptions: TabsOptions = current === undefined ? options : { ...options, value: current };
   const tree = renderTabs<ReactNode>(tabsOptions, panels, options.id ?? autoId, options);
-  return toReact(tree, { root: { ref }, list: { onClick, onKeyDown } });
+  return toReact(tree, { root: { ref }, list: { onClick, onFocus, onKeyDown, ref: listRef } });
 }
 
 function isTabPanel(child: ReactNode): boolean {

@@ -9,7 +9,7 @@ export const tabs = defineSpec({
   category: "navigation",
   summary: "Switches between views of the same thing, one panel at a time.",
   description:
-    "Use tabs for sibling views of one subject (Profile, Security, Billing) that people compare or visit in any order. Not for steps of a process, and not to move between pages: use links for that. Keep labels short; with more tabs than fit, the list scrolls sideways. Each panel is a tab-panel child with its label.",
+    "Use tabs for sibling views of one subject (Profile, Security, Billing) that people compare or visit in any order. Not for steps of a process, and not to move between pages: use links for that. Keep labels short. With more tabs than fit, the list scrolls (with the mouse wheel too), its edges fade where tabs are hidden, and a selected or focused tab scrolls fully into view; labels are never cut. Each panel is a tab-panel child with its label.",
   references: [
     { title: "WAI-ARIA APG: Tabs pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/" },
     {
@@ -81,7 +81,7 @@ export const tabs = defineSpec({
       values: ["automatic", "manual"],
       default: "automatic",
       themeable: true,
-      reflect: { attribute: "data-bd-activation" },
+      reflect: { attribute: "data-bd-activation", behavior: true },
       description: "Whether moving with the arrows also shows the panel.",
       valueDescriptions: {
         automatic: "The arrows select as they move: for panels that show at once.",
@@ -120,6 +120,18 @@ export const tabs = defineSpec({
       name: "disabled",
       expose: { pseudo: ":disabled" },
       description: "A tab whose panel cannot be opened: skipped by the arrows.",
+    },
+    {
+      name: "overflow-start",
+      expose: { data: "data-bd-overflow-start" },
+      description:
+        "Set by script on the list when tabs are hidden before its start edge: that edge fades.",
+    },
+    {
+      name: "overflow-end",
+      expose: { data: "data-bd-overflow-end" },
+      description:
+        "Set by script on the list when tabs are hidden past its end edge: that edge fades.",
     },
   ],
   events: [

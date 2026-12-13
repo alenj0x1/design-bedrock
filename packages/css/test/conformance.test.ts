@@ -169,3 +169,37 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s.css", (name, 
     }
   });
 });
+
+describe("size scopes", () => {
+  const CONTROL_SIZES = ["sm", "md", "lg"];
+  /** Components whose size option sets their type, not the size of the controls inside. */
+  const typographic = SPECS.filter((spec) => {
+    const size = spec.options.size;
+    return (
+      size?.reflect !== null &&
+      size?.reflect !== undefined &&
+      "attribute" in size.reflect &&
+      size.reflect.attribute === "data-bd-size" &&
+      !(size.values ?? []).every((value) => CONTROL_SIZES.includes(value))
+    );
+  }).map((spec) => `.bd-${spec.name}`);
+
+  it("finds the components that size their type", () => {
+    expect(typographic).toEqual(expect.arrayContaining([".bd-heading", ".bd-text"]));
+  });
+
+  it("never redeclare the control tokens on heading or text", () => {
+    const scopes = rules(read("base.css")).filter((rule) => /--bd-control-/.test(rule.body));
+    expect(scopes.length).toBe(CONTROL_SIZES.length);
+    for (const rule of scopes) {
+      const excluded = /:not\(([^)]*)\)/
+        .exec(rule.prelude)?.[1]
+        ?.split(",")
+        .map((s) => s.trim());
+      for (const selector of typographic) {
+        // A button inside .bd-text[data-bd-size="lg"] must keep the control size around it.
+        expect(excluded, `${rule.prelude} must skip ${selector}`).toContain(selector);
+      }
+    }
+  });
+});

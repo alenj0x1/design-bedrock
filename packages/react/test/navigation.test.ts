@@ -83,6 +83,24 @@ describe("Tabs", () => {
     expect(selected(container)).toEqual([false, false, true]);
   });
 
+  it("marks the edges of a list that hides tabs, and scrolls it with the wheel", () => {
+    const { container } = mount(createElement(Tabs, { label: "Sections" } as TabsProps, panels));
+    const list = container.querySelector(".bd-tabs__list") as HTMLElement;
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: 500 });
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: 200 });
+    act(() => {
+      list.dispatchEvent(new Event("scroll"));
+    });
+    expect(list.hasAttribute("data-bd-overflow-end")).toBe(true);
+    act(() => {
+      list.dispatchEvent(new WheelEvent("wheel", { deltaY: 120, cancelable: true }));
+      // Browsers fire scroll after the position changes; jsdom does not.
+      list.dispatchEvent(new Event("scroll"));
+    });
+    expect(list.scrollLeft).toBe(120);
+    expect(list.hasAttribute("data-bd-overflow-start")).toBe(true);
+  });
+
   it("finds panels inside fragments and links them with an id of its own", () => {
     const html = renderToStaticMarkup(
       createElement(Tabs, { label: "x" } as TabsProps, createElement(Fragment, null, panels)),

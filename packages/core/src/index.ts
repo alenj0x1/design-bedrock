@@ -153,9 +153,14 @@ export {
 export {
   type Direction,
   directionOf,
+  markOverflow,
   type NavigationOptions,
   nextIndex,
   type Orientation,
+  overflowEdges,
+  revealInList,
+  type ScrollBox,
+  scrollByWheel,
 } from "./navigation.ts";
 export {
   renderStack,

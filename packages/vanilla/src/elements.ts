@@ -1,4 +1,11 @@
-import { directionOf, nextIndex } from "@design-bedrock/core";
+import {
+  directionOf,
+  markOverflow,
+  nextIndex,
+  type Orientation,
+  revealInList,
+  scrollByWheel,
+} from "@design-bedrock/core";
 
 type View = Window & typeof globalThis;
 
@@ -16,15 +23,57 @@ export function defineElements(view: View = globalThis as View): void {
 /** The <bd-tabs> class, made per window so this module can load where HTMLElement is absent. */
 function createTabsElement(Base: typeof HTMLElement) {
   return class BdTabs extends Base {
+    #list: HTMLElement | null = null;
+    #resize: ResizeObserver | null = null;
+
     connectedCallback(): void {
       this.addEventListener("keydown", this.#onKeyDown);
       this.addEventListener("click", this.#onClick);
+      const list = this.querySelector<HTMLElement>(":scope > .bd-tabs__list");
+      if (!list) return;
+      this.#list = list;
+      list.addEventListener("scroll", this.#onScroll, { passive: true });
+      list.addEventListener("wheel", this.#onWheel, { passive: false });
+      list.addEventListener("focusin", this.#onFocusIn);
+      const view = this.ownerDocument.defaultView;
+      if (view && "ResizeObserver" in view) {
+        this.#resize = new view.ResizeObserver(this.#onScroll);
+        this.#resize.observe(list);
+      }
+      const selected = list.querySelector("[aria-selected=true]");
+      if (selected) revealInList(list, selected, this.#orientation());
+      markOverflow(list, this.#orientation());
     }
 
     disconnectedCallback(): void {
       this.removeEventListener("keydown", this.#onKeyDown);
       this.removeEventListener("click", this.#onClick);
+      this.#list?.removeEventListener("scroll", this.#onScroll);
+      this.#list?.removeEventListener("wheel", this.#onWheel);
+      this.#list?.removeEventListener("focusin", this.#onFocusIn);
+      this.#resize?.disconnect();
+      this.#resize = null;
+      this.#list = null;
     }
+
+    #orientation(): Orientation {
+      return this.getAttribute("data-bd-orientation") === "vertical" ? "vertical" : "horizontal";
+    }
+
+    #onScroll = (): void => {
+      if (this.#list) markOverflow(this.#list, this.#orientation());
+    };
+
+    #onWheel = (event: WheelEvent): void => {
+      if (!this.#list || this.#orientation() === "vertical") return;
+      if (scrollByWheel(this.#list, event, directionOf(this))) event.preventDefault();
+    };
+
+    /** A tab that gets focus (keyboard, click or script) scrolls fully into view. */
+    #onFocusIn = (event: FocusEvent): void => {
+      const tab = this.#tabOf(event);
+      if (tab && this.#list) revealInList(this.#list, tab, this.#orientation());
+    };
 
     /** The value of the selected panel: its tab's value attribute, or its index. */
     get value(): string | null {
@@ -64,8 +113,7 @@ function createTabsElement(Base: typeof HTMLElement) {
       const tabs = this.#tabs();
       const next = nextIndex(tabs.indexOf(tab), event.key, {
         count: tabs.length,
-        orientation:
-          this.getAttribute("data-bd-orientation") === "vertical" ? "vertical" : "horizontal",
+        orientation: this.#orientation(),
         dir: directionOf(this),
         disabled: (i) => tabs[i]?.disabled === true,
       });
@@ -98,6 +146,8 @@ function createTabsElement(Base: typeof HTMLElement) {
         const panel = panels.find((p) => p.id === tab.getAttribute("aria-controls"));
         if (panel) panel.hidden = !selected;
       });
+      const tab = tabs[index];
+      if (this.#list && tab) revealInList(this.#list, tab, this.#orientation());
     }
   };
 }

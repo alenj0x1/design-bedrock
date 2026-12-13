@@ -137,6 +137,63 @@ describe("<bd-tabs>", () => {
   });
 });
 
+describe("<bd-tabs> overflow", () => {
+  beforeEach(() => defineElements());
+
+  function measure(list: HTMLElement, scrollWidth: number) {
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: scrollWidth });
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: 200 });
+  }
+
+  it("marks the edges that hide tabs as the list scrolls", () => {
+    const { root } = mountTabs();
+    const list = root.querySelector(".bd-tabs__list") as HTMLElement;
+    measure(list, 500);
+    list.scrollLeft = 0;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.hasAttribute("data-bd-overflow-start")).toBe(false);
+    expect(list.hasAttribute("data-bd-overflow-end")).toBe(true);
+    list.scrollLeft = 150;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.hasAttribute("data-bd-overflow-start")).toBe(true);
+    expect(list.hasAttribute("data-bd-overflow-end")).toBe(true);
+    measure(list, 200);
+    list.scrollLeft = 0;
+    list.dispatchEvent(new Event("scroll"));
+    expect(list.hasAttribute("data-bd-overflow-start")).toBe(false);
+    expect(list.hasAttribute("data-bd-overflow-end")).toBe(false);
+  });
+
+  it("scrolls sideways with the wheel while there is more, then lets the page scroll", () => {
+    const { root } = mountTabs();
+    const list = root.querySelector(".bd-tabs__list") as HTMLElement;
+    measure(list, 500);
+    list.scrollLeft = 0;
+    const wheel = (deltaY: number) =>
+      list.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
+    expect(wheel(100)).toBe(false);
+    expect(list.scrollLeft).toBe(100);
+    expect(wheel(-100)).toBe(false);
+    expect(list.scrollLeft).toBe(0);
+    expect(wheel(-100)).toBe(true);
+  });
+
+  it("scrolls only the list to show a focused tab", () => {
+    const { root, tabs } = mountTabs();
+    const list = root.querySelector(".bd-tabs__list") as HTMLElement;
+    const scrollTo = vi.fn();
+    list.scrollTo = scrollTo as unknown as HTMLElement["scrollTo"];
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    list.getBoundingClientRect = () => ({ left: 0, right: 200, top: 0, bottom: 40 }) as DOMRect;
+    (tabs[2] as HTMLElement).getBoundingClientRect = () =>
+      ({ left: 260, right: 340, top: 0, bottom: 40 }) as DOMRect;
+    tabs[2]?.focus();
+    expect(scrollTo).toHaveBeenCalledWith({ left: 140 });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
 describe("links", () => {
   it("opens external links with noopener and a hidden note", () => {
     const html = toHtml(

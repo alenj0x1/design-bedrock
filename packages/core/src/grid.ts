@@ -13,7 +13,8 @@ export function gridAttrs(options: GridOptions, extra?: GridAttrs): Attrs {
   const columns = options.columns;
   if (typeof columns === "number" && Number.isInteger(columns) && columns >= 1 && columns <= 12) {
     attrs["data-bd-columns"] = String(columns);
-  } else if (options.minColumnWidth && options.minColumnWidth !== "md") {
+  }
+  if (options.minColumnWidth && options.minColumnWidth !== "md") {
     attrs["data-bd-min-column-width"] = options.minColumnWidth;
   }
   if (options.gap && options.gap !== "4") attrs["data-bd-gap"] = options.gap;
@@ -21,7 +22,7 @@ export function gridAttrs(options: GridOptions, extra?: GridAttrs): Attrs {
   return { ...attrs, ...passthrough(GRID_PASSTHROUGH, extra) };
 }
 
-/** Equal columns: a fixed number, or as many as fit at the minimum width. */
+/** Equal columns: as many as fit at the minimum width, up to `columns` when set. */
 export function renderGrid<C = never>(
   options: GridOptions,
   children: Child<C>[],

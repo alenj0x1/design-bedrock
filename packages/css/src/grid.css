@@ -32,9 +32,25 @@
     --_bd-min: calc(var(--bd-space-16) * 6);
   }
 
+  /* Up to N columns: each track is at least a 1/N share of the width (so no more than N fit)
+     and at least the minimum width (so a narrow grid drops columns, down to one), never wider
+     than the grid. auto-fill keeps N equal tracks even with fewer children. */
   .bd-grid[data-bd-columns] {
     --_bd-columns: 1;
-    grid-template-columns: repeat(var(--_bd-columns), minmax(0, 1fr));
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(
+          min(
+            100%,
+            max(
+              var(--_bd-min),
+              (100% - (var(--_bd-columns) - 1) * var(--_bd-gap)) /
+              var(--_bd-columns)
+            )
+          ),
+          1fr
+        )
+      );
   }
   .bd-grid[data-bd-columns="1"] {
     --_bd-columns: 1;

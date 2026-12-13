@@ -6,6 +6,15 @@
     --_bd-indicator-width: var(--bd-tabs-indicator-width, var(--bd-border-width-thick));
     --_bd-line: var(--bd-tabs-line, var(--bd-color-border-default));
     --_bd-font-weight: var(--bd-tabs-font-weight, var(--bd-font-weight-medium));
+    /* Room around the tabs for the focus ring, which the scrolling list would otherwise cut. */
+    --_bd-ring-space: calc(var(--bd-focus-ring-width) + var(--bd-focus-ring-offset));
+    /* On the line side, the indicator also gets its own room, apart from the ring. */
+    --_bd-line-space: calc(
+      var(--_bd-ring-space) +
+      var(--bd-border-width-thin) +
+      var(--_bd-indicator-width)
+    );
+    --_bd-fade: var(--bd-space-8);
 
     display: flex;
     flex-direction: column;
@@ -13,12 +22,39 @@
   }
 
   .bd-tabs__list {
+    --_bd-fade-dir: to right;
+    --_bd-fade-start: 0px;
+    --_bd-fade-end: 0px;
+
     display: flex;
     min-inline-size: 0;
+    padding: var(--_bd-ring-space);
+    padding-block-end: var(--_bd-line-space);
     border-block-end: var(--bd-border-width-thin) solid var(--_bd-line);
-    /* Tabs never shrink or cut their labels: a row that does not fit scrolls. */
+    /* Tabs never shrink or cut their labels: a row that does not fit scrolls, with the wheel
+       too, and its edges fade where tabs are hidden (data-bd-overflow-*, set by script). */
     overflow: auto;
-    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    scroll-padding-inline: var(--_bd-fade);
+    scrollbar-width: none;
+  }
+  .bd-tabs__list:dir(rtl) {
+    --_bd-fade-dir: to left;
+  }
+  .bd-tabs__list[data-bd-overflow-start] {
+    --_bd-fade-start: var(--_bd-fade);
+  }
+  .bd-tabs__list[data-bd-overflow-end] {
+    --_bd-fade-end: var(--_bd-fade);
+  }
+  .bd-tabs__list:is([data-bd-overflow-start], [data-bd-overflow-end]) {
+    mask-image: linear-gradient(
+      var(--_bd-fade-dir),
+      transparent,
+      #000 var(--_bd-fade-start),
+      #000 calc(100% - var(--_bd-fade-end)),
+      transparent
+    );
   }
 
   .bd-tabs__tab {
@@ -54,7 +90,8 @@
     content: "";
     position: absolute;
     inset-inline: 0;
-    inset-block-end: calc(-1 * var(--bd-control-border-width));
+    /* On the list's line, below the room left for the focus ring. */
+    inset-block-end: calc(-1 * (var(--bd-control-border-width) + var(--_bd-line-space)));
     block-size: var(--_bd-indicator-width);
     background-color: transparent;
   }
@@ -71,19 +108,14 @@
     }
   }
   .bd-tabs__tab:focus-visible {
+    /* Outside the tab and apart from the indicator, so a focused tab that is not selected
+       (manual activation) never looks like the selected one. */
     outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
-    /* Inside the tab: the list scrolls, so a ring outside it would be cut. */
-    outline-offset: calc(-1 * var(--bd-focus-ring-width));
+    outline-offset: var(--bd-focus-ring-offset);
   }
   .bd-tabs__tab:disabled {
     opacity: var(--bd-opacity-disabled);
     cursor: not-allowed;
-  }
-  /* With manual activation, a thin line under the focused tab shows where Enter would go. */
-  .bd-tabs[data-bd-activation="manual"]
-    .bd-tabs__tab:focus-visible:not([aria-selected="true"])::after {
-    background-color: var(--bd-color-border-strong);
-    block-size: var(--bd-border-width-thin);
   }
 
   /* Vertical: the list on the start side, the line on its end side. */
@@ -92,7 +124,12 @@
     align-items: flex-start;
   }
   .bd-tabs[data-bd-orientation="vertical"] > .bd-tabs__list {
+    --_bd-fade-dir: to bottom;
     flex-direction: column;
+    padding-block-end: var(--_bd-ring-space);
+    padding-inline-end: var(--_bd-line-space);
+    scroll-padding-inline: 0;
+    scroll-padding-block: var(--_bd-fade);
     flex: none;
     max-inline-size: 40%;
     border-block-end: 0;
@@ -103,14 +140,9 @@
   }
   .bd-tabs[data-bd-orientation="vertical"] .bd-tabs__tab::after {
     inset-block: 0;
-    inset-inline: auto calc(-1 * var(--bd-control-border-width));
+    inset-inline: auto calc(-1 * (var(--bd-control-border-width) + var(--_bd-line-space)));
     block-size: auto;
     inline-size: var(--_bd-indicator-width);
-  }
-  .bd-tabs[data-bd-activation="manual"][data-bd-orientation="vertical"]
-    .bd-tabs__tab:focus-visible:not([aria-selected="true"])::after {
-    block-size: auto;
-    inline-size: var(--bd-border-width-thin);
   }
 
   @media (forced-colors: active) {

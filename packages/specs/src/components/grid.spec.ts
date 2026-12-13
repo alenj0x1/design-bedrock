@@ -10,7 +10,7 @@ export const grid = defineSpec({
   category: "structure",
   summary: "Lays out its children in columns of equal width.",
   description:
-    "Use a grid for collections of the same kind of thing, such as cards. By default it fits as many columns as the width allows, each at least minColumnWidth, so it goes to one column on a phone without media queries. columns fixes the number instead.",
+    "Use a grid for collections of the same kind of thing, such as cards. By default it fits as many columns as the width allows, each at least minColumnWidth, so it goes to one column on a phone without media queries. columns caps the number: the grid shows that many while each stays at least minColumnWidth, and fewer when the grid is narrower.",
   references: [
     { title: "CSS Grid Layout", url: "https://www.w3.org/TR/css-grid-1/" },
     {
@@ -43,7 +43,7 @@ export const grid = defineSpec({
       step: 1,
       reflect: { attribute: "data-bd-columns" },
       description:
-        "A fixed number of equal columns. When not set, as many columns as fit, each at least minColumnWidth.",
+        "The most columns, all of equal width. A narrow grid shows fewer, so none gets narrower than minColumnWidth (one column on a phone). When not set, as many as fit.",
     },
     minColumnWidth: {
       type: "enum",
@@ -51,7 +51,7 @@ export const grid = defineSpec({
       default: "md",
       reflect: { attribute: "data-bd-min-column-width" },
       description:
-        "The narrowest a column gets before the grid drops one, when columns is not set; never wider than the grid.",
+        "The narrowest a column gets before the grid drops one; never wider than the grid.",
       valueDescriptions: {
         xs: "8rem: small tiles.",
         sm: "12rem.",
@@ -113,10 +113,10 @@ export const grid = defineSpec({
     },
     {
       id: "columns",
-      title: "Three fixed columns",
+      title: "Up to three columns",
       tree: {
         component: "grid",
-        props: { columns: 3, gap: "3" },
+        props: { columns: 3, minColumnWidth: "xs", gap: "3" },
         children: [
           { component: "text", children: ["Plan"] },
           { component: "text", children: ["Seats"] },
@@ -179,9 +179,9 @@ export const grid = defineSpec({
   ],
   lint: [
     {
-      id: "grid/columns-and-min",
+      id: "grid/content-not-layout",
       level: "warning",
-      message: "columns is set, so minColumnWidth has no effect.",
+      message: "A grid of mixed content: use stack for a single column of sections.",
     },
   ],
 });

@@ -2,10 +2,12 @@ import { breadcrumbs, link, tabPanel, tabs } from "@design-bedrock/specs";
 import { describe, expect, it } from "vitest";
 import {
   BREADCRUMBS_PASSTHROUGH,
+  gridAttrs,
   h,
   isVNode,
   LINK_PASSTHROUGH,
   nextIndex,
+  overflowEdges,
   renderBreadcrumbs,
   renderLink,
   renderTabs,
@@ -152,5 +154,39 @@ describe("renderBreadcrumbs", () => {
     const last = ((withLink.children[0] as VNode).children[1] as VNode).children[0];
     expect(isVNode(last) && last.attrs["aria-current"]).toBe("page");
     expect(withLink.attrs["aria-label"]).toBe("Ruta");
+  });
+});
+
+describe("overflowEdges", () => {
+  const box = (scrollLeft: number, scrollTop = 0) => ({
+    scrollLeft,
+    scrollTop,
+    scrollWidth: 500,
+    scrollHeight: 300,
+    clientWidth: 200,
+    clientHeight: 100,
+  });
+
+  it("says which edges hide items, in either text direction", () => {
+    expect(overflowEdges(box(0))).toEqual({ start: false, end: true });
+    expect(overflowEdges(box(150))).toEqual({ start: true, end: true });
+    expect(overflowEdges(box(300))).toEqual({ start: true, end: false });
+    expect(overflowEdges(box(-300))).toEqual({ start: true, end: false });
+    expect(overflowEdges({ ...box(0), scrollWidth: 200 })).toEqual({ start: false, end: false });
+  });
+
+  it("reads the block axis when vertical", () => {
+    expect(overflowEdges(box(0, 200), "vertical")).toEqual({ start: true, end: false });
+  });
+});
+
+describe("gridAttrs", () => {
+  it("keeps the minimum column width with a column count, so narrow grids drop columns", () => {
+    expect(gridAttrs({ columns: 3, minColumnWidth: "xs" })).toEqual({
+      class: "bd-grid",
+      "data-bd-columns": "3",
+      "data-bd-min-column-width": "xs",
+    });
+    expect(gridAttrs({ columns: 2.5 })).toEqual({ class: "bd-grid" });
   });
 });
