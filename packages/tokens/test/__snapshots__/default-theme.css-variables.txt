@@ -70,6 +70,10 @@
 --bd-color-warning-solid-hover
 --bd-color-warning-text
 --bd-control-border-width
+--bd-control-font-size
+--bd-control-gap
+--bd-control-height
+--bd-control-icon-size
 --bd-control-lg-font-size
 --bd-control-lg-gap
 --bd-control-lg-height
@@ -80,6 +84,7 @@
 --bd-control-md-height
 --bd-control-md-icon-size
 --bd-control-md-padding-x
+--bd-control-padding-x
 --bd-control-radius
 --bd-control-sm-font-size
 --bd-control-sm-gap

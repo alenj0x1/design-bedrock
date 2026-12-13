@@ -16,6 +16,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 - Studio: arreglos de contraste en un clic que llevan un color al paso de paleta más cercano que pasa sin romper otro par, comprobados con la compilación real y ofrecidos una sola vez cuando arreglan varios pares, y un botón Ver que marca en la vista previa los elementos que afecta un par que falla, en el modo donde falla.
 - Studio: un diálogo Exportar con el archivo de tema (con el `$schema` publicado y un nombre de archivo hecho con el nombre del tema), `tokens.css`, el comando y el CSS para usarlos, y un enlace que puede llevar la vista actual, cada uno con Copiar y Descargar; su pie dice si pasa la compilación estricta de contraste. Compartir y Exportar en la barra superior, y las teclas E y L.
 - Studio: en línea en https://designbedrock.alenj.dev/. Las filas de la vista previa más anchas que su panel se desvanecen del lado donde hay más y se desplazan de lado con la rueda del mouse.
+- `@design-bedrock/tokens`: `control.height`, `control.padding-x`, `control.gap`, `control.font-size` y `control.icon-size`, las medidas de los controles en el tamaño actual, que apuntan a `control.md` por defecto, para que los componentes lean una sola variable en cualquier tamaño.
 
 ### Cambiado
 

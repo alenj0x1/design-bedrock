@@ -3270,6 +3270,76 @@
                 "$ref": "#/$defs/empty-group-3"
               }
             },
+            "height": {
+              "description": "Height of buttons, fields and selects at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg. (--bd-control-height)",
+              "default": {
+                "$value": "{control.md.height}"
+              },
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/shared-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "padding-x": {
+              "description": "Space between the side edges and the content of controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg. (--bd-control-padding-x)",
+              "default": {
+                "$value": "{control.md.padding-x}"
+              },
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/shared-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "gap": {
+              "description": "Space between an icon and the label in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg. (--bd-control-gap)",
+              "default": {
+                "$value": "{control.md.gap}"
+              },
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/shared-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "font-size": {
+              "description": "Size of the label or value in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg. (--bd-control-font-size)",
+              "default": {
+                "$value": "{control.md.font-size}"
+              },
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/shared-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "icon-size": {
+              "description": "Size of icons in controls at the current size: medium by default; a data-bd-size scope points it at control.sm or control.lg. (--bd-control-icon-size)",
+              "default": {
+                "$value": "{control.md.icon-size}"
+              },
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/shared-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
             "touch-font-size": {
               "description": "Smallest text inside fields on touch screens, 1rem (16px by default), so Safari on iOS does not zoom the page when a field gets focus. Fields use it under @media (pointer: coarse). (--bd-control-touch-font-size)",
               "default": {
@@ -6818,6 +6888,10 @@
         "{border-width.thick}",
         "{border-width.thin}",
         "{control.border-width}",
+        "{control.font-size}",
+        "{control.gap}",
+        "{control.height}",
+        "{control.icon-size}",
         "{control.lg.font-size}",
         "{control.lg.gap}",
         "{control.lg.height}",
@@ -6828,6 +6902,7 @@
         "{control.md.height}",
         "{control.md.icon-size}",
         "{control.md.padding-x}",
+        "{control.padding-x}",
         "{control.radius}",
         "{control.sm.font-size}",
         "{control.sm.gap}",

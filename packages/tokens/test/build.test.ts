@@ -168,7 +168,7 @@ describe("the built-in theme", () => {
     );
   });
 
-  it("sizes controls in three steps that line up with size.control", () => {
+  it("sizes controls in three steps that line up with size.control, medium by default", () => {
     for (const step of ["sm", "md", "lg"]) {
       expect(result.json.tokens[`control.${step}.height`]).toMatchObject({
         alias: `size.control.${step}`,
@@ -177,7 +177,12 @@ describe("the built-in theme", () => {
         expect(result.json.tokens[`control.${step}.${part}`]?.type).toBe("dimension");
       }
     }
-    expect(result.json.tokens["control.height"]).toBeUndefined();
+    for (const part of ["height", "padding-x", "gap", "font-size", "icon-size"]) {
+      expect(result.json.tokens[`control.${part}`]).toMatchObject({
+        alias: `control.md.${part}`,
+        type: "dimension",
+      });
+    }
     expect(result.json.tokens["control.border-width"]).toMatchObject({
       alias: "border-width.thin",
     });
