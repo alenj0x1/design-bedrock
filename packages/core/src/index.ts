@@ -60,12 +60,6 @@ export {
 } from "./checkbox.ts";
 export { type Hints, hintIds, inputOrder, needsId } from "./choice.ts";
 export {
-  DIVIDER_PASSTHROUGH,
-  type DividerAttrs,
-  type DividerOptions,
-  renderDivider,
-} from "./divider.ts";
-export {
   DIALOG_PASSTHROUGH,
   type DialogAttrs,
   type DialogMountOptions,
@@ -78,6 +72,12 @@ export {
   renderDialogFooter,
 } from "./dialog.ts";
 export { isTopLayer, mountLayer, pressedLayer } from "./dismiss.ts";
+export {
+  DIVIDER_PASSTHROUGH,
+  type DividerAttrs,
+  type DividerOptions,
+  renderDivider,
+} from "./divider.ts";
 export {
   type Anchor,
   mountAnchor,
@@ -131,6 +131,12 @@ export { ICONS, type IconName, type IconOptions, renderIcon } from "./icon.ts";
 export { createId, toIdent } from "./ids.ts";
 export { KBD_PASSTHROUGH, type KbdAttrs, renderKbd } from "./kbd.ts";
 export {
+  createLayerStack,
+  type DismissReason,
+  type Layer,
+  type LayerStack,
+} from "./layer-stack.ts";
+export {
   EXTERNAL_LABEL,
   LINK_PASSTHROUGH,
   type LinkAttrs,
@@ -138,12 +144,6 @@ export {
   linkAttrs,
   renderLink,
 } from "./link.ts";
-export {
-  createLayerStack,
-  type DismissReason,
-  type Layer,
-  type LayerStack,
-} from "./layer-stack.ts";
 export {
   MENU_ITEM_PASSTHROUGH,
   MENU_PASSTHROUGH,

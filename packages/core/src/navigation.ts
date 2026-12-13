@@ -42,7 +42,9 @@ export function nextIndex(current: number, key: string, options: NavigationOptio
   const step = stepOf(key, orientation, dir);
   if (step === 0) return null;
   const from = current < 0 || current >= count ? (step > 0 ? -1 : count) : current;
-  return scan(from, step, loop) ?? (current >= 0 && current < count && enabled(current) ? current : null);
+  return (
+    scan(from, step, loop) ?? (current >= 0 && current < count && enabled(current) ? current : null)
+  );
 }
 
 function stepOf(

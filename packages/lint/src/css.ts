@@ -234,7 +234,7 @@ function checkSelector(text: string, masked: string, base: number, k: Knowledge,
     const name = match[1] as string;
     const at = match.index as number;
     checkClass(name, base + at + 1, k, r);
-    const spec = name.startsWith("bd-") ? k.byName.get(name.slice(3)) : undefined;
+    const spec = k.byRootClass.get(name);
     if (spec && !negated.some(([from, to]) => at >= from && at < to)) roots.push({ at, spec });
   }
   const ranges = compounds(masked);

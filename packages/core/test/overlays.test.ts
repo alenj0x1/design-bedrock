@@ -47,8 +47,12 @@ describe("nextIndex", () => {
   });
 
   it("skips disabled items, and stays when every other item is disabled", () => {
-    expect(nextIndex(0, "ArrowDown", { count: 3, orientation: "vertical", disabled: (i) => i === 1 })).toBe(2);
-    expect(nextIndex(0, "ArrowDown", { count: 3, orientation: "vertical", disabled: (i) => i > 0 })).toBe(0);
+    expect(
+      nextIndex(0, "ArrowDown", { count: 3, orientation: "vertical", disabled: (i) => i === 1 }),
+    ).toBe(2);
+    expect(
+      nextIndex(0, "ArrowDown", { count: 3, orientation: "vertical", disabled: (i) => i > 0 }),
+    ).toBe(0);
     expect(nextIndex(-1, "Home", { count: 2, disabled: () => true })).toBeNull();
   });
 

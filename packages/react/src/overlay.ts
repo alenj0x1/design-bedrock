@@ -6,9 +6,12 @@ import {
   type ReactNode,
   type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
+
+const useIsomorphicLayoutEffect = typeof document !== "undefined" ? useLayoutEffect : useEffect;
 
 /** Open state props shared by Dialog, Popover, Menu and Tooltip. */
 export interface OpenProps {
@@ -67,8 +70,7 @@ export function useOverlay(
     // biome-ignore lint/correctness/useExhaustiveDependencies: each component lists the options that need a new mount.
     deps,
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: changes only asks for another pass.
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     controller.current?.setOpen(open);
   }, [open, changes]);
 

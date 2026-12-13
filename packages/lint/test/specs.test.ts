@@ -99,7 +99,10 @@ describe("what the components write", () => {
   it("knows every data-bd-* attribute the packages write", () => {
     const k = knowledge();
     const sources = [
-      ...readdirSync(new URL("core/src/", packages)).map((name) => read(`core/src/${name}`)),
+      ...readdirSync(new URL("core/src/", packages), { recursive: true })
+        .map(String)
+        .filter((name) => name.endsWith(".ts"))
+        .map((name) => read(`core/src/${name.replaceAll("\\", "/")}`)),
       ...cssFiles.map((name) => read(`css/src/${name}`)),
       read("tokens/src/css.ts"),
     ];

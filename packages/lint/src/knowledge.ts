@@ -27,7 +27,7 @@ export const SCOPES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Attributes the components set at run time on elements that are not components. */
-export const RUNTIME_ATTRIBUTES: readonly string[] = ["data-bd-announcer"];
+export const RUNTIME_ATTRIBUTES: readonly string[] = ["data-bd-announcer", "data-bd-popover-open"];
 
 /** Classes of `utilities.css`. */
 export const UTILITY_CLASSES: readonly string[] = ["bd-sr-only"];
@@ -47,6 +47,8 @@ export interface Knowledge {
   byName: ReadonlyMap<string, ComponentSpec>;
   /** React component name (PascalCase) to spec. */
   byReactName: ReadonlyMap<string, ComponentSpec>;
+  /** Root class (`.bd-<name>` or `.bd-<parent>__<part>` for `partOf`) to spec. */
+  byRootClass: ReadonlyMap<string, ComponentSpec>;
   classes: ReadonlySet<string>;
   /** Parts that are written as a class, per component. */
   parts: ReadonlyMap<string, readonly string[]>;
@@ -92,6 +94,7 @@ export function knowledge(specs: readonly ComponentSpec[] = SPECS): Knowledge {
   const cached = cache.get(specs);
   if (cached) return cached;
   const classes = new Set(UTILITY_CLASSES);
+  const byRootClass = new Map<string, ComponentSpec>();
   const parts = new Map<string, string[]>();
   const attributes = new Map<string, Map<string, AttributeMeaning>>();
   const anyAttribute = new Map<string, Set<string> | null>();
@@ -107,12 +110,22 @@ export function knowledge(specs: readonly ComponentSpec[] = SPECS): Knowledge {
   const allVariables = new Set([...variables, ...SCOPE_VARIABLES]);
 
   for (const spec of specs) {
-    classes.add(`bd-${spec.name}`);
+    const owner = spec.partOf?.component ?? spec.name;
+    const rootClass = spec.partOf ? `bd-${owner}__${spec.partOf.part}` : `bd-${spec.name}`;
+    classes.add(rootClass);
+    byRootClass.set(rootClass, spec);
     const own = spec.anatomy
       .filter((part) => part.part !== "root" && hasClass(part.element))
       .map((part) => part.part);
-    parts.set(spec.name, own);
-    for (const part of own) classes.add(`bd-${spec.name}__${part}`);
+    const ownerParts = parts.get(owner) ?? [];
+    for (const part of own) {
+      if (!ownerParts.includes(part)) ownerParts.push(part);
+      classes.add(`bd-${owner}__${part}`);
+    }
+    if (spec.partOf && !ownerParts.includes(spec.partOf.part)) {
+      ownerParts.push(spec.partOf.part);
+    }
+    parts.set(owner, ownerParts);
     const meanings = new Map<string, AttributeMeaning>();
     for (const [key, option] of Object.entries(spec.options)) {
       const reflect = option.reflect;
@@ -161,6 +174,7 @@ export function knowledge(specs: readonly ComponentSpec[] = SPECS): Knowledge {
     specs,
     byName: new Map(specs.map((spec) => [spec.name, spec])),
     byReactName: new Map(specs.map((spec) => [pascalCase(spec.name), spec])),
+    byRootClass,
     classes,
     parts,
     attributes,

@@ -5080,11 +5080,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
-                "divider": {
-=======
                 "dialog": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -5100,10 +5096,6 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
-                    "color": {
-                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
-=======
                     "bg": {
                       "description": "Background. (--bd-dialog-bg; when not set, color.bg.overlay)",
                       "anyOf": [
@@ -5128,7 +5120,38 @@
                     },
                     "scrim": {
                       "description": "The ::backdrop that dims the page behind a modal. (--bd-dialog-scrim; when not set, color.bg.scrim)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "divider": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -5261,11 +5284,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
                 "link": {
-=======
-                "menu": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -5281,10 +5300,38 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
                     "color": {
                       "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
-=======
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "menu": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
                     "bg": {
                       "description": "Background. (--bd-menu-bg; when not set, color.bg.overlay)",
                       "anyOf": [
@@ -5352,7 +5399,6 @@
                     },
                     "border-color": {
                       "description": "The thin line around it; it replaces a drop shadow. (--bd-popover-border-color; when not set, color.border.default)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -5570,11 +5616,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
                 "tabs": {
-=======
-                "tooltip": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -5590,13 +5632,8 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
                     "indicator": {
                       "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
-=======
-                    "bg": {
-                      "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -5606,13 +5643,51 @@
                         }
                       ]
                     },
-<<<<<<< HEAD
                     "line": {
                       "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
-=======
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "tooltip": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
                     "fg": {
                       "description": "Text, 4.5:1 on the background. (--bd-tooltip-fg; when not set, color.text.inverse)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -7022,11 +7097,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
-                "divider": {
-=======
                 "dialog": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -7042,10 +7113,6 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
-                    "color": {
-                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
-=======
                     "bg": {
                       "description": "Background. (--bd-dialog-bg; when not set, color.bg.overlay)",
                       "anyOf": [
@@ -7070,7 +7137,38 @@
                     },
                     "scrim": {
                       "description": "The ::backdrop that dims the page behind a modal. (--bd-dialog-scrim; when not set, color.bg.scrim)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "divider": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -7203,11 +7301,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
                 "link": {
-=======
-                "menu": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -7223,10 +7317,38 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
                     "color": {
                       "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
-=======
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "menu": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
                     "bg": {
                       "description": "Background. (--bd-menu-bg; when not set, color.bg.overlay)",
                       "anyOf": [
@@ -7294,7 +7416,6 @@
                     },
                     "border-color": {
                       "description": "The thin line around it; it replaces a drop shadow. (--bd-popover-border-color; when not set, color.border.default)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -7512,11 +7633,7 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
-<<<<<<< HEAD
                 "tabs": {
-=======
-                "tooltip": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                   "type": "object",
                   "$ref": "#/$defs/group",
                   "properties": {
@@ -7532,13 +7649,8 @@
                     "$deprecated": {
                       "$ref": "#/$defs/deprecated"
                     },
-<<<<<<< HEAD
                     "indicator": {
                       "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
-=======
-                    "bg": {
-                      "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -7548,13 +7660,51 @@
                         }
                       ]
                     },
-<<<<<<< HEAD
                     "line": {
                       "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
-=======
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "tooltip": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
                     "fg": {
                       "description": "Text, 4.5:1 on the background. (--bd-tooltip-fg; when not set, color.text.inverse)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -8014,11 +8164,7 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
-<<<<<<< HEAD
-        "divider": {
-=======
         "dialog": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
           "type": "object",
           "$ref": "#/$defs/group",
           "properties": {
@@ -8032,13 +8178,8 @@
             "$deprecated": {
               "$ref": "#/$defs/deprecated"
             },
-<<<<<<< HEAD
-            "color": {
-              "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
-=======
             "bg": {
               "description": "Background. (--bd-dialog-bg; when not set, color.bg.overlay)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-color"
@@ -8048,10 +8189,6 @@
                 }
               ]
             },
-<<<<<<< HEAD
-            "width": {
-              "description": "Thickness of the line. (--bd-divider-width; when not set, border-width.thin)",
-=======
             "border-color": {
               "description": "The thin line around it; it replaces a drop shadow. (--bd-dialog-border-color; when not set, color.border.default)",
               "anyOf": [
@@ -8065,7 +8202,6 @@
             },
             "padding": {
               "description": "Inner spacing of the header, body and footer. (--bd-dialog-padding; when not set, surface.padding)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
@@ -8074,8 +8210,6 @@
                   "$ref": "#/$defs/empty-group-2"
                 }
               ]
-<<<<<<< HEAD
-=======
             },
             "radius": {
               "description": "Corner radius. (--bd-dialog-radius; when not set, surface.radius)",
@@ -8098,7 +8232,47 @@
                   "$ref": "#/$defs/empty-group-2"
                 }
               ]
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "divider": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "color": {
+              "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "width": {
+              "description": "Thickness of the line. (--bd-divider-width; when not set, border-width.thin)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
             }
           },
           "additionalProperties": {
@@ -8304,11 +8478,7 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
-<<<<<<< HEAD
         "link": {
-=======
-        "menu": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
           "type": "object",
           "$ref": "#/$defs/group",
           "properties": {
@@ -8322,13 +8492,8 @@
             "$deprecated": {
               "$ref": "#/$defs/deprecated"
             },
-<<<<<<< HEAD
             "color": {
               "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
-=======
-            "bg": {
-              "description": "Background. (--bd-menu-bg; when not set, color.bg.overlay)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-color"
@@ -8338,10 +8503,47 @@
                 }
               ]
             },
-<<<<<<< HEAD
             "underline-offset": {
               "description": "Space between the text and its underline. (--bd-link-underline-offset; when not set, border-width.thick)",
-=======
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "menu": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Background. (--bd-menu-bg; when not set, color.bg.overlay)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
             "border-color": {
               "description": "The thin line around it; it replaces a drop shadow. (--bd-menu-border-color; when not set, color.border.default)",
               "anyOf": [
@@ -8462,7 +8664,6 @@
             },
             "radius": {
               "description": "Corner radius. (--bd-popover-radius; when not set, surface.radius)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
@@ -8779,7 +8980,6 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
-<<<<<<< HEAD
         "tab-panel": {
           "type": "object",
           "$ref": "#/$defs/group",
@@ -8813,9 +9013,6 @@
           }
         },
         "tabs": {
-=======
-        "tooltip": {
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
           "type": "object",
           "$ref": "#/$defs/group",
           "properties": {
@@ -8829,7 +9026,6 @@
             "$deprecated": {
               "$ref": "#/$defs/deprecated"
             },
-<<<<<<< HEAD
             "font-weight": {
               "description": "Weight of every tab, so selecting one does not change its width. (--bd-tabs-font-weight; when not set, font.weight.medium)",
               "anyOf": [
@@ -8843,10 +9039,6 @@
             },
             "indicator": {
               "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
-=======
-            "bg": {
-              "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-color"
@@ -8856,24 +9048,8 @@
                 }
               ]
             },
-<<<<<<< HEAD
             "indicator-width": {
               "description": "Thickness of that line. (--bd-tabs-indicator-width; when not set, border-width.thick)",
-=======
-            "fg": {
-              "description": "Text, 4.5:1 on the background. (--bd-tooltip-fg; when not set, color.text.inverse)",
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/component-token-color"
-                },
-                {
-                  "$ref": "#/$defs/empty-group-2"
-                }
-              ]
-            },
-            "offset": {
-              "description": "Gap between the trigger and the tooltip. (--bd-tooltip-offset; when not set, space.1)",
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
@@ -8883,7 +9059,6 @@
                 }
               ]
             },
-<<<<<<< HEAD
             "line": {
               "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
               "anyOf": [
@@ -8921,13 +9096,69 @@
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-number"
-=======
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "tooltip": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Background, in the opposite scheme so it stands out. (--bd-tooltip-bg; when not set, color.bg.inverse)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "fg": {
+              "description": "Text, 4.5:1 on the background. (--bd-tooltip-fg; when not set, color.text.inverse)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "offset": {
+              "description": "Gap between the trigger and the tooltip. (--bd-tooltip-offset; when not set, space.1)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
             "radius": {
               "description": "Corner radius. (--bd-tooltip-radius; when not set, radius.sm)",
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
                 },
                 {
                   "$ref": "#/$defs/empty-group-2"
@@ -9000,7 +9231,6 @@
             }
           }
         },
-<<<<<<< HEAD
         "tabs": {
           "description": "Defaults of tabs options.",
           "type": "object",
@@ -9010,7 +9240,9 @@
               "description": "The default of tabs's activation option; see its spec in @design-bedrock/specs.",
               "default": "automatic",
               "enum": ["automatic", "manual"]
-=======
+            }
+          }
+        },
         "tooltip": {
           "description": "Defaults of tooltip options.",
           "type": "object",
@@ -9022,7 +9254,6 @@
               "type": "number",
               "minimum": 0,
               "maximum": 3000
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
             }
           }
         }

@@ -180,4 +180,12 @@ describe("lintCss negations", () => {
       "option/unknown-value",
     ]);
   });
+
+  it("checks partOf components and default-true boolean options", () => {
+    expect(lintCss('.bd-menu__item[data-bd-tone="danger"] { color: red }')).toEqual([]);
+    expect(lintCss('.bd-dialog[data-bd-modal="false"] { position: fixed }')).toEqual([]);
+    expect(rules('.bd-button[data-bd-loading="false"] { opacity: 1 }')).toEqual([
+      "option/boolean-value",
+    ]);
+  });
 });

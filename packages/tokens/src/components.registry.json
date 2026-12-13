@@ -240,24 +240,6 @@
       "contrast": []
     },
     {
-<<<<<<< HEAD
-      "name": "divider",
-      "tokens": [
-        {
-          "name": "color",
-          "type": "color",
-          "fallback": "color.border.default",
-          "description": "Color of the line."
-        },
-        {
-          "name": "width",
-          "type": "dimension",
-          "fallback": "border-width.thin",
-          "description": "Thickness of the line."
-        }
-      ],
-      "options": ["orientation"],
-=======
       "name": "dialog",
       "tokens": [
         {
@@ -319,7 +301,26 @@
       "name": "dialog-footer",
       "tokens": [],
       "options": [],
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "divider",
+      "tokens": [
+        {
+          "name": "color",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "Color of the line."
+        },
+        {
+          "name": "width",
+          "type": "dimension",
+          "fallback": "border-width.thin",
+          "description": "Thickness of the line."
+        }
+      ],
+      "options": ["orientation"],
       "behavior": {},
       "contrast": []
     },
@@ -471,7 +472,6 @@
       "contrast": []
     },
     {
-<<<<<<< HEAD
       "name": "link",
       "tokens": [
         {
@@ -488,7 +488,10 @@
         }
       ],
       "options": ["href", "underline", "external", "externalLabel"],
-=======
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "menu",
       "tokens": [
         {
@@ -543,7 +546,6 @@
       "name": "menu-separator",
       "tokens": [],
       "options": [],
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
       "behavior": {},
       "contrast": []
     },
@@ -766,7 +768,6 @@
       "contrast": []
     },
     {
-<<<<<<< HEAD
       "name": "tab-panel",
       "tokens": [
         {
@@ -831,7 +832,8 @@
       "options": ["as", "size", "tone", "weight"],
       "behavior": {},
       "contrast": []
-=======
+    },
+    {
       "name": "tooltip",
       "tokens": [
         {
@@ -869,7 +871,6 @@
         }
       },
       "contrast": []
->>>>>>> 54a7a04 (feat: add dialog, popover, menu and tooltip)
     }
   ]
 }
