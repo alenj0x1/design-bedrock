@@ -28,6 +28,8 @@ body {
 }
 #root {
   height: 100%;
+  /* Nothing may make the page itself scrollable: scrolling an element into view would move it. */
+  overflow: clip;
   display: grid;
   grid-template-rows: var(--st-topbar) minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
@@ -360,6 +362,8 @@ svg.i {
   border-bottom: var(--st-line);
 }
 .panel-scroll {
+  /* Holds the visually hidden labels, so they never stretch the page. */
+  position: relative;
   overflow-y: auto;
   scrollbar-width: none;
   padding: 0 var(--bd-space-4) var(--bd-space-10);

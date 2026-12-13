@@ -85,6 +85,17 @@ export function Panel({ store, doc, build, reducedMotion, onReducedMotion }: Pan
     return () => root.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Only the panel moves: scrollIntoView would scroll every ancestor, the page included.
+  const scrollToSection = (name: Section) => {
+    const root = scroller.current;
+    const target = root?.querySelector<HTMLElement>(`#sec-${name}`);
+    if (!root || !target) return;
+    const top =
+      target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+  };
+
   const slider = (
     name: ControlName,
     label: string,
@@ -126,11 +137,7 @@ export function Panel({ store, doc, build, reducedMotion, onReducedMotion }: Pan
               key={name}
               type="button"
               aria-current={section === name}
-              onClick={() =>
-                scroller.current
-                  ?.querySelector(`#sec-${name}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+              onClick={() => scrollToSection(name)}
             >
               {t.sections[name]}
             </button>

@@ -59,6 +59,28 @@ test("the page never scrolls sideways and its main controls are reachable", asyn
   await expectNoSidewaysScroll(page);
 });
 
+test("the section bar moves only the panel and stays in view", async ({ page }) => {
+  await openStudio(page);
+  const pageScroll = () =>
+    page.evaluate(() => {
+      const root = document.documentElement;
+      return { top: root.scrollTop, extra: root.scrollHeight - root.clientHeight };
+    });
+  expect((await pageScroll()).extra).toBeLessThanOrEqual(0);
+
+  for (const name of ["Motion", "Type", "Space", "Shape", "Color"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-current", "true");
+    expect((await pageScroll()).top).toBe(0);
+    for (const other of ["Color", "Shape", "Space", "Type", "Motion"]) {
+      await expect(page.getByRole("button", { name: other, exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+    }
+  }
+});
+
 test("the views and the Export dialog fit the window", async ({ page }) => {
   await openStudio(page);
   for (const name of ["Tokens", "Contrast"] as const) {
