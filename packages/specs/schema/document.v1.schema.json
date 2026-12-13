@@ -1,0 +1,4792 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designbedrock.alenj.dev/schemas/document.v1.schema.json",
+  "title": "design-bedrock screen document, version 1",
+  "description": "A screen built from design-bedrock components. At most 2000 nodes and 32 levels. Validate it with parseDocument from @design-bedrock/specs before rendering it.",
+  "type": "object",
+  "required": ["version", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {},
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "#/$defs/line"
+        }
+      ],
+      "maxLength": 120
+    },
+    "root": {
+      "$ref": "#/$defs/component"
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Text without control or bidi characters; new lines are allowed.",
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f-\\u009f\\u061c\\u200e-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]+$"
+    },
+    "line": {
+      "description": "Text on one line, without control or bidi characters.",
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]+$"
+    },
+    "url": {
+      "description": "An http, https or mailto URL, or a relative one.",
+      "type": "string",
+      "pattern": "^([Hh][Tt][Tt][Pp][Ss]?:|[Mm][Aa][Ii][Ll][Tt][Oo]:|/|\\./|\\.\\./|#|\\?)"
+    },
+    "component": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/component-alert"
+        },
+        {
+          "$ref": "#/$defs/component-avatar"
+        },
+        {
+          "$ref": "#/$defs/component-badge"
+        },
+        {
+          "$ref": "#/$defs/component-breadcrumbs"
+        },
+        {
+          "$ref": "#/$defs/component-button"
+        },
+        {
+          "$ref": "#/$defs/component-card"
+        },
+        {
+          "$ref": "#/$defs/component-checkbox"
+        },
+        {
+          "$ref": "#/$defs/component-dialog"
+        },
+        {
+          "$ref": "#/$defs/component-dialog-footer"
+        },
+        {
+          "$ref": "#/$defs/component-divider"
+        },
+        {
+          "$ref": "#/$defs/component-field"
+        },
+        {
+          "$ref": "#/$defs/component-grid"
+        },
+        {
+          "$ref": "#/$defs/component-heading"
+        },
+        {
+          "$ref": "#/$defs/component-icon"
+        },
+        {
+          "$ref": "#/$defs/component-kbd"
+        },
+        {
+          "$ref": "#/$defs/component-link"
+        },
+        {
+          "$ref": "#/$defs/component-menu"
+        },
+        {
+          "$ref": "#/$defs/component-menu-item"
+        },
+        {
+          "$ref": "#/$defs/component-menu-separator"
+        },
+        {
+          "$ref": "#/$defs/component-option"
+        },
+        {
+          "$ref": "#/$defs/component-popover"
+        },
+        {
+          "$ref": "#/$defs/component-progress"
+        },
+        {
+          "$ref": "#/$defs/component-radio"
+        },
+        {
+          "$ref": "#/$defs/component-radio-group"
+        },
+        {
+          "$ref": "#/$defs/component-select"
+        },
+        {
+          "$ref": "#/$defs/component-skeleton"
+        },
+        {
+          "$ref": "#/$defs/component-spinner"
+        },
+        {
+          "$ref": "#/$defs/component-stack"
+        },
+        {
+          "$ref": "#/$defs/component-switch"
+        },
+        {
+          "$ref": "#/$defs/component-tab-panel"
+        },
+        {
+          "$ref": "#/$defs/component-tabs"
+        },
+        {
+          "$ref": "#/$defs/component-text"
+        },
+        {
+          "$ref": "#/$defs/component-tooltip"
+        }
+      ]
+    },
+    "component-alert": {
+      "title": "Alert",
+      "description": "An inline message about the page or a result: saved, failed, needs attention.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "alert"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "tone": {
+              "description": "What kind of message it is. Info uses the accent color.",
+              "enum": ["info", "success", "warning", "danger", "neutral"],
+              "default": "info"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "description": "Short heading: what happened.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icon": {
+              "description": "Shows the tone's icon: info, check-circle, alert-triangle, alert-circle (info for neutral).",
+              "type": "boolean",
+              "default": true
+            },
+            "live": {
+              "description": "Whether screen readers announce the alert when it appears or changes. The region must be in the page before its text changes, or be added whole.",
+              "enum": ["off", "polite", "assertive"],
+              "default": "off"
+            },
+            "dismissible": {
+              "description": "Adds a close button. It fires bd-dismiss (onDismiss in React); in vanilla the alert is removed unless the event is cancelled.",
+              "type": "boolean",
+              "default": false
+            },
+            "dismissLabel": {
+              "description": "Accessible name of the close button.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Dismiss"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-avatar": {
+      "title": "Avatar",
+      "description": "A person or a team as a photo, or as their initials when there is none.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "avatar"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "description": "The person's or team's name: the accessible name and the source of the initials (first letters of up to two words).",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "src": {
+              "anyOf": [
+                {
+                  "description": "Photo URL: http, https or relative. Any other scheme is ignored and the initials show.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/line"
+                    },
+                    {
+                      "$ref": "#/$defs/url"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Width and height, the control height of the step. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "shape": {
+              "description": "Circle for people, square with rounded corners for teams and projects.",
+              "enum": ["circle", "square"],
+              "default": "circle"
+            },
+            "decorative": {
+              "description": "Hidden from screen readers, for an avatar next to the same name in text. The image gets an empty alt.",
+              "type": "boolean",
+              "default": false
+            },
+            "locale": {
+              "anyOf": [
+                {
+                  "description": "BCP 47 language tag used to uppercase the initials (i becomes İ in Turkish). null: the runtime's default.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 35
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-badge": {
+      "title": "Badge",
+      "description": "A short status label next to what it describes: Draft, Paid, 3 new.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "badge"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "tone": {
+              "description": "Color role of the status.",
+              "enum": ["neutral", "accent", "danger", "warning", "success"],
+              "default": "neutral"
+            },
+            "variant": {
+              "description": "Visual weight.",
+              "enum": ["soft", "solid", "outline"],
+              "default": "soft"
+            },
+            "size": {
+              "description": "Height and padding. The text stays at font.size.xs.",
+              "enum": ["sm", "md"],
+              "default": "md"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-breadcrumbs": {
+      "title": "Breadcrumbs",
+      "description": "Shows where a page sits in the site, with links to the pages above it.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "breadcrumbs"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "description": "Names the navigation landmark.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Breadcrumb"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-button": {
+      "title": "Button",
+      "description": "Starts an action where the person is: save, send, open a dialog.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "button"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "value": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "target": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "rel": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-haspopup": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-expanded": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-controls": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "commandfor": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "command": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "popovertarget": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "popovertargetaction": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "variant": {
+              "description": "Visual weight of the action.",
+              "enum": ["solid", "soft", "outline", "ghost"],
+              "default": "outline"
+            },
+            "tone": {
+              "description": "Color role of the action.",
+              "enum": ["neutral", "accent", "danger"],
+              "default": "neutral"
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Height, text size and padding. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "as": {
+              "description": "Renders a link when the action navigates. Needs href.",
+              "enum": ["button", "a"],
+              "default": "button"
+            },
+            "href": {
+              "anyOf": [
+                {
+                  "description": "Destination of a link button: http, https, mailto or a relative URL.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/line"
+                    },
+                    {
+                      "$ref": "#/$defs/url"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "description": "HTML defaults to submit; here it defaults to button, so a button inside a form never submits by accident.",
+              "enum": ["button", "submit", "reset"],
+              "default": "button"
+            },
+            "disabled": {
+              "description": "The action is not available. It leaves the tab order unless focusableWhenDisabled is set.",
+              "type": "boolean",
+              "default": false
+            },
+            "focusableWhenDisabled": {
+              "description": "Keeps a disabled button in the tab order (aria-disabled instead of disabled) so a description can explain why.",
+              "type": "boolean",
+              "default": false
+            },
+            "loading": {
+              "description": "The action is running. The button keeps focus and ignores clicks; a spinner covers the text.",
+              "type": "boolean",
+              "default": false
+            },
+            "loadingLabel": {
+              "description": "Announced politely when loading starts.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Loading"
+            },
+            "pressed": {
+              "anyOf": [
+                {
+                  "description": "Makes it a toggle button. null: not a toggle. The label must not change with the state.",
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fullWidth": {
+              "description": "Fills the width of its container, as in narrow forms and dialogs on phones.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": ["href"],
+                "properties": {
+                  "href": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["as"],
+                "properties": {
+                  "as": {
+                    "const": "a"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "as": {
+                    "enum": ["button", null]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["disabled"],
+                "properties": {
+                  "disabled": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "as": {
+                    "enum": ["button", null]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-card": {
+      "title": "Card",
+      "description": "A bordered surface that groups content about one thing.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "card"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "as": {
+              "description": "The element of the surface.",
+              "enum": ["div", "section", "article"],
+              "default": "div"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "description": "The title in the header. Leave it out when the content says what it is.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "titleLevel": {
+              "description": "The heading level of the title, to fit the outline of the page.",
+              "type": "number",
+              "minimum": 2,
+              "maximum": 6,
+              "multipleOf": 1,
+              "default": 3
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-checkbox": {
+      "title": "Checkbox",
+      "description": "Turns one choice on or off inside a form, or picks several items from a list.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "checkbox"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "value": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-controls": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "checked": {
+              "description": "Checked when the page loads. In React it is the controlled value; defaultChecked starts it uncontrolled.",
+              "type": "boolean",
+              "default": false
+            },
+            "indeterminate": {
+              "description": "Some, but not all, of the items it controls are checked: shows a dash. HTML has no attribute for it, so the adapters set the DOM property (vanilla from data-bd-indeterminate, when start() runs). Clicking it clears it.",
+              "type": "boolean",
+              "default": false
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "Supporting text under the label. Needs an id, which the adapters create.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "description": "An error message under the label. It makes the checkbox invalid.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invalid": {
+              "description": "The value is not accepted (aria-invalid). Prefer error, which also says why.",
+              "type": "boolean",
+              "default": false
+            },
+            "required": {
+              "description": "The form is not sent until it is checked.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Not available: it leaves the tab order and is not sent with the form.",
+              "type": "boolean",
+              "default": false
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Box and text size. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "component-dialog": {
+      "title": "Dialog",
+      "description": "A window over the page for a short task or a decision: rename, confirm, edit.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "dialog"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "open": {
+              "description": "Shown when the page loads. The open attribute shows it in place; the script then reopens it as a modal.",
+              "type": "boolean",
+              "default": false
+            },
+            "modal": {
+              "description": "Dims and blocks the page behind it. false writes data-bd-modal=\"false\": a floating panel that leaves the page usable.",
+              "type": "boolean",
+              "default": true
+            },
+            "closeOnEscape": {
+              "description": "Escape closes it. Turn it off only while a task must finish.",
+              "type": "boolean",
+              "default": true
+            },
+            "closeOnOutsideClick": {
+              "description": "A click on the scrim, outside the dialog's box, closes it. Off by default, so a stray click never loses a form; an alertdialog ignores it.",
+              "type": "boolean",
+              "default": false
+            },
+            "width": {
+              "description": "Widest it gets. On narrow screens it fills the width, minus a margin.",
+              "enum": ["sm", "md", "lg"],
+              "default": "md"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "description": "The heading that names the dialog.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "A sentence under the title, read with the name when the dialog opens.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "role": {
+              "description": "alertdialog for confirmations that interrupt: screen readers announce them at once.",
+              "enum": ["dialog", "alertdialog"],
+              "default": "dialog"
+            },
+            "closeButton": {
+              "description": "Shows the close button in the header. Leave it out of alert dialogs.",
+              "type": "boolean",
+              "default": true
+            },
+            "closeLabel": {
+              "description": "Name of the close button for screen readers.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Close"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["title"],
+              "properties": {
+                "title": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-dialog-footer": {
+      "title": "Dialog footer",
+      "description": "The row of actions at the bottom of a dialog.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "dialog-footer"
+        },
+        "props": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component-button"
+          }
+        }
+      }
+    },
+    "component-divider": {
+      "title": "Divider",
+      "description": "A thin line between groups of content.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "divider"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "orientation": {
+              "description": "Across a column, or down a row (it then stretches to the row's height).",
+              "enum": ["horizontal", "vertical"],
+              "default": "horizontal"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-field": {
+      "title": "Field",
+      "description": "A labelled text input or multi-line text area, with its description, error and counter.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "field"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "pattern": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "minlength": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "spellcheck": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "autocapitalize": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "enterkeyhint": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "Names the field. Always visible; say what to type, not how.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "A hint under the field: the format, a limit, why it is asked.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "placeholder": {
+              "anyOf": [
+                {
+                  "description": "An example value shown while empty. It disappears as people type, so never put instructions in it.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "The starting text.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "description": "The name the value is sent with in a form.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "description": "The kind of text, which picks the keyboard on phones and the native checks. Ignored when multiline. For numbers use text with inputMode.",
+              "enum": ["text", "email", "password", "search", "tel", "url"],
+              "default": "text"
+            },
+            "multiline": {
+              "description": "A textarea for text of several lines, which people can make taller.",
+              "type": "boolean",
+              "default": false
+            },
+            "rows": {
+              "description": "Visible lines of a multiline field.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "multipleOf": 1,
+              "default": 3
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Height and text size, the same as buttons of that size, so they line up in a row. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": {
+              "description": "The field must be filled in; the browser checks it.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Not available: it leaves the tab order and its value is not sent.",
+              "type": "boolean",
+              "default": false
+            },
+            "readOnly": {
+              "description": "The value can be read, selected and copied but not changed. It stays focusable and is sent with the form.",
+              "type": "boolean",
+              "default": false
+            },
+            "invalid": {
+              "description": "Shows errorMessage from the start, as for an error the server found. In React it stays while the prop is true; the vanilla element checks the value again once it changes.",
+              "type": "boolean",
+              "default": false
+            },
+            "errorMessage": {
+              "anyOf": [
+                {
+                  "description": "What is wrong and how to fix it. Without it, the field shows the browser's own message.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "necessityIndicator": {
+              "description": "Which fields say in their label whether they must be filled in.",
+              "enum": ["optional", "required", "both", "none"],
+              "default": "optional"
+            },
+            "optionalLabel": {
+              "description": "Added to the label of an optional field.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 40,
+              "default": "(optional)"
+            },
+            "requiredLabel": {
+              "description": "Added to the label of a required field.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 40,
+              "default": "(required)"
+            },
+            "maxLength": {
+              "anyOf": [
+                {
+                  "description": "A soft limit: people can type past it, then see how many characters are too many and cannot send the form. Shows the counter.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100000,
+                  "multipleOf": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "counterLabel": {
+              "description": "The counter under the limit; {count} is replaced by the characters left.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Characters left: {count}"
+            },
+            "counterOverLabel": {
+              "description": "The counter, and the error, over the limit; {count} is replaced by the characters too many.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Characters over the limit: {count}"
+            },
+            "prefix": {
+              "anyOf": [
+                {
+                  "description": "Short text before the value, such as a currency symbol.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "suffix": {
+              "anyOf": [
+                {
+                  "description": "Short text after the value, such as a unit.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "startIcon": {
+              "anyOf": [
+                {
+                  "description": "A decorative icon before the value, such as search.",
+                  "enum": [
+                    "alert-circle",
+                    "alert-triangle",
+                    "arrow-left",
+                    "arrow-right",
+                    "check",
+                    "check-circle",
+                    "chevron-down",
+                    "chevron-left",
+                    "chevron-right",
+                    "chevron-up",
+                    "copy",
+                    "dots",
+                    "edit",
+                    "external-link",
+                    "eye",
+                    "eye-off",
+                    "info",
+                    "mail",
+                    "menu",
+                    "minus",
+                    "plus",
+                    "search",
+                    "trash",
+                    "user",
+                    "x"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "clearable": {
+              "description": "Adds a Clear button while there is text. Clearing keeps the focus in the input. Not shown when disabled or read-only.",
+              "type": "boolean",
+              "default": false
+            },
+            "clearLabel": {
+              "description": "The name of the Clear button.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Clear"
+            },
+            "revealable": {
+              "description": "Adds a Show password toggle button that shows the characters while pressed.",
+              "type": "boolean",
+              "default": false
+            },
+            "revealLabel": {
+              "description": "The name of the Show password button. It does not change when pressed: aria-pressed says the state.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Show password"
+            },
+            "autocomplete": {
+              "anyOf": [
+                {
+                  "description": "What the browser may fill in: email, name, current-password, new-password, one-time-code…",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inputMode": {
+              "anyOf": [
+                {
+                  "description": "The keyboard on phones, without changing the type: numeric or decimal for numbers.",
+                  "enum": ["none", "text", "decimal", "numeric", "tel", "search", "email", "url"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "validationTiming": {
+              "description": "When the error first shows. Once shown, it is checked again on every change, so it goes away as soon as the value is fixed.",
+              "enum": ["blur", "input", "submit"],
+              "default": "blur"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["revealable"],
+                "properties": {
+                  "revealable": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "password"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-grid": {
+      "title": "Grid",
+      "description": "Lays out its children in columns of equal width.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "grid"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "as": {
+              "description": "The element, for the meaning of the region.",
+              "enum": ["div", "section"],
+              "default": "div"
+            },
+            "columns": {
+              "anyOf": [
+                {
+                  "description": "The most columns, all of equal width. A narrow grid shows fewer, so none gets narrower than minColumnWidth (one column on a phone). When not set, as many as fit.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 12,
+                  "multipleOf": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minColumnWidth": {
+              "description": "The narrowest a column gets before the grid drops one; never wider than the grid.",
+              "enum": ["xs", "sm", "md", "lg", "xl"],
+              "default": "md"
+            },
+            "gap": {
+              "description": "Space between rows and columns: a step of the space scale.",
+              "enum": ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16"],
+              "default": "4"
+            },
+            "align": {
+              "description": "Where children sit in the height of their row; stretch makes rows even.",
+              "enum": ["stretch", "start", "center", "end"],
+              "default": "stretch"
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-heading": {
+      "title": "Heading",
+      "description": "The title of a page or a section, h1 to h6.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "heading"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "level": {
+              "description": "The heading level: h1 to h6.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6,
+              "multipleOf": 1,
+              "default": 2
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Text size from font.size. When not set it follows the level: h1 3xl, h2 2xl, h3 xl, h4 to h6 lg.",
+                  "enum": ["lg", "xl", "2xl", "3xl", "4xl", "5xl"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-icon": {
+      "title": "Icon",
+      "description": "A small line drawing that supports a label; decorative unless it has its own label.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "icon"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "description": "Which drawing.",
+                  "enum": [
+                    "alert-circle",
+                    "alert-triangle",
+                    "arrow-left",
+                    "arrow-right",
+                    "check",
+                    "check-circle",
+                    "chevron-down",
+                    "chevron-left",
+                    "chevron-right",
+                    "chevron-up",
+                    "copy",
+                    "dots",
+                    "edit",
+                    "external-link",
+                    "eye",
+                    "eye-off",
+                    "info",
+                    "mail",
+                    "menu",
+                    "minus",
+                    "plus",
+                    "search",
+                    "trash",
+                    "user",
+                    "x"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "Makes the icon an image with this name. Leave it out when text next to it says the same.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-kbd": {
+      "title": "Keyboard key",
+      "description": "A key or a shortcut to press: Esc, Ctrl + K.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "kbd"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-link": {
+      "title": "Link",
+      "description": "Takes the person to another page or place, inside text or on its own.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "link"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "hreflang": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-current": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "href": {
+              "anyOf": [
+                {
+                  "description": "Destination: http, https, mailto or a relative URL.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/line"
+                    },
+                    {
+                      "$ref": "#/$defs/url"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "underline": {
+              "description": "When the underline shows.",
+              "enum": ["always", "hover"],
+              "default": "always"
+            },
+            "external": {
+              "description": "Opens in a new tab: target=\"_blank\", rel=\"noopener noreferrer\", the external-link icon and a hidden note for screen readers.",
+              "type": "boolean",
+              "default": false
+            },
+            "externalLabel": {
+              "description": "The hidden note read after the text of an external link.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "(opens in a new tab)"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["href"],
+              "properties": {
+                "href": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-menu": {
+      "title": "Menu",
+      "description": "A list of actions that opens from a button: edit, duplicate, delete.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "menu"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "open": {
+              "description": "Shown when the page loads: the trigger says aria-expanded=\"true\" and the script opens the menu.",
+              "type": "boolean",
+              "default": false
+            },
+            "placement": {
+              "description": "Side of the trigger where the menu opens. It flips to the other side when there is no room, and shifts to stay on screen.",
+              "enum": [
+                "top",
+                "top-start",
+                "top-end",
+                "bottom",
+                "bottom-start",
+                "bottom-end",
+                "start",
+                "start-start",
+                "start-end",
+                "end",
+                "end-start",
+                "end-end"
+              ],
+              "default": "bottom-start"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "Text of the trigger button, or its aria-label when iconOnly is set.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "description": "An icon before the label in the trigger.",
+                  "enum": [
+                    "alert-circle",
+                    "alert-triangle",
+                    "arrow-left",
+                    "arrow-right",
+                    "check",
+                    "check-circle",
+                    "chevron-down",
+                    "chevron-left",
+                    "chevron-right",
+                    "chevron-up",
+                    "copy",
+                    "dots",
+                    "edit",
+                    "external-link",
+                    "eye",
+                    "eye-off",
+                    "info",
+                    "mail",
+                    "menu",
+                    "minus",
+                    "plus",
+                    "search",
+                    "trash",
+                    "user",
+                    "x"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "iconOnly": {
+              "description": "The trigger shows only its icon; the label becomes its aria-label.",
+              "type": "boolean",
+              "default": false
+            },
+            "variant": {
+              "description": "Visual weight of the trigger button, as in Button.",
+              "enum": ["solid", "soft", "outline", "ghost"],
+              "default": "outline"
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Size of the trigger and of the rows inside, as a data-bd-size scope. When not set it follows the nearest scope.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-menu-item": {
+      "title": "Menu item",
+      "description": "One action in a menu, or an option that is on or off.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "menu-item"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "kind": {
+              "description": "Writes role=menuitem, menuitemcheckbox or menuitemradio.",
+              "enum": ["item", "checkbox", "radio"],
+              "default": "item"
+            },
+            "checked": {
+              "description": "A checkbox or radio item that is on.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Not available now. It stays focusable so people can find it, and does nothing.",
+              "type": "boolean",
+              "default": false
+            },
+            "tone": {
+              "description": "danger for destructive actions, such as delete.",
+              "enum": ["neutral", "danger"],
+              "default": "neutral"
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "description": "An icon before the label.",
+                  "enum": [
+                    "alert-circle",
+                    "alert-triangle",
+                    "arrow-left",
+                    "arrow-right",
+                    "check",
+                    "check-circle",
+                    "chevron-down",
+                    "chevron-left",
+                    "chevron-right",
+                    "chevron-up",
+                    "copy",
+                    "dots",
+                    "edit",
+                    "external-link",
+                    "eye",
+                    "eye-off",
+                    "info",
+                    "mail",
+                    "menu",
+                    "minus",
+                    "plus",
+                    "search",
+                    "trash",
+                    "user",
+                    "x"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "as": {
+              "description": "Renders a link when the item navigates. Needs href.",
+              "enum": ["button", "a"],
+              "default": "button"
+            },
+            "href": {
+              "anyOf": [
+                {
+                  "description": "Destination of a link item: http, https, mailto or a relative URL.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/line"
+                    },
+                    {
+                      "$ref": "#/$defs/url"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "Sent as detail.value in the select event.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": ["href"],
+                "properties": {
+                  "href": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["as"],
+                "properties": {
+                  "as": {
+                    "const": "a"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "component-menu-separator": {
+      "title": "Menu separator",
+      "description": "A thin line between groups of menu items.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "menu-separator"
+        },
+        "props": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-option": {
+      "title": "Option",
+      "description": "One choice of a select.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "option"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "anyOf": [
+                {
+                  "description": "The text people see in the list: the text of the option element.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "What the form sends. When not set, the label is sent.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "placeholder": {
+              "description": "Asks for a choice, such as Choose a role: its value is empty, so a required select does not accept it. It goes first.",
+              "type": "boolean",
+              "default": false
+            },
+            "selected": {
+              "description": "Chosen when the page loads. In React, the select's value or defaultValue takes its place.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Shown, but it cannot be chosen.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-popover": {
+      "title": "Popover",
+      "description": "A small panel next to its button, for details or a few controls; the page stays usable.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "popover"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "open": {
+              "description": "Shown when the page loads: the trigger says aria-expanded=\"true\" and the script opens the panel.",
+              "type": "boolean",
+              "default": false
+            },
+            "placement": {
+              "description": "Side of the trigger where the panel opens. It flips to the other side when there is no room, and shifts to stay on screen.",
+              "enum": [
+                "top",
+                "top-start",
+                "top-end",
+                "bottom",
+                "bottom-start",
+                "bottom-end",
+                "start",
+                "start-start",
+                "start-end",
+                "end",
+                "end-start",
+                "end-end"
+              ],
+              "default": "bottom"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "Text of the trigger button, or its aria-label when iconOnly is set.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icon": {
+              "anyOf": [
+                {
+                  "description": "An icon before the label in the trigger.",
+                  "enum": [
+                    "alert-circle",
+                    "alert-triangle",
+                    "arrow-left",
+                    "arrow-right",
+                    "check",
+                    "check-circle",
+                    "chevron-down",
+                    "chevron-left",
+                    "chevron-right",
+                    "chevron-up",
+                    "copy",
+                    "dots",
+                    "edit",
+                    "external-link",
+                    "eye",
+                    "eye-off",
+                    "info",
+                    "mail",
+                    "menu",
+                    "minus",
+                    "plus",
+                    "search",
+                    "trash",
+                    "user",
+                    "x"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "iconOnly": {
+              "description": "The trigger shows only its icon; the label becomes its aria-label.",
+              "type": "boolean",
+              "default": false
+            },
+            "variant": {
+              "description": "Visual weight of the trigger button, as in Button.",
+              "enum": ["solid", "soft", "outline", "ghost"],
+              "default": "outline"
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Size of the trigger and of the rows inside, as a data-bd-size scope. When not set it follows the nearest scope.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-progress": {
+      "title": "Progress",
+      "description": "How far a task has gone: an upload, an import, steps of a setup.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "progress"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "What is running: Uploading photos, Importing contacts.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "Work done, from 0 to max. null: indeterminate, the total is not known yet. Values above max are shown as max.",
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max": {
+              "description": "Total amount of work. Must be above 0.",
+              "type": "number",
+              "minimum": 0.001,
+              "default": 100
+            },
+            "valueText": {
+              "anyOf": [
+                {
+                  "description": "The value in words, shown and read instead of the percentage: 3 of 12 files, 2 minutes left.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "showValue": {
+              "description": "Shows the value text next to the label. It is still read when hidden.",
+              "type": "boolean",
+              "default": true
+            },
+            "locale": {
+              "anyOf": [
+                {
+                  "description": "BCP 47 language tag for the percentage (40 %, 40%). null: the runtime's default language.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 35
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tone": {
+              "description": "Color of the fill.",
+              "enum": ["accent", "success", "danger"],
+              "default": "accent"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-radio": {
+      "title": "Radio",
+      "description": "One choice of a radio group.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "radio"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "What the form sends when this choice is checked.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "Supporting text under the label. Needs an id, which the adapters create.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "disabled": {
+              "description": "This choice is not available; the others still are.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["value"],
+              "properties": {
+                "value": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "component-radio-group": {
+      "title": "Radio group",
+      "description": "Picks exactly one of a few choices, all visible at once.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "radio-group"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "legend": {
+              "anyOf": [
+                {
+                  "description": "The question, such as Delivery.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "description": "The name of every radio inside: the key the form sends.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "The value of the checked radio. In React it is the controlled value; defaultValue starts it uncontrolled.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "orientation": {
+              "description": "How the radios are laid out. The arrow keys work the same either way.",
+              "enum": ["vertical", "horizontal"],
+              "default": "vertical"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "Supporting text under the legend. Needs an id, which the adapters create.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "description": "An error message under the choices. It makes every radio invalid.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invalid": {
+              "description": "The choice is not accepted (aria-invalid on every radio). Prefer error, which also says why.",
+              "type": "boolean",
+              "default": false
+            },
+            "required": {
+              "description": "The form is not sent until one is checked (required on every radio).",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "No choice is available: the whole fieldset is disabled.",
+              "type": "boolean",
+              "default": false
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Circle and text size. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["legend"],
+              "properties": {
+                "legend": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component-radio"
+          }
+        }
+      }
+    },
+    "component-select": {
+      "title": "Select",
+      "description": "Picks one value from a list that opens on demand.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "select"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "autocomplete": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "The visible name of the select. Needs an id, which the adapters create.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "Supporting text under the box.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "description": "An error message under the box. It makes the select invalid.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invalid": {
+              "description": "The value is not accepted (aria-invalid). Prefer error, which also says why.",
+              "type": "boolean",
+              "default": false
+            },
+            "required": {
+              "description": "The form is not sent while a placeholder option (empty value) is the chosen one.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Not available: it leaves the tab order and is not sent with the form.",
+              "type": "boolean",
+              "default": false
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Height, text size and padding, the same as a button. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fullWidth": {
+              "description": "Fills the width of its container, as in forms on phones.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component-option"
+          }
+        }
+      }
+    },
+    "component-skeleton": {
+      "title": "Skeleton",
+      "description": "The shape of content that is still loading: lines of text, a photo, an avatar.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "skeleton"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "shape": {
+              "description": "What is coming.",
+              "enum": ["text", "circle", "block"],
+              "default": "text"
+            },
+            "lines": {
+              "description": "How many lines of text.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12,
+              "multipleOf": 1,
+              "default": 1
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Diameter of a circle, the same as an avatar of this size.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": ["lines"],
+                "properties": {
+                  "lines": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "shape": {
+                    "enum": ["text", null]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["size"],
+                "properties": {
+                  "size": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["shape"],
+                "properties": {
+                  "shape": {
+                    "const": "circle"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-spinner": {
+      "title": "Spinner",
+      "description": "Something is loading and there is no way to tell how long it takes.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "spinner"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "description": "What is loading, for screen readers: Loading, Loading comments.",
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "maxLength": 80,
+              "default": "Loading"
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Diameter, from the control icon size. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "component-stack": {
+      "title": "Stack",
+      "description": "Lays out its children in a column or a row with even space between them.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "stack"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "as": {
+              "description": "The element, for the meaning of the region. A form needs action.",
+              "enum": ["div", "section", "header", "footer", "main", "nav", "form"],
+              "default": "div"
+            },
+            "direction": {
+              "description": "Children one under the other, or side by side.",
+              "enum": ["column", "row"],
+              "default": "column"
+            },
+            "gap": {
+              "description": "Space between children: a step of the space scale (4 is 1rem by default).",
+              "enum": ["0", "1", "2", "3", "4", "5", "6", "8", "10", "12", "16"],
+              "default": "4"
+            },
+            "align": {
+              "description": "Where children sit across the direction (align-items).",
+              "enum": ["stretch", "start", "center", "end", "baseline"],
+              "default": "stretch"
+            },
+            "justify": {
+              "description": "Where children sit along the direction; between spreads them to both ends.",
+              "enum": ["start", "center", "end", "between"],
+              "default": "start"
+            },
+            "wrap": {
+              "description": "Lets a row wrap onto more lines when it does not fit.",
+              "type": "boolean",
+              "default": false
+            },
+            "action": {
+              "anyOf": [
+                {
+                  "description": "Where a form is sent: http, https, mailto or a relative URL.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/line"
+                    },
+                    {
+                      "$ref": "#/$defs/url"
+                    }
+                  ],
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "method": {
+              "description": "How a form is sent.",
+              "enum": ["get", "post"],
+              "default": "get"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": ["action"],
+                "properties": {
+                  "action": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["as"],
+                "properties": {
+                  "as": {
+                    "const": "form"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["method"],
+                "properties": {
+                  "method": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": ["as"],
+                "properties": {
+                  "as": {
+                    "const": "form"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-switch": {
+      "title": "Switch",
+      "description": "Turns a setting on or off, and the change applies at once.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "switch"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "name": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "value": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "form": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-label": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-describedby": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "aria-controls": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}( [A-Za-z][A-Za-z0-9_-]{0,63})*$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "checked": {
+              "description": "On when the page loads. In React it is the controlled value; defaultChecked starts it uncontrolled.",
+              "type": "boolean",
+              "default": false
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "description": "Supporting text under the label. Needs an id, which the adapters create.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": {
+              "description": "The form is not sent until it is on.",
+              "type": "boolean",
+              "default": false
+            },
+            "disabled": {
+              "description": "Not available: it leaves the tab order and is not sent with the form.",
+              "type": "boolean",
+              "default": false
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Track and text size. When not set it follows the nearest data-bd-size scope, md at the top.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "component-tab-panel": {
+      "title": "Tab panel",
+      "description": "One view of a tabs component, with the label of its tab.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "tab-panel"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "anyOf": [
+                {
+                  "description": "The text of its tab. Short: one or two words.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "Names the panel for tabs' value and for change events; written as the value of its tab. When not set, its index.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "disabled": {
+              "description": "Its tab cannot be selected and the arrows skip it.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-alert"
+              },
+              {
+                "$ref": "#/$defs/component-avatar"
+              },
+              {
+                "$ref": "#/$defs/component-badge"
+              },
+              {
+                "$ref": "#/$defs/component-breadcrumbs"
+              },
+              {
+                "$ref": "#/$defs/component-button"
+              },
+              {
+                "$ref": "#/$defs/component-card"
+              },
+              {
+                "$ref": "#/$defs/component-checkbox"
+              },
+              {
+                "$ref": "#/$defs/component-dialog"
+              },
+              {
+                "$ref": "#/$defs/component-dialog-footer"
+              },
+              {
+                "$ref": "#/$defs/component-divider"
+              },
+              {
+                "$ref": "#/$defs/component-field"
+              },
+              {
+                "$ref": "#/$defs/component-grid"
+              },
+              {
+                "$ref": "#/$defs/component-heading"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-kbd"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              },
+              {
+                "$ref": "#/$defs/component-menu"
+              },
+              {
+                "$ref": "#/$defs/component-menu-item"
+              },
+              {
+                "$ref": "#/$defs/component-menu-separator"
+              },
+              {
+                "$ref": "#/$defs/component-option"
+              },
+              {
+                "$ref": "#/$defs/component-popover"
+              },
+              {
+                "$ref": "#/$defs/component-progress"
+              },
+              {
+                "$ref": "#/$defs/component-radio"
+              },
+              {
+                "$ref": "#/$defs/component-radio-group"
+              },
+              {
+                "$ref": "#/$defs/component-select"
+              },
+              {
+                "$ref": "#/$defs/component-skeleton"
+              },
+              {
+                "$ref": "#/$defs/component-spinner"
+              },
+              {
+                "$ref": "#/$defs/component-stack"
+              },
+              {
+                "$ref": "#/$defs/component-switch"
+              },
+              {
+                "$ref": "#/$defs/component-tab-panel"
+              },
+              {
+                "$ref": "#/$defs/component-tabs"
+              },
+              {
+                "$ref": "#/$defs/component-text"
+              },
+              {
+                "$ref": "#/$defs/component-tooltip"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-tabs": {
+      "title": "Tabs",
+      "description": "Switches between views of the same thing, one panel at a time.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "tabs"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "description": "Names the tab list for screen readers, such as Account settings: the aria-label of the list.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "description": "The value of the selected panel. When not set, or when it names no enabled panel, the first enabled panel is selected.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "orientation": {
+              "description": "Tabs in a row above the panels, or in a column beside them.",
+              "enum": ["horizontal", "vertical"],
+              "default": "horizontal"
+            },
+            "activation": {
+              "description": "Whether moving with the arrows also shows the panel.",
+              "enum": ["automatic", "manual"],
+              "default": "automatic"
+            },
+            "size": {
+              "anyOf": [
+                {
+                  "description": "Height and text size of the tabs. When not set it follows the nearest data-bd-size scope.",
+                  "enum": ["sm", "md", "lg"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component-tab-panel"
+          }
+        }
+      }
+    },
+    "component-text": {
+      "title": "Text",
+      "description": "A paragraph or a run of text, with a size, a tone and a weight.",
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "text"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "as": {
+              "description": "The element.",
+              "enum": ["p", "span", "small", "strong"],
+              "default": "p"
+            },
+            "size": {
+              "description": "Text size from font.size.",
+              "enum": ["xs", "sm", "md", "lg"],
+              "default": "md"
+            },
+            "tone": {
+              "description": "Color role of the text.",
+              "enum": ["default", "secondary", "muted", "danger", "success"],
+              "default": "default"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "description": "Font weight. When not set: regular, or semibold for strong.",
+                  "enum": ["regular", "medium", "semibold", "bold"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/component-icon"
+              },
+              {
+                "$ref": "#/$defs/component-link"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "component-tooltip": {
+      "title": "Tooltip",
+      "description": "A short hint about a control, shown on hover or keyboard focus.",
+      "type": "object",
+      "required": ["component", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "tooltip"
+        },
+        "props": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              ],
+              "maxLength": 500
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "description": "The hint: a few words, without links or formatting.",
+                  "type": "string",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    }
+                  ],
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "placement": {
+              "description": "Side of the trigger where it shows. It flips to the other side when there is no room, and shifts to stay on screen.",
+              "enum": ["top", "bottom", "start", "end"],
+              "default": "top"
+            },
+            "openDelay": {
+              "description": "Milliseconds the pointer rests on the trigger before it shows. Keyboard focus shows it at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3000,
+              "multipleOf": 50,
+              "default": 500
+            },
+            "open": {
+              "description": "Shown, for a controlled tooltip in an adapter.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "required": ["content"],
+              "properties": {
+                "content": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component-button"
+          }
+        }
+      }
+    }
+  }
+}

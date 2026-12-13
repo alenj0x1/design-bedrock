@@ -1,3 +1,4 @@
+import type { ScreenDocument } from "@design-bedrock/specs";
 import type { BuildResult } from "@design-bedrock/tokens";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format, useI18n } from "./i18n/index.ts";
@@ -15,6 +16,7 @@ import type { ThemeDoc } from "./state/theme-doc.ts";
 import { Tabs } from "./ui/controls.tsx";
 import { Close, Eye, Search } from "./ui/icons.tsx";
 import { ContrastView } from "./views/ContrastView.tsx";
+import { ScreensView } from "./views/ScreensView.tsx";
 import { TokensView } from "./views/TokensView.tsx";
 
 // Next to the Studio page; Vite would hash an HTML file named through import.meta.url.
@@ -30,6 +32,7 @@ const SANDBOX = import.meta.env.PROD ? "allow-scripts" : undefined;
 export function Stage(props: {
   store: ThemeStore;
   doc: ThemeDoc;
+  screen: ScreenDocument;
   build: BuildResult | null;
   view: PreviewView;
   onView(view: PreviewView): void;
@@ -37,6 +40,7 @@ export function Stage(props: {
   onMode(mode: ViewMode): void;
   reducedMotion: boolean;
   onApplied(ms: number): void;
+  onExportScreen(): void;
 }) {
   const { t } = useI18n();
   const [marked, setMarked] = useState<{
@@ -55,6 +59,7 @@ export function Stage(props: {
   const { view, build } = props;
   const [queries, setQueries] = useState<Record<PreviewView, string>>({
     components: "",
+    screens: "",
     tokens: "",
     contrast: "",
   });
@@ -63,13 +68,14 @@ export function Stage(props: {
   const problems = groups.reduce((sum, g) => sum + g.pairs.filter((p) => !p.pass).length, 0);
   const [searching, setSearching] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
+  const searchable = view === "tokens" || view === "contrast";
   const query = queries[view];
   const setQuery = (value: string) => setQueries((q) => ({ ...q, [view]: value }));
   const placeholder = view === "tokens" ? t.searchTokens : t.searchPairs;
 
   return (
     <section className="stage" aria-label={t.preview}>
-      <div className={searching && view !== "components" ? "stage-bar searching" : "stage-bar"}>
+      <div className={searching && searchable ? "stage-bar searching" : "stage-bar"}>
         <Tabs<PreviewView>
           label={t.viewsLabel}
           idPrefix="view"
@@ -77,11 +83,12 @@ export function Stage(props: {
           onChange={props.onView}
           options={[
             { value: "components", label: t.views.components },
+            { value: "screens", label: t.views.screens },
             { value: "tokens", label: t.views.tokens },
             { value: "contrast", label: t.views.contrast, count: problems, warn: true },
           ]}
         />
-        {view !== "components" && (
+        {searchable && (
           <div className="stage-tools">
             <label className="search">
               <Search />
@@ -141,21 +148,32 @@ export function Stage(props: {
         )}
       </div>
       <div
-        className={props.mode === "both" ? "panes both" : "panes"}
-        id="view-panel-components"
-        role="tabpanel"
-        aria-labelledby="view-tab-components"
-        hidden={view !== "components"}
+        className={view === "screens" ? "stage-body screens-open" : "stage-body"}
+        hidden={view !== "components" && view !== "screens"}
       >
-        {modes.map((mode) => (
-          <Frame
-            key={mode}
-            {...props}
-            mode={mode}
-            labelled={props.mode === "both"}
-            mark={marked?.mode === mode ? marked.pair : null}
-          />
-        ))}
+        {view === "screens" && (
+          <ScreensView store={props.store} screen={props.screen} onExport={props.onExportScreen} />
+        )}
+        <div
+          className={props.mode === "both" ? "panes both" : "panes"}
+          id="view-panel-components"
+          role="tabpanel"
+          aria-labelledby={view === "screens" ? "view-tab-screens" : "view-tab-components"}
+          hidden={view !== "components" && view !== "screens"}
+        >
+          {modes.map((mode) => (
+            <Frame
+              key={mode}
+              doc={props.doc}
+              screen={view === "screens" ? props.screen : null}
+              mode={mode}
+              labelled={props.mode === "both"}
+              mark={view === "components" && marked?.mode === mode ? marked.pair : null}
+              reducedMotion={props.reducedMotion}
+              onApplied={props.onApplied}
+            />
+          ))}
+        </div>
       </div>
       {view === "tokens" && build && (
         <TokensView
@@ -189,6 +207,7 @@ export function Stage(props: {
 
 function Frame(props: {
   doc: ThemeDoc;
+  screen: ScreenDocument | null;
   mode: PreviewMode;
   labelled: boolean;
   mark: MarkPair;
@@ -248,6 +267,15 @@ function Frame(props: {
     const message: ToPreview = { type: "mark", pair };
     frame.current?.contentWindow?.postMessage(message, "*");
   }, [ready, foreground, background]);
+
+  useEffect(() => {
+    if (ready === 0) return;
+    const message: ToPreview = {
+      type: "screen",
+      document: props.screen as unknown as Record<string, unknown> | null,
+    };
+    frame.current?.contentWindow?.postMessage(message, "*");
+  }, [ready, props.screen]);
 
   return (
     <iframe

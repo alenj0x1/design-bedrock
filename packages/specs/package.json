@@ -26,10 +26,12 @@
       "default": "./dist/index.js"
     },
     "./manifest.json": "./dist/manifest.json",
+    "./document.v1.schema.json": "./schema/document.v1.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "schema",
     "src",
     "README.md",
     "NOTICE"
@@ -42,10 +44,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/write-manifest.ts",
+    "schema": "node scripts/write-schema.ts && biome format --write schema/document.v1.schema.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
-    "@types/node": "24.19.5"
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0"
   }
 }

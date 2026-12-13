@@ -29,6 +29,22 @@ const MUSEUM = {
   b: "t=1.b.eyJ0aGVtZSI6eyJuYW1lIjoiQWNtZSIsImNvbG9ycyI6eyJhY2NlbnQiOiIjN2MzYWVkIn19fQ",
 };
 
+/** Written by format 2 on 2026-12-13: a theme and a screen document. Never change these. */
+const MUSEUM_2 = {
+  z: "t=2.z.eJw9jbEKAjEQRH9FxjaNWAjp_AZLsYibxQsku0du75oj_34kitXAm-HNDpu4MPwOCT1xp8JwIM1al84DEYvB43yja-CI1hyi0loG3rFxXZIK_MXBkuVueaSPnJLAoaqOFWmZVb6m92qmvZyrzuNkCzWF0S2aU4SDqXTR77050JRyrCzwz7_-1Vo7AI4ZQO8",
+  b: "t=2.b.eyJ0aGVtZSI6eyJuYW1lIjoiQWNtZSIsImNvbG9ycyI6eyJhY2NlbnQiOiIjN2MzYWVkIn19LCJkb2N1bWVudCI6eyJ2ZXJzaW9uIjoxLCJ0aXRsZSI6IlNpZ24gaW4iLCJyb290Ijp7ImNvbXBvbmVudCI6ImJ1dHRvbiIsInByb3BzIjp7InZhcmlhbnQiOiJzb2xpZCIsInRvbmUiOiJhY2NlbnQifSwiY2hpbGRyZW4iOlsiU2lnbiBpbiJdfX19",
+};
+
+const SCREEN = {
+  version: 1,
+  title: "Sign in",
+  root: {
+    component: "button",
+    props: { variant: "solid", tone: "accent" },
+    children: ["Sign in"],
+  },
+};
+
 // Built from code points, so no invisible character sits in this file.
 const RLO = String.fromCodePoint(0x202e);
 const NEL = String.fromCodePoint(0x85);
@@ -50,12 +66,27 @@ async function rejects(input: string, code: LinkErrorCode): Promise<LinkError> {
 }
 
 describe("encodeLink and decodeLink", () => {
-  it("round-trips a theme with either codec", async () => {
+  it("round-trips a theme with either codec, in format 1", async () => {
     for (const codec of ["z", "b"] as const) {
       const param = await encodeLink({ theme: SMALL }, { codec });
-      expect(param.startsWith(`t=${CURRENT_FORMAT}.${codec}.`)).toBe(true);
+      expect(param.startsWith(`t=1.${codec}.`)).toBe(true);
       expect(await decodeLink(param)).toEqual({ theme: SMALL });
     }
+  });
+
+  it("round-trips a theme and a screen document in format 2", async () => {
+    expect(CURRENT_FORMAT).toBe(2);
+    for (const codec of ["z", "b"] as const) {
+      const param = await encodeLink({ theme: SMALL, document: SCREEN }, { codec });
+      expect(param.startsWith(`t=2.${codec}.`)).toBe(true);
+      expect(await decodeLink(param)).toEqual({ theme: SMALL, document: SCREEN });
+    }
+  });
+
+  it("writes a theme without a document exactly as format 1 did", async () => {
+    expect(await encodeLink({ theme: { name: "Acme", colors: { accent: "#7c3aed" } } })).toBe(
+      MUSEUM.z,
+    );
   });
 
   it("keeps a small theme short", async () => {
@@ -67,6 +98,8 @@ describe("encodeLink and decodeLink", () => {
     const theme = { name: "Acme", colors: { accent: "#7c3aed" } };
     expect(await decodeLink(MUSEUM.z)).toEqual({ theme });
     expect(await decodeLink(MUSEUM.b)).toEqual({ theme });
+    expect(await decodeLink(MUSEUM_2.z)).toEqual({ theme, document: SCREEN });
+    expect(await decodeLink(MUSEUM_2.b)).toEqual({ theme, document: SCREEN });
   });
 
   it("reads links written with zlib in another language", async () => {
@@ -145,8 +178,8 @@ describe("decodeLink refuses", () => {
   });
 
   it("formats newer than this reader", async () => {
-    const error = await rejects("t=2.z.AAAA", "newer-format");
-    expect(error.message).toContain("format 2");
+    const error = await rejects("t=3.z.AAAA", "newer-format");
+    expect(error.message).toContain("format 3");
   });
 
   it("unknown codecs", async () => {
@@ -246,6 +279,32 @@ describe("decodeLink refuses", () => {
     }
   });
 
+  it("a document in format 1, and format 2 without one", async () => {
+    const screen = JSON.stringify(SCREEN);
+    for (const [format, json] of [
+      [1, `{"theme":{},"document":${screen}}`],
+      [2, '{"theme":{}}'],
+      [2, '{"theme":{},"document":null}'],
+      [2, '{"theme":{},"document":[]}'],
+      [2, `{"document":${screen}}`],
+      [2, `{"theme":{},"document":${screen},"title":"x"}`],
+    ] as const) {
+      await rejects(`t=${format}.b.${toBase64Url(bytesOf(json))}`, "bad-envelope");
+    }
+  });
+
+  it("to write a document that is not an object, as it would refuse to read it", async () => {
+    for (const document of [null, [], "x"]) {
+      await expect(encodeLink({ theme: SMALL, document: document as never })).rejects.toMatchObject(
+        { code: "bad-envelope" },
+      );
+    }
+    const deep = JSON.parse(`${"[".repeat(70)}${"]".repeat(70)}`);
+    await expect(encodeLink({ theme: SMALL, document: { deep } })).rejects.toMatchObject({
+      code: "too-deep",
+    });
+  });
+
   it("shows untrusted keys escaped in messages", async () => {
     const json = `{"theme":{},"${RLO}evil\\u0007${"x".repeat(100)}":1}`;
     const error = await rejects(`t=1.b.${toBase64Url(bytesOf(json))}`, "bad-envelope");
@@ -289,6 +348,30 @@ describe("bedrock-link", { timeout: 30_000 }, () => {
     expect(link.startsWith("#t=1.b.")).toBe(true);
     const theme = execFileSync("node", [cli, "decode"], { input: link, encoding: "utf8" });
     expect(JSON.parse(theme)).toEqual(SMALL);
+  });
+
+  it("carries a screen document next to the theme", () => {
+    const screen = join(dir, "sign-in.screen.json");
+    writeFileSync(screen, JSON.stringify(SCREEN));
+    const link = execFileSync("node", [cli, "encode", file, "--document", screen], {
+      encoding: "utf8",
+    }).trim();
+    expect(link.startsWith("#t=2.z.")).toBe(true);
+    const out = join(dir, "back.screen.json");
+    const result = spawnSync("node", [cli, "decode", link, "--document-out", out], {
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual(SMALL);
+    expect(JSON.parse(readFileSync(out, "utf8"))).toEqual(SCREEN);
+    const without = spawnSync("node", [cli, "decode", link], { encoding: "utf8" });
+    expect(without.stderr).toContain("--document-out");
+    const none = spawnSync("node", [cli, "decode", MUSEUM.b, "--document-out", out], {
+      encoding: "utf8",
+    });
+    expect(none.status).toBe(1);
+    expect(none.stderr).toContain("no screen document");
+    expect(spawnSync("node", [cli, "decode", link, "--document", screen]).status).toBe(2);
   });
 
   it("escapes control and bidi characters in what it prints", async () => {

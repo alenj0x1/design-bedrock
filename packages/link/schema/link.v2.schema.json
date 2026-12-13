@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designbedrock.alenj.dev/schemas/link.v2.schema.json",
+  "title": "design-bedrock link, format 2",
+  "description": "The JSON a link carries after #t=2.z. (zlib deflate, then base64url without padding) or #t=2.b. (base64url only): a theme and a screen document shown with it. A link with only a theme is written in format 1. At most 16384 characters after #, 262144 bytes of JSON and 64 levels of nesting.",
+  "type": "object",
+  "required": ["theme", "document"],
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "$ref": "https://designbedrock.alenj.dev/schemas/theme.v1.schema.json"
+    },
+    "document": {
+      "$ref": "https://designbedrock.alenj.dev/schemas/document.v1.schema.json"
+    }
+  }
+}

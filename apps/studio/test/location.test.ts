@@ -9,6 +9,7 @@ import {
   save,
   writeFragment,
 } from "../src/state/location.ts";
+import { FIRST_SCREEN } from "../src/state/store.ts";
 import { newDoc, setPill } from "../src/state/theme-doc.ts";
 
 describe("fragment", () => {
@@ -18,7 +19,12 @@ describe("fragment", () => {
       mode: "dark",
       lang: "es",
     });
-    expect(readView("#v=screens&m=sepia&l=fr&x=1")).toEqual({});
+    expect(readView("#t=1.b.x&v=screens&m=light&l=en")).toEqual({
+      view: "screens",
+      mode: "light",
+      lang: "en",
+    });
+    expect(readView("#v=unknown&m=sepia&l=fr&x=1")).toEqual({});
   });
 
   it("leaves the default view out of the fragment", async () => {
@@ -42,6 +48,18 @@ describe("fragment", () => {
     const hash = await writeFragment(doc, { view: "contrast", mode: "both", lang: "en" });
     expect(readView(hash)).toEqual({ view: "contrast", mode: "both", lang: "en" });
     expect(await readTheme(hash)).toEqual({ doc });
+  });
+
+  it("round-trips a theme and screen document through link format 2", async () => {
+    const doc = setPill(newDoc("Acme"), true);
+    const hash = await writeFragment(
+      doc,
+      { view: "screens", mode: "dark", lang: "es" },
+      FIRST_SCREEN,
+    );
+    expect(hash).toMatch(/^#t=2\./);
+    expect(readView(hash)).toEqual({ view: "screens", mode: "dark", lang: "es" });
+    expect(await readTheme(hash)).toEqual({ doc, screen: FIRST_SCREEN });
   });
 
   it("reports a broken link with its code", async () => {

@@ -1,7 +1,7 @@
 import "virtual:bedrock-preview.css";
 import { SPECS } from "@design-bedrock/specs";
 import { buildTheme } from "@design-bedrock/tokens";
-import { start } from "@design-bedrock/vanilla";
+import { mountDocument, start } from "@design-bedrock/vanilla";
 import type { WordsLang } from "../i18n/components.ts";
 import { gallery } from "./gallery.ts";
 import { selectorFor } from "./marks.ts";
@@ -27,16 +27,43 @@ document.addEventListener("submit", (event) => event.preventDefault());
 
 let shownLang: WordsLang | null = null;
 let rows: HTMLElement[] = [];
+/** The screen document to show instead of the gallery, as it arrived, or null. */
+let screen: unknown = null;
+let shownScreen: string | null = null;
 
 /** Builds the gallery in a language; building it again resets what the person changed in it. */
 function render(lang: WordsLang) {
-  if (shownLang === lang) return;
-  pane.replaceChildren(...galleryView(GROUPS, lang, document));
   root.lang = lang;
+  if (screen !== null) {
+    renderScreen();
+    return;
+  }
+  if (shownLang === lang && shownScreen === null) return;
+  pane.replaceChildren(...galleryView(GROUPS, lang, document));
+  pane.classList.remove("pv-screen");
   shownLang = lang;
+  shownScreen = null;
   rows = [...pane.querySelectorAll<HTMLElement>(".pv-matrix-wrap")];
   for (const row of rows) watchRow(row);
   updateFades();
+}
+
+/** Shows the screen document: checked here again with parseDocument, by mountDocument. */
+function renderScreen() {
+  const key = JSON.stringify(screen);
+  if (key === shownScreen) return;
+  const holder = document.createElement("div");
+  try {
+    mountDocument(holder, screen);
+  } catch {
+    // An invalid document never reaches the page; the last valid screen stays.
+    return;
+  }
+  pane.replaceChildren(holder);
+  pane.classList.add("pv-screen");
+  shownScreen = key;
+  shownLang = null;
+  rows = [];
 }
 
 // Marks are outlines drawn in a layer over the page, so they never change an element's own
@@ -140,6 +167,11 @@ window.addEventListener("message", (event) => {
   if (!message) return;
   if (message.type === "mark") {
     mark(message.pair);
+    return;
+  }
+  if (message.type === "screen") {
+    screen = message.document;
+    if (themed) render(root.lang === "es" ? "es" : "en");
     return;
   }
   const begin = performance.now();
