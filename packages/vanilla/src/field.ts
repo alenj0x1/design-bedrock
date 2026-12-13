@@ -21,10 +21,11 @@ const dirty = new WeakSet<Input>();
 const timers = new WeakMap<Input, ReturnType<typeof setTimeout>>();
 
 /**
- * Field behavior as listeners on the document, so it reaches every field rendered by the core,
- * including those of screen documents and those added later. Everything is read from the DOM.
+ * Field behavior as listeners on a root (the document, or an element), so it reaches every field
+ * inside it rendered by the core, including those of screen documents and those added later.
+ * Everything is read from the DOM.
  */
-export function startFields(doc: Document): void {
+export function startFields(doc: Document | Element): void {
   doc.addEventListener("input", onInput);
   doc.addEventListener("focusout", onFocusOut);
   // invalid does not bubble: capture still sees it.

@@ -2,30 +2,34 @@ import { announce, installInvokerShim, isInert } from "@design-bedrock/core";
 import { defineElements } from "./elements.ts";
 import { startFields } from "./field.ts";
 
-const started = new WeakSet<Document>();
+const started = new WeakSet<Document | Element>();
 
 /**
- * Starts the behavior that HTML alone cannot give, with listeners on the document, so it works
- * for elements added later too, such as those of a screen document: fields, inert and toggle
- * buttons, the custom elements (defineElements) and, where the browser lacks them, invoker
- * commands. Safe to call more than once, and nothing touches the DOM until it is called. Not for
- * pages where React or Angular render the components: their adapters do this
- * themselves.
+ * Starts the behavior that HTML alone cannot give, with listeners on `root` (the document by
+ * default), so it works for elements added later too, such as those of a screen document, and
+ * only for elements inside `root`: fields, inert and toggle buttons, the custom elements
+ * (defineElements) and, where the browser lacks them, invoker commands. Safe to call more than
+ * once per root, and nothing touches the DOM until it is called. Components that React or Angular
+ * render get their behavior from their adapter: on such a page, start it only on the elements
+ * that hold vanilla components (Angular's bdRender does this for its host). Never on a root and
+ * one of its ancestors, or it runs twice.
  */
-export function start(doc: Document = document): void {
-  if (started.has(doc)) return;
-  started.add(doc);
-  startFields(doc);
+export function start(root: Document | Element = document): void {
+  if (started.has(root)) return;
+  started.add(root);
+  const isDocument = root.nodeType === root.DOCUMENT_NODE;
+  const doc = isDocument ? (root as Document) : (root.ownerDocument as Document);
+  startFields(root);
   installInvokerShim(doc);
   if (doc.defaultView) defineElements(doc.defaultView as Window & typeof globalThis);
   // Capture runs before the app's own listeners: an inert button never reaches them.
-  doc.addEventListener("click", guardInertButtons, true);
-  doc.addEventListener("click", toggleButtons);
-  doc.addEventListener("change", clearIndeterminate);
-  doc.addEventListener("click", dismissAlerts);
-  // Load errors do not bubble: only a capturing listener on the document hears them.
-  doc.addEventListener("error", hideBrokenAvatars, true);
-  watchIndeterminate(doc);
+  root.addEventListener("click", guardInertButtons, true);
+  root.addEventListener("click", toggleButtons);
+  root.addEventListener("change", clearIndeterminate);
+  root.addEventListener("click", dismissAlerts);
+  // Load errors do not bubble: only a capturing listener on an ancestor hears them.
+  root.addEventListener("error", hideBrokenAvatars, true);
+  watchIndeterminate(doc, isDocument ? doc.documentElement : (root as Element));
 }
 
 const INDETERMINATE = "data-bd-indeterminate";
@@ -34,7 +38,7 @@ const INDETERMINATE = "data-bd-indeterminate";
  * HTML has no attribute for a mixed checkbox, so data-bd-indeterminate sets the DOM property:
  * on the page now, on elements added later, and whenever the attribute changes.
  */
-function watchIndeterminate(doc: Document): void {
+function watchIndeterminate(doc: Document, root: Element): void {
   const view = doc.defaultView;
   if (!view) return;
   const sync = (element: Element) => {
@@ -46,7 +50,7 @@ function watchIndeterminate(doc: Document): void {
     if (root.hasAttribute(INDETERMINATE)) sync(root);
     for (const element of root.querySelectorAll(`[${INDETERMINATE}]`)) sync(element);
   };
-  syncTree(doc.documentElement);
+  syncTree(root);
   const observer = new view.MutationObserver((records) => {
     for (const record of records) {
       if (record.type === "attributes") sync(record.target as Element);
@@ -55,7 +59,7 @@ function watchIndeterminate(doc: Document): void {
       }
     }
   });
-  observer.observe(doc.documentElement, {
+  observer.observe(root, {
     subtree: true,
     childList: true,
     attributeFilter: [INDETERMINATE],
@@ -96,11 +100,14 @@ function guardInertButtons(event: Event): void {
   }
 }
 
-/** A .bd-button with aria-pressed flips it, unless a bd-pressed-change listener cancels. */
+/**
+ * A .bd-button with aria-pressed flips it, unless the click was prevented (as an adapter's toggle
+ * does to keep its value) or a bd-pressed-change listener cancels.
+ */
 function toggleButtons(event: Event): void {
   const target =
     event.target instanceof Element ? event.target.closest(".bd-button[aria-pressed]") : null;
-  if (!target) return;
+  if (!target || event.defaultPrevented) return;
   const pressed = target.getAttribute("aria-pressed") !== "true";
   const change = new CustomEvent("bd-pressed-change", {
     bubbles: true,

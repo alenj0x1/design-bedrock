@@ -1,0 +1,65 @@
+{
+  "name": "@design-bedrock/angular",
+  "version": "0.1.0",
+  "description": "design-bedrock components for Angular: standalone directives and components with signals, the same DOM and behavior as every other adapter.",
+  "keywords": [
+    "design-system",
+    "components",
+    "accessibility",
+    "angular"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/angular"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "ngc -p tsconfig.build.json",
+    "typecheck": "ngc -p tsconfig.json",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@design-bedrock/core": "workspace:^",
+    "@design-bedrock/specs": "workspace:^",
+    "@design-bedrock/vanilla": "workspace:^"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/compiler-cli": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/platform-server": "22.3.3",
+    "@types/node": "24.19.5",
+    "jsdom": "31.1.0",
+    "rxjs": "7.8.2",
+    "typescript": "6.0.3"
+  }
+}

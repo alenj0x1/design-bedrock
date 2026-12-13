@@ -73,6 +73,14 @@ describe("start", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("does not flip aria-pressed when the click was prevented", () => {
+    document.body.innerHTML = '<button class="bd-button" aria-pressed="false">Bold</button>';
+    const button = document.querySelector("button") as HTMLButtonElement;
+    button.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    button.click();
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("sets loading and announces it", async () => {
     document.body.innerHTML = '<button class="bd-button">Save</button>';
     const button = document.querySelector("button") as HTMLButtonElement;

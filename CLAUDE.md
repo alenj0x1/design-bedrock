@@ -10,6 +10,7 @@ A sober, adjustable design system. pnpm workspace:
 - `packages/vanilla` (`@design-bedrock/vanilla`): `toHtml`, `toDom`, screen documents (`RENDERERS`, `mountDocument`) and delegated behavior (`start()`); custom elements `<bd-*>` (light DOM) where a component needs behavior.
 - `packages/react` (`@design-bedrock/react`): React 19 components that render the core's `VNode` through `toReact`, and `<Render>` for documents (`COMPONENTS`).
 - `packages/lint` (`@design-bedrock/lint`): `lintHtml`, `lintCss`, `lintJsx`, `lintDocument` and the `bedrock-lint` CLI. Rules come from the specs and the tokens, never per component; the rules a spec declares in `lint` are checked in `src/spec-rules.ts` or listed in `NOT_CHECKABLE` with a reason (a test requires one or the other). A new `data-bd-*` attribute written outside a spec option or state, a utility class or a scope variable goes into the tables of `src/knowledge.ts` (tests compare them with the packages).
+- `packages/angular` (`@design-bedrock/angular`): standalone Angular 22 directives and components on native/host elements (`button[bdButton]`, `svg[bdIcon]`, `div[bdField]`, `bd-tabs[bdTabs]`, `bd-dialog[bdDialog]`, …) with signal inputs/models for all 33 components, whose attributes and trees come from the core, and `[bdRender]` for documents (vanilla's `mountDocument` and `start(element)`, browser only).
 
 `apps/studio` is the Studio, a private Vite + React theme editor that uses the packages from source.
 
@@ -19,6 +20,7 @@ A sober, adjustable design system. pnpm workspace:
 - `pnpm test`, `pnpm build`, `pnpm format` (Biome with fixes).
 - `node scripts/release.ts X.Y.Z [--dry-run]` dates the Unreleased sections, sets the version in every package and creates the release commit and tag; it never pushes. Publishing to npm is a separate step: `pnpm -C packages/<name> publish` from a logged-in machine.
 - Node 24 runs the `.ts` sources directly; `pnpm build` compiles `dist/` with `tsc`, inlines the JSON imports (`scripts/inline-json.ts`, since import attributes are only Newly available in browsers) and then builds the default theme with `--strict`.
+- `packages/angular` alone uses the Angular compiler, which needs the TypeScript JS API: its own TypeScript 6 devDependency, `ngc` for `typecheck` (templates too) and `build` (partial compilation, the published form), and `test/compile.ts`, a Vite plugin in `vitest.config.ts` that compiles its `src` the same way for the tests.
 - `pnpm -C packages/tokens schema` regenerates `schema/theme.v1.schema.json` from the tokens; run it after changing any token (a test fails when the file is stale). Snapshots: `pnpm exec vitest run -u packages/tokens/test/api.test.ts`.
 
 ## Code
@@ -54,6 +56,7 @@ A sober, adjustable design system. pnpm workspace:
 - Vanilla behavior is installed by `start()` as delegated listeners on the document, once per document, reading state from the core's HTML so it also reaches mounted screen documents; nothing touches the DOM at import. A custom element only when delegation cannot do it: light DOM, defined inside `start()` and guarded with `customElements.get`.
 - Inside the Studio chrome and in components, never call `scrollIntoView` (it scrolls every ancestor, the page included); scroll the one container with `scrollTo`.
 - Tests per component: spec (automatic), CSS conformance (automatic), DOM parity (automatic), core unit tests, and behavior tests in jsdom for vanilla and React (`// @vitest-environment jsdom`).
+- angular: `src/<name>.ts`, a directive on the native element (`button[bdButton]`), or a component on it when it draws children (`svg[bdIcon]`). One `input()` per option (`model()` for two-way values such as `pressed`, `output()` for events), passed to the core through `options<NameOptions>({...})`, which requires every option; `hostElement([...])` removes the selector attribute and those of inputs that are not HTML attributes; the root class is a static `host` class and every other attribute the core writes is an `[attr.x]` host binding. DOM effects go in `afterNextRender` or `afterRenderEffect`, so never on the server. Export it, and add it to `ADAPTERS` in `test/angular.test.ts`, whose DOM parity test writes each spec example as a template.
 
 ## Security
 

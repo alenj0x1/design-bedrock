@@ -16,6 +16,11 @@ import {
 type View = Window & typeof globalThis;
 type Mount = (host: HTMLElement, onOpenChange: OpenChangeHandler) => OverlayController;
 
+const MANAGED = Symbol.for("design-bedrock.managed");
+const isManaged = (element: Element) =>
+  Boolean((element as unknown as Record<symbol, unknown>)[MANAGED]) ||
+  element.hasAttribute(element.localName.replace("-", ""));
+
 /** The overlay custom elements, by tag, and what each wires. They never create children. */
 const OVERLAY_ELEMENTS: Record<string, Mount> = {
   "bd-dialog": (host, onOpenChange) => mountDialog(host, { onOpenChange }),
@@ -50,6 +55,7 @@ function createTabsElement(Base: typeof HTMLElement): CustomElementConstructor {
     #resize: ResizeObserver | null = null;
 
     connectedCallback(): void {
+      if (isManaged(this)) return;
       this.addEventListener("keydown", this.#onKeyDown);
       this.addEventListener("click", this.#onClick);
       const list = this.querySelector<HTMLElement>(":scope > .bd-tabs__list");
@@ -185,6 +191,7 @@ function createOverlayElement(Base: typeof HTMLElement, mount: Mount): CustomEle
     #pendingOpen: boolean | undefined;
 
     connectedCallback(): void {
+      if (isManaged(this)) return;
       const doc = this.ownerDocument;
       // Upgraded while the parser is still adding the children: wait for them.
       if (doc.readyState === "loading") {
