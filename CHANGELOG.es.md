@@ -27,6 +27,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 ### Corregido
 
 - Studio: en un teléfono, donde los botones Claro, Oscuro y Ambos muestran solo su ícono, los lectores de pantalla siguen leyendo sus nombres.
+- `@design-bedrock/css`: con colores forzados, un Button sólido de acento vuelve a mostrar su texto, y un Button deshabilitado ya no conserva el color de resaltado detrás de su texto gris.
 - Studio: elegir una sección en el panel del tema desplaza solo el panel; la barra de secciones ya no se sale de la pantalla.
 
 ## [0.1.0] - 2026-12-06
