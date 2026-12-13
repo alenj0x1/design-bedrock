@@ -11,7 +11,7 @@ import {
   easingOf,
   FONT_STACKS,
   type FontStack,
-  fontStackOf,
+  fontOf,
   isPill,
   newDoc,
   normalizeHex,
@@ -20,12 +20,14 @@ import {
   seedOf,
   setCanvas,
   setEasing,
-  setFontStack,
+  setFont,
   setPill,
   setSeed,
   setToken,
   setTokens,
   type ThemeDoc,
+  webFontsFor,
+  webFontsOf,
 } from "../src/state/theme-doc.ts";
 
 const base = newDoc("Test");
@@ -196,14 +198,24 @@ describe("choices", () => {
   it.each(Object.keys(FONT_STACKS) as FontStack[])(
     "font stack %s round-trips and builds",
     (name) => {
-      const doc = setFontStack(base, name);
-      expect(fontStackOf(doc)).toBe(name);
+      const doc = setFont(base, "sans", name);
+      expect(fontOf(doc, "sans")).toBe(name);
+      expect(webFontsOf(doc)).toEqual([]);
       expectPasses(doc);
     },
   );
 
-  it("calls a font stack the Studio did not write custom", () => {
-    expect(fontStackOf(setToken(base, "font.family.sans", ["Comic Neue", "sans-serif"]))).toBe(
+  it("picks bundled web fonts for sans and mono and detects custom stacks", () => {
+    const sans = webFontsFor("sans")[0];
+    const mono = webFontsFor("mono")[0];
+    if (!sans || !mono) throw new Error("expected bundled fonts");
+    const doc = setFont(setFont(base, "sans", sans.id), "mono", mono.id);
+    expect(fontOf(doc, "sans")).toBe(sans.id);
+    expect(fontOf(doc, "mono")).toBe(mono.id);
+    expect(webFontsOf(doc)).toEqual([sans, mono]);
+    expectPasses(doc);
+
+    expect(fontOf(setToken(base, "font.family.sans", ["Comic Neue", "sans-serif"]), "sans")).toBe(
       "custom",
     );
   });

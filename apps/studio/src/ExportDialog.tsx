@@ -13,7 +13,7 @@ import { codeSnippets, cssFile, themeFile } from "./state/export.ts";
 import { type PreviewView, type ViewMode, writeFragment } from "./state/location.ts";
 import type { ThemeDoc } from "./state/theme-doc.ts";
 import { Segmented, Switch } from "./ui/controls.tsx";
-import { Check, Close, Download, Eye, LinkIcon, Lock, Warning } from "./ui/icons.tsx";
+import { Check, Close, Download, Eye, LinkIcon, Lock, TypeIcon, Warning } from "./ui/icons.tsx";
 
 export type ExportTab = "theme" | "css" | "code" | "link";
 
@@ -136,6 +136,26 @@ export function ExportDialog(props: {
                 name={theme.name}
                 line={format(t.themeFileLine, { size: size(theme.text) })}
               />
+              {code.fonts.length > 0 && (
+                <div className="file-row">
+                  <span className="info-icon">
+                    <TypeIcon />
+                  </span>
+                  <span className="opt-label">
+                    {format(t.themeFonts, {
+                      fonts: new Intl.ListFormat(lang, { type: "conjunction" }).format(code.fonts),
+                    })}
+                    <span className="opt-desc">{t.themeFontsLine}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => props.onTab("code")}
+                  >
+                    {t.seeCode}
+                  </button>
+                </div>
+              )}
               <pre className="code">{theme.text}</pre>
             </>
           )}
@@ -159,6 +179,20 @@ export function ExportDialog(props: {
                 text={code.cli}
               />
               <CodeBlock title={t.codeCss} text={code.css} />
+              {code.googleFonts && (
+                <CodeBlock
+                  title={t.codeGoogleFonts}
+                  note={t.codeGoogleFontsNote}
+                  text={code.googleFonts}
+                />
+              )}
+              {code.fontsource && (
+                <CodeBlock
+                  title={t.codeFontsource}
+                  note={t.codeFontsourceNote}
+                  text={code.fontsource}
+                />
+              )}
             </>
           )}
           {props.tab === "link" && (

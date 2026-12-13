@@ -2,7 +2,9 @@ import "virtual:bedrock-preview.css";
 import { SPECS } from "@design-bedrock/specs";
 import { buildTheme } from "@design-bedrock/tokens";
 import { mountDocument, start } from "@design-bedrock/vanilla";
+import { showWebFonts } from "../fonts/faces.ts";
 import type { WordsLang } from "../i18n/components.ts";
+import { type ThemeDoc, webFontsOf } from "../state/theme-doc.ts";
 import { gallery } from "./gallery.ts";
 import { selectorFor } from "./marks.ts";
 import { type FromPreview, type MarkPair, readToPreview } from "./protocol.ts";
@@ -178,6 +180,8 @@ window.addEventListener("message", (event) => {
   try {
     const { css } = buildTheme(message.doc);
     sheet.replaceSync(themeCss(css, message.reducedMotion));
+    // A valid theme: the fonts it names are looked up in this page's own catalog.
+    showWebFonts(webFontsOf(message.doc as ThemeDoc));
     root.dataset.bdMode = message.mode;
     root.toggleAttribute("data-pv-reduced", message.reducedMotion);
     render(message.lang);

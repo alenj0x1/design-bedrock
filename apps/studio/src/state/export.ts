@@ -1,5 +1,6 @@
 import type { BuildResult } from "@design-bedrock/tokens";
-import type { ThemeDoc } from "./theme-doc.ts";
+import { fontsourceSnippet, googleFontsSnippet } from "../fonts/catalog.ts";
+import { type ThemeDoc, webFontsOf } from "./theme-doc.ts";
 
 // What the Export dialog hands out. Pure, so every escape is tested alone.
 
@@ -46,10 +47,17 @@ export function cssFile(build: BuildResult): ExportFile {
   return { name: "tokens.css", text: build.css, type: "text/css" };
 }
 
-/** How to use the files in a project. Only the file name, a slug, comes from the theme. */
+/**
+ * How to use the files in a project. Only the file name, a slug, comes from the theme; the font
+ * snippets come from the bundled catalog, for the web fonts the theme names.
+ */
 export function codeSnippets(doc: ThemeDoc) {
   const file = themeFile(doc).name;
+  const fonts = webFontsOf(doc);
   return {
+    fonts: fonts.map((font) => font.family),
+    googleFonts: fonts.length ? googleFontsSnippet(fonts) : null,
+    fontsource: fonts.length ? fontsourceSnippet(fonts) : null,
     cli: `bedrock-tokens --theme ${file} --out src/styles --strict`,
     css: [
       '@import "./styles/tokens.css";',

@@ -10,9 +10,6 @@ import {
   EASINGS,
   type Easing,
   easingOf,
-  FONT_STACKS,
-  type FontStack,
-  fontStackOf,
   isPill,
   type Mode,
   normalizeHex,
@@ -21,7 +18,6 @@ import {
   seedOf,
   setCanvas,
   setEasing,
-  setFontStack,
   setPill,
   setSeed,
   type ThemeDoc,
@@ -29,6 +25,7 @@ import {
 import { Segmented, Switch } from "../ui/controls.tsx";
 import { Moon, Sun } from "../ui/icons.tsx";
 import { Slider } from "../ui/Slider.tsx";
+import { FontPicker } from "./FontPicker.tsx";
 
 const SECTIONS = ["color", "shape", "space", "type", "motion"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -191,7 +188,8 @@ export function Panel({ store, doc, build, reducedMotion, onReducedMotion }: Pan
         </section>
 
         <section className="sec" id="sec-type" aria-label={t.sections.type}>
-          <FontChoices doc={doc} store={store} />
+          <FontPicker kind="sans" label={t.font} doc={doc} store={store} />
+          <FontPicker kind="mono" label={t.monoFont} doc={doc} store={store} />
           {slider("textSize", t.textSize)}
           {slider("lineHeight", t.lineHeight)}
           {slider("headingWeight", t.headingWeight)}
@@ -374,42 +372,5 @@ function CanvasChips({
         })}
       </div>
     </>
-  );
-}
-
-function FontChoices({ doc, store }: { doc: ThemeDoc; store: ThemeStore }) {
-  const { t } = useI18n();
-  const current = fontStackOf(doc);
-  return (
-    <div className="stack-full">
-      <span className="opt-label" id="font-label">
-        {t.font}
-      </span>
-      <div className="choices" role="radiogroup" aria-labelledby="font-label">
-        {(Object.keys(FONT_STACKS) as FontStack[]).map((name) => {
-          const stack = FONT_STACKS[name];
-          const family = stack
-            ? stack.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")
-            : undefined;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: a font sample styled as an ARIA radio
-            <button
-              key={name}
-              type="button"
-              role="radio"
-              className="choice"
-              aria-checked={current === name}
-              onClick={() => store.update((d) => setFontStack(d, name))}
-            >
-              <span className="radio" aria-hidden="true" />
-              <span>
-                <b style={family ? { fontFamily: family } : undefined}>{t.fonts[name]}</b>
-                <small>{stack ? stack.slice(0, 3).join(", ") : "system-ui"}</small>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
