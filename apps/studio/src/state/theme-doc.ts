@@ -2,6 +2,8 @@
 // exporting is serializing, and a diff for agents compares JSON with JSON. Every operation returns
 // a new document and leaves the old one untouched, so history keeps working copies.
 
+import { WEB_FONTS, type WebFont, webFontByFamily, webFontStack } from "../fonts/catalog.ts";
+
 export type ThemeDoc = Record<string, unknown> & { name: string };
 export type Role = "accent" | "danger" | "warning" | "success";
 export type Mode = "light" | "dark";
@@ -405,18 +407,62 @@ export const FONT_STACKS = {
 
 export type FontStack = keyof typeof FONT_STACKS;
 
-export function fontStackOf(doc: ThemeDoc): FontStack | "custom" {
-  const value = overrideOf(doc, "font.family.sans");
+/** The family tokens the Studio picks: text and code. */
+export type FontRole = "sans" | "mono";
+
+/** The installed-font stacks each role offers; "system" is the built-in one. */
+export const SYSTEM_FONTS: Record<FontRole, readonly FontStack[]> = {
+  sans: Object.keys(FONT_STACKS) as FontStack[],
+  mono: ["system"],
+};
+
+/** The bundled web fonts each role offers: any for text, monospaced ones for code. */
+export function webFontsFor(role: FontRole): readonly WebFont[] {
+  return role === "sans" ? WEB_FONTS : WEB_FONTS.filter((font) => font.category === "mono");
+}
+
+const familyToken = (role: FontRole) => `font.family.${role}`;
+const sameList = (a: unknown, b: readonly string[]) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The choice whose family list the document holds: a stack, a web font's id, or "custom". */
+export function fontOf(doc: ThemeDoc, role: FontRole): string {
+  const value = overrideOf(doc, familyToken(role));
   if (value === undefined) return "system";
-  for (const [name, stack] of Object.entries(FONT_STACKS)) {
-    if (stack && JSON.stringify(stack) === JSON.stringify(value)) return name as FontStack;
+  for (const name of SYSTEM_FONTS[role]) {
+    const stack = FONT_STACKS[name];
+    if (stack && sameList(value, stack)) return name;
+  }
+  for (const font of webFontsFor(role)) {
+    if (sameList(value, webFontStack(font))) return font.id;
   }
   return "custom";
 }
 
-export function setFontStack(doc: ThemeDoc, stack: FontStack): ThemeDoc {
-  const value = FONT_STACKS[stack];
-  return setToken(doc, "font.family.sans", value ? [...value] : undefined);
+/** Writes the family list of a choice; "system" clears it, and an unknown choice changes nothing. */
+export function setFont(doc: ThemeDoc, role: FontRole, choice: string): ThemeDoc {
+  if (choice === "system") return setToken(doc, familyToken(role), undefined);
+  const stack = (SYSTEM_FONTS[role] as readonly string[]).includes(choice)
+    ? FONT_STACKS[choice as FontStack]
+    : null;
+  if (stack) return setToken(doc, familyToken(role), [...stack]);
+  const font = webFontsFor(role).find((f) => f.id === choice);
+  return font ? setToken(doc, familyToken(role), webFontStack(font)) : doc;
+}
+
+/**
+ * The bundled web fonts a document uses: a family list of text or code that starts with one,
+ * except the installed-font stacks, which only name fonts a person may have installed.
+ */
+export function webFontsOf(doc: ThemeDoc): WebFont[] {
+  const fonts: WebFont[] = [];
+  for (const role of ["sans", "mono"] as const) {
+    const value = overrideOf(doc, familyToken(role));
+    const list = Array.isArray(value) ? value : [value];
+    if (Object.values(FONT_STACKS).some((stack) => stack && sameList(value, stack))) continue;
+    const font = webFontByFamily(list[0]);
+    if (font && !fonts.includes(font)) fonts.push(font);
+  }
+  return fonts;
 }
 
 export const EASINGS = {

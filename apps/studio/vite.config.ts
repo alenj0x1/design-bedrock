@@ -42,7 +42,8 @@ function previewComponents(): Plugin {
 
 /**
  * Content Security Policy for the built pages. GitHub Pages sets no headers, so it goes in a
- * <meta>. The dev server injects inline styles, so it is only added to the build.
+ * <meta>. The dev server injects inline styles, so it is only added to the build. Fonts come only
+ * from the site's own files (public/fonts), never from another origin.
  */
 function contentSecurityPolicy(): Plugin {
   const common = [
@@ -50,7 +51,7 @@ function contentSecurityPolicy(): Plugin {
     "script-src 'self'",
     "style-src 'self'",
     "img-src 'self'",
-    "font-src 'none'",
+    "font-src 'self'",
     "connect-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

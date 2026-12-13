@@ -49,3 +49,5 @@ export const Plus = () => <Icon d="M12 5v14M5 12h14" />;
 export const ArrowUp = () => <Icon d="M12 19V5M6 11l6-6 6 6" />;
 export const ArrowDown = () => <Icon d="M12 5v14M6 13l6 6 6-6" />;
 export const Trash = () => <Icon d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" />;
+export const Chevron = () => <Icon d="m6 9 6 6 6-6" />;
+export const TypeIcon = () => <Icon d="M5 7V5h14v2M12 5v14M9 19h6" />;

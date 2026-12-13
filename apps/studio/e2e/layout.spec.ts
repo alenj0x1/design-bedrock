@@ -46,7 +46,7 @@ test("the page never scrolls sideways and its main controls are reachable", asyn
     page.locator('iframe[title="Preview of the theme"]'),
     hexField(page),
     page.getByRole("slider", { name: "Radius" }),
-    page.getByRole("radio", { name: "Rounded" }),
+    page.getByRole("button", { name: /^Typeface/ }),
   ]) {
     await expectReachable(page, control);
   }
