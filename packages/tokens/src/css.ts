@@ -265,8 +265,14 @@ export const LAYER_ORDER =
  * unlayered style in a project wins without !important. Mode colors use light-dark(), which
  * follows `color-scheme`: the system setting by default, or `data-bd-mode` on any element.
  * Tokens with design-bedrock extensions are declared again under the matching media query.
+ * `components` are the declarations of the component tokens a theme sets (resolveComponents),
+ * written after the global tokens.
  */
-export function toCss(set: TokenSet, options: CssOptions): string {
+export function toCss(
+  set: TokenSet,
+  options: CssOptions,
+  components: readonly string[] = [],
+): string {
   const scope = `:where(${checkSelector(options.selector ?? ":root")})`;
   assertUniqueCssNames(set);
   assertNoVariantCycles(MODES.map((mode) => tokensForMode(set, mode)));
@@ -288,7 +294,7 @@ export function toCss(set: TokenSet, options: CssOptions): string {
     `/* ${header} */`,
     LAYER_ORDER,
     "@layer bedrock.tokens {",
-    ...rule(declarations(set), "  "),
+    ...rule([...declarations(set), ...components], "  "),
     `  ${scope}:not(:where([data-bd-mode="light"] *, [data-bd-mode="dark"] *)) {`,
     "    color-scheme: light dark;",
     "  }",

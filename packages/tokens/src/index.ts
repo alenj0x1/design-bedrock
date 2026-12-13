@@ -10,6 +10,12 @@ export {
   rgbToOklch,
   toHex,
 } from "./color.ts";
+export {
+  type BehaviorValue,
+  COMPONENT_CONTRAST_RULES,
+  type ComponentTokenJson,
+  type ThemeBehavior,
+} from "./components.ts";
 export { CONTRAST_RULES, type ContrastResult, type ContrastRule } from "./contrast.ts";
 export { TokenError, type TokenType } from "./dtcg.ts";
 export {

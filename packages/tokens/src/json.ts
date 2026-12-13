@@ -1,3 +1,4 @@
+import type { ComponentTokenJson, ThemeBehavior } from "./components.ts";
 import { cssValue, cssVar } from "./css.ts";
 import { aliasTarget, type TokenType } from "./dtcg.ts";
 import type { ResolvedSet, TokenSet } from "./token-set.ts";
@@ -23,6 +24,10 @@ export interface ModeTokenJson {
 export interface TokensJson {
   name: string;
   tokens: Record<string, SharedTokenJson | ModeTokenJson>;
+  /** The component tokens the theme sets, by component and token name. */
+  components: Record<string, Record<string, ComponentTokenJson>>;
+  /** The component options whose default the theme changes, by component. */
+  behavior: ThemeBehavior;
 }
 
 const UNSAFE_IN_HTML = /[<>&\u2028\u2029]/g;
@@ -41,7 +46,12 @@ export function stringifyJson(value: unknown): string {
   return `${json}\n`;
 }
 
-export function toJson(set: TokenSet, resolved: ResolvedSet, name: string): TokensJson {
+export function toJson(
+  set: TokenSet,
+  resolved: ResolvedSet,
+  name: string,
+  components: Pick<TokensJson, "components" | "behavior"> = { components: {}, behavior: {} },
+): TokensJson {
   const tokens: TokensJson["tokens"] = {};
   const final = (mode: "light" | "dark", path: string) => {
     const token = resolved[mode].get(path);
@@ -78,5 +88,5 @@ export function toJson(set: TokenSet, resolved: ResolvedSet, name: string): Toke
       ...(light.description ? { description: light.description } : {}),
     };
   }
-  return { name, tokens };
+  return { name, tokens, components: components.components, behavior: components.behavior };
 }

@@ -46,7 +46,6 @@
     "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
-    "@design-bedrock/tokens": "workspace:*",
     "@types/node": "24.19.5"
   }
 }

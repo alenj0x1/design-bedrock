@@ -151,18 +151,42 @@ Variable                     Type   Value (light / dark)  Description
 
 ## Temas
 
-| Campo                       | Contenido                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                      | De 1 a 80 caracteres, se escribe en los archivos generados                                                                             |
-| `version`                   | `1` (opcional)                                                                                                                         |
-| `$schema`                   | Ruta o dirección del esquema de temas (opcional)                                                                                       |
-| `colors`                    | Colores semilla (`#rgb` o `#rrggbb`) para `accent`, `danger`, `warning` y `success`. Un rol que falta usa la semilla del tema incluido |
-| `tokens`                    | Un árbol DTCG que cambia tokens comunes a ambos modos                                                                                  |
-| `modes.light`, `modes.dark` | Un árbol DTCG que cambia tokens de color en un modo                                                                                    |
+| Campo                       | Contenido                                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                      | De 1 a 80 caracteres, se escribe en los archivos generados                                                                                    |
+| `version`                   | `1` (opcional)                                                                                                                                |
+| `$schema`                   | Ruta o dirección del esquema de temas (opcional)                                                                                              |
+| `colors`                    | Colores semilla (`#rgb` o `#rrggbb`) para `accent`, `danger`, `warning` y `success`. Un rol que falta usa la semilla del tema incluido        |
+| `tokens`                    | Un árbol DTCG que cambia tokens comunes a ambos modos                                                                                         |
+| `modes.light`, `modes.dark` | Un árbol DTCG que cambia tokens de color en un modo                                                                                           |
+| `components`                | Valores de tokens de componentes, por componente, iguales en ambos modos; los colores de componentes también van en `modes.<modo>.components` |
+| `behavior`                  | Valores por defecto nuevos para las opciones de componentes que un tema puede definir, por componente                                         |
 
 Los cambios solo aplican a tokens que existen, y cada valor debe corresponder al tipo del token. Un valor puede ser literal o un alias como `{palette.gray.900}`. Un token también puede definir en qué se convierte con cada preferencia, en `$extensions["dev.design-bedrock"]`: `contrastMore`, `reducedMotion` (un literal o un alias del mismo tipo) y `forcedColors` (un color del sistema de CSS como `CanvasText`).
 
 Un archivo de tema pesa como máximo 256 KiB, y cada árbol de tokens tiene como máximo 2000 tokens y grupos.
+
+### Componentes en un tema
+
+```json
+{
+  "name": "Acme",
+  "colors": { "accent": "#7c3aed" },
+  "components": {
+    "button": { "radius": { "$value": "{radius.full}" }, "font-weight": { "$value": 600 } }
+  },
+  "modes": {
+    "dark": { "components": { "button": { "pressed-bg": { "$value": "{palette.accent.800}" } } } }
+  },
+  "behavior": { "button": { "focusableWhenDisabled": true } }
+}
+```
+
+`components` acepta solo los tokens que declara la especificación de cada componente (`tokens` en `@design-bedrock/specs`), cada uno con su tipo: un literal o un alias de un token global. Cada token se escribe como `--bd-<componente>-<token>` (`--bd-button-radius`) en el selector del tema dentro de `@layer bedrock.tokens`, y aparece en `tokens.json` bajo `components`. Un token que el tema no define no se escribe, y el componente usa su respaldo, un token semántico. Los colores también se pueden definir en un modo bajo `modes.light.components` o `modes.dark.components`, que gana sobre `components` en ese modo; el otro modo conserva el valor de `components` o el respaldo, como en `light-dark(var(--bd-color-accent-soft), var(--bd-palette-accent-800))`. Las preferencias en `$extensions["dev.design-bedrock"]` van en el token global al que apunta el token del componente.
+
+Un alias se calcula en el elemento del tema, como todo token. Un token de componente que apunta a un token que cambia con un ámbito de tamaño (`control.height`, `control.padding-x`, `control.gap`, `control.font-size` o `control.icon-size`) conserva el tamaño mediano dentro de los ámbitos `data-bd-size`; para que siga el tamaño, no definas ese token del componente.
+
+`behavior` acepta, por componente, las opciones que su especificación marca como `themeable`, con su tipo y sus valores. Va a `tokens.json` bajo `behavior`, no al CSS. Un componente cuya opción el tema no define conserva el valor por defecto de su especificación.
 
 El esquema está en [`packages/tokens/schema/theme.v1.schema.json`](packages/tokens/schema/theme.v1.schema.json) y se exporta como `@design-bedrock/tokens/theme.v1.schema.json`.
 
@@ -204,6 +228,8 @@ Cada compilación revisa, en modo claro y oscuro:
 
 El texto sobre un color sólido es blanco o el paso más oscuro de su rol, el que se lea mejor en los tres estados, salvo que el tema lo defina.
 
+Las especificaciones de los componentes agregan sus propios pares: hoy, el texto del Botón presionado sobre su relleno presionado a 4.5:1. Un token de componente que el tema no define se revisa con su respaldo.
+
 ### Preferencias
 
 | Media query                      | Qué cambia                                                                                                        |
@@ -227,6 +253,7 @@ import { buildTheme, formatCatalog, themeSchema, tokenCatalog } from "@design-be
 | `stringifyJson(value)`                                                   | JSON seguro para poner dentro de HTML                                                                     |
 | `parseHex`, `toHex`, `contrastRatio`, `rgbToOklch`, `oklchToSrgbInGamut` | Funciones de color                                                                                        |
 | `COLOR_ROLES`, `MODES`, `CONTRAST_RULES`, `DEFAULT_THEME`, `TokenError`  | Constantes y la clase de error                                                                            |
+| `COMPONENT_CONTRAST_RULES`                                               | Los pares de colores que las especificaciones de componentes agregan a la revisión de contraste           |
 
 `@design-bedrock/tokens/internal` exporta todos los módulos, para herramientas que necesitan los pasos de más bajo nivel. Puede cambiar en cualquier versión.
 

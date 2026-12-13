@@ -1,5 +1,7 @@
+import type { OptionSpec } from "@design-bedrock/specs";
 import { DEFAULT_THEME } from "./base.ts";
 import { buildTheme } from "./build.ts";
+import { type ComponentRegistry, componentRegistry } from "./components.ts";
 import { cssVar } from "./css.ts";
 import {
   aliasTarget,
@@ -68,7 +70,7 @@ const ref = (name: string): JsonSchema => ({ $ref: `#/$defs/${name}` });
 const byPath = new Intl.Collator("en", { numeric: true }).compare;
 
 type Tree = Map<string, Tree | Token>;
-type Scope = "shared" | "mode";
+type Scope = "shared" | "mode" | "component";
 
 function toTree(tokens: Iterable<Token>): Tree {
   const root: Tree = new Map();
@@ -122,10 +124,84 @@ function groupSchema(tree: Tree, depth: number, scope: Scope): JsonSchema {
 
 function leafSchema(token: Token, depth: number, scope: Scope): JsonSchema {
   const css = cssVar(token.path);
+  const anyOf = [ref(`${scope}-token-${token.type}`), ref(`empty-group-${depth}`)];
+  if (scope === "component") {
+    // A component token's value is its fallback, which the component reads where it is drawn.
+    // It is no default: set as an alias, it would be computed on the theme's element instead, and
+    // a token that a size scope changes there would stop following the size.
+    return {
+      description: `${token.description} (${css}; when not set, ${aliasTarget(token.value) ?? token.value})`,
+      anyOf,
+    };
+  }
   return {
     description: token.description ? `${token.description} (${css})` : css,
     default: { $value: structuredClone(token.value) },
-    anyOf: [ref(`${scope}-token-${token.type}`), ref(`empty-group-${depth}`)],
+    anyOf,
+  };
+}
+
+/** The component tokens as tokens whose value is their fallback, for the schema's trees. */
+function componentTokens(registry: ComponentRegistry, colorsOnly: boolean): Token[] {
+  return [...registry.tokens.values()]
+    .filter((token) => !colorsOnly || token.type === "color")
+    .map(({ path, type, fallback, description }) => ({
+      path,
+      type,
+      value: aliasTarget(`{${fallback}}`) ? `{${fallback}}` : fallback,
+      description,
+    }));
+}
+
+/** The `components` group of a theme or a mode: only the components and tokens of the specs. */
+function componentsSchema(tokens: Token[]): JsonSchema {
+  return { ...groupSchema(toTree(tokens), 0, "component"), additionalProperties: false };
+}
+
+function optionSchema(option: OptionSpec): JsonSchema {
+  const about = { description: option.description, default: option.default };
+  switch (option.type) {
+    case "boolean":
+      return { ...about, type: "boolean" };
+    case "enum":
+      return { ...about, enum: [...(option.values ?? [])] };
+    case "number":
+      return {
+        ...about,
+        type: "number",
+        minimum: option.min ?? -MAX_NUMBER,
+        maximum: option.max ?? MAX_NUMBER,
+      };
+    default:
+      return {
+        ...about,
+        type: "string",
+        $ref: "#/$defs/text",
+        maxLength: option.maxLength ?? MAX_TEXT,
+      };
+  }
+}
+
+function behaviorSchema(registry: ComponentRegistry): JsonSchema {
+  return {
+    description:
+      "New defaults for component options that a theme may set, per component. They reach tokens.json, not the CSS: the components read them from there. A component without the option set keeps its spec's default.",
+    examples: [{ button: { focusableWhenDisabled: true } }],
+    type: "object",
+    additionalProperties: false,
+    properties: Object.fromEntries(
+      [...registry.behavior].map(([component, options]) => [
+        component,
+        {
+          description: `Defaults of ${component} options.`,
+          type: "object",
+          additionalProperties: false,
+          properties: Object.fromEntries(
+            [...options].map(([name, option]) => [name, optionSchema(option)]),
+          ),
+        },
+      ]),
+    ),
   };
 }
 
@@ -189,7 +265,7 @@ function valueSchemas(): Record<TokenType, JsonSchema> {
  * and a token of each scope. A shared token may only reference shared tokens; a mode token and
  * an extension may reference any token of the type.
  */
-function tokenDefs(set: TokenSet): JsonSchema {
+function tokenDefs(set: TokenSet, componentTypes: ReadonlySet<TokenType>): JsonSchema {
   const paths = (tokens: Iterable<Token>) => {
     const byType = new Map<TokenType, string[]>();
     for (const { type, path } of tokens) byType.set(type, [...(byType.get(type) ?? []), path]);
@@ -203,7 +279,8 @@ function tokenDefs(set: TokenSet): JsonSchema {
   for (const type of TOKEN_TYPES) {
     const ofShared = shared.get(type) ?? [];
     const ofMode = mode.get(type) ?? [];
-    if (ofShared.length + ofMode.length === 0) continue;
+    const ofComponents = componentTypes.has(type);
+    if (ofShared.length + ofMode.length === 0 && !ofComponents) continue;
     const either = (alias: string) => ({ anyOf: [ref(`value-${type}`), ref(alias)] });
     defs[`value-${type}`] = values[type];
     defs[`alias-${type}`] = aliases([...ofShared, ...ofMode]);
@@ -228,7 +305,7 @@ function tokenDefs(set: TokenSet): JsonSchema {
         ),
       },
     };
-    const token = (alias: string) => ({
+    const token = (alias: string, extension: JsonSchema | false = ref(`extension-${type}`)) => ({
       type: "object",
       required: ["$value"],
       additionalProperties: false,
@@ -236,7 +313,7 @@ function tokenDefs(set: TokenSet): JsonSchema {
         $value: either(alias),
         $type: { const: type },
         $description: ref("description"),
-        $extensions: { type: "object", properties: { [EXTENSION]: ref(`extension-${type}`) } },
+        $extensions: { type: "object", properties: { [EXTENSION]: extension } },
         $deprecated: ref("deprecated"),
       },
     });
@@ -249,6 +326,9 @@ function tokenDefs(set: TokenSet): JsonSchema {
       defs[`shared-token-${type}`] = token(alias);
     }
     if (ofMode.length > 0) defs[`mode-token-${type}`] = token(`alias-${type}`);
+    // A component token may reference any global token of its type, in either mode; preferences
+    // go on the global token it references.
+    if (ofComponents) defs[`component-token-${type}`] = token(`alias-${type}`, false);
   }
   return defs;
 }
@@ -318,8 +398,13 @@ function seedUsers(set: TokenSet, role: string): string[] {
  * can complete and check a theme. It accepts the themes buildTheme accepts, except for the few
  * rules only the builder can check (listed in test/schema.test.ts).
  */
-export function themeSchema(set: TokenSet = buildTheme().tokens): JsonSchema {
+export function themeSchema(
+  set: TokenSet = buildTheme().tokens,
+  registry: ComponentRegistry = componentRegistry(),
+): JsonSchema {
   const seeds = parseTheme(DEFAULT_THEME).colors;
+  const componentTypes = new Set([...registry.tokens.values()].map((token) => token.type));
+  const modeComponents = componentTokens(registry, true);
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: THEME_SCHEMA_ID,
@@ -382,15 +467,26 @@ export function themeSchema(set: TokenSet = buildTheme().tokens): JsonSchema {
         type: "object",
         additionalProperties: false,
         properties: Object.fromEntries(
-          MODES.map((mode) => [
-            mode,
-            {
-              description: `Overrides in ${mode} mode.`,
-              ...groupSchema(toTree(set.modes[mode].values()), 0, "mode"),
-            },
-          ]),
+          MODES.map((mode) => {
+            const group = groupSchema(toTree(set.modes[mode].values()), 0, "mode");
+            const properties = group.properties as Record<string, JsonSchema | false>;
+            properties.components = {
+              description: `Component colors in ${mode} mode, which win over the ones under "components" there.`,
+              ...componentsSchema(modeComponents),
+            };
+            return [mode, { description: `Overrides in ${mode} mode.`, ...group }];
+          }),
         ),
       },
+      components: {
+        description:
+          'Values of the tokens components read before their fallback, per component, as DTCG groups: `--bd-<component>-<token>`. Only the tokens a component\'s spec declares, with their type: a literal or an alias of a global token such as "{radius.full}". The same in both modes; colors may also be set per mode under "modes". A token left out is not written, and the component uses its fallback.',
+        examples: [
+          { button: { radius: { $value: "{radius.full}" }, "font-weight": { $value: 600 } } },
+        ],
+        ...componentsSchema(componentTokens(registry, false)),
+      },
+      behavior: behaviorSchema(registry),
     },
     $defs: {
       seed: { type: "string", pattern: "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
@@ -413,7 +509,7 @@ export function themeSchema(set: TokenSet = buildTheme().tokens): JsonSchema {
         properties: { [EXTENSION]: false },
       },
       ...groupDefs(),
-      ...tokenDefs(set),
+      ...tokenDefs(set, componentTypes),
     },
   };
 }

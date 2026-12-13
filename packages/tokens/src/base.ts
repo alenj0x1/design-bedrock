@@ -14,7 +14,9 @@ export const DEFAULT_THEME: unknown = defaultTheme;
 
 /** The design system's own tokens, before any theme is applied. */
 export function baseTokenSet(): TokenSet {
-  const shared = toTokenMap([palette, size, typography, motion, semantic].flatMap(flattenTree));
+  const shared = toTokenMap(
+    [palette, size, typography, motion, semantic].flatMap((tree) => flattenTree(tree)),
+  );
   return {
     shared,
     modes: {

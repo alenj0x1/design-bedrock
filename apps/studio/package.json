@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "node --conditions=source node_modules/vite/bin/vite.js --configLoader native",
+    "build": "node --conditions=source node_modules/vite/bin/vite.js build --configLoader native",
+    "preview": "node --conditions=source node_modules/vite/bin/vite.js preview --configLoader native",
     "e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit"
   },

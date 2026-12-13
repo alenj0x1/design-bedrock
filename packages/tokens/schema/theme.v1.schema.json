@@ -4869,6 +4869,69 @@
               "additionalProperties": {
                 "$ref": "#/$defs/empty-group-2"
               }
+            },
+            "components": {
+              "description": "Component colors in light mode, which win over the ones under \"components\" there.",
+              "type": "object",
+              "$ref": "#/$defs/root-group",
+              "properties": {
+                "$type": {
+                  "const": "color"
+                },
+                "$description": {
+                  "$ref": "#/$defs/description"
+                },
+                "$extensions": {
+                  "$ref": "#/$defs/group-extensions"
+                },
+                "$deprecated": {
+                  "$ref": "#/$defs/deprecated"
+                },
+                "button": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "pressed-bg": {
+                      "description": "Fill of a toggle button that is on. (--bd-button-pressed-bg; when not set, color.accent.soft)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "pressed-fg": {
+                      "description": "Text of a toggle button that is on. (--bd-button-pressed-fg; when not set, color.accent.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": {
@@ -6051,10 +6114,235 @@
               "additionalProperties": {
                 "$ref": "#/$defs/empty-group-2"
               }
+            },
+            "components": {
+              "description": "Component colors in dark mode, which win over the ones under \"components\" there.",
+              "type": "object",
+              "$ref": "#/$defs/root-group",
+              "properties": {
+                "$type": {
+                  "const": "color"
+                },
+                "$description": {
+                  "$ref": "#/$defs/description"
+                },
+                "$extensions": {
+                  "$ref": "#/$defs/group-extensions"
+                },
+                "$deprecated": {
+                  "$ref": "#/$defs/deprecated"
+                },
+                "button": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "pressed-bg": {
+                      "description": "Fill of a toggle button that is on. (--bd-button-pressed-bg; when not set, color.accent.soft)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "pressed-fg": {
+                      "description": "Text of a toggle button that is on. (--bd-button-pressed-fg; when not set, color.accent.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": {
             "$ref": "#/$defs/empty-group-1"
+          }
+        }
+      }
+    },
+    "components": {
+      "description": "Values of the tokens components read before their fallback, per component, as DTCG groups: `--bd-\u003ccomponent\u003e-\u003ctoken\u003e`. Only the tokens a component's spec declares, with their type: a literal or an alias of a global token such as \"{radius.full}\". The same in both modes; colors may also be set per mode under \"modes\". A token left out is not written, and the component uses its fallback.",
+      "examples": [
+        {
+          "button": {
+            "radius": {
+              "$value": "{radius.full}"
+            },
+            "font-weight": {
+              "$value": 600
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "$ref": "#/$defs/root-group",
+      "properties": {
+        "$type": false,
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$extensions": {
+          "$ref": "#/$defs/group-extensions"
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        },
+        "button": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "border-width": {
+              "description": "Never 0: in forced colors the border is what outlines the button. (--bd-button-border-width; when not set, control.border-width)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "font-weight": {
+              "description": "Weight of the label. (--bd-button-font-weight; when not set, font.weight.medium)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "pressed-bg": {
+              "description": "Fill of a toggle button that is on. (--bd-button-pressed-bg; when not set, color.accent.soft)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "pressed-fg": {
+              "description": "Text of a toggle button that is on. (--bd-button-pressed-fg; when not set, color.accent.text)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius. (--bd-button-radius; when not set, control.radius)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "icon": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": {
+              "const": "dimension"
+            },
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "size": {
+              "description": "Width and height. Buttons and fields set it from their size. (--bd-icon-size; when not set, control.icon-size)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "behavior": {
+      "description": "New defaults for component options that a theme may set, per component. They reach tokens.json, not the CSS: the components read them from there. A component without the option set keeps its spec's default.",
+      "examples": [
+        {
+          "button": {
+            "focusableWhenDisabled": true
+          }
+        }
+      ],
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "button": {
+          "description": "Defaults of button options.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "focusableWhenDisabled": {
+              "description": "Keeps a disabled button in the tab order (aria-disabled instead of disabled) so a description can explain why.",
+              "default": false,
+              "type": "boolean"
+            }
           }
         }
       }
@@ -6868,6 +7156,38 @@
         }
       }
     },
+    "component-token-color": {
+      "type": "object",
+      "required": ["$value"],
+      "additionalProperties": false,
+      "properties": {
+        "$value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value-color"
+            },
+            {
+              "$ref": "#/$defs/alias-color"
+            }
+          ]
+        },
+        "$type": {
+          "const": "color"
+        },
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$extensions": {
+          "type": "object",
+          "properties": {
+            "dev.design-bedrock": false
+          }
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        }
+      }
+    },
     "value-dimension": {
       "type": "object",
       "required": ["value", "unit"],
@@ -7004,6 +7324,38 @@
             "dev.design-bedrock": {
               "$ref": "#/$defs/extension-dimension"
             }
+          }
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        }
+      }
+    },
+    "component-token-dimension": {
+      "type": "object",
+      "required": ["$value"],
+      "additionalProperties": false,
+      "properties": {
+        "$value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value-dimension"
+            },
+            {
+              "$ref": "#/$defs/alias-dimension"
+            }
+          ]
+        },
+        "$type": {
+          "const": "dimension"
+        },
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$extensions": {
+          "type": "object",
+          "properties": {
+            "dev.design-bedrock": false
           }
         },
         "$deprecated": {
@@ -7197,6 +7549,38 @@
             "dev.design-bedrock": {
               "$ref": "#/$defs/extension-fontWeight"
             }
+          }
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        }
+      }
+    },
+    "component-token-fontWeight": {
+      "type": "object",
+      "required": ["$value"],
+      "additionalProperties": false,
+      "properties": {
+        "$value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value-fontWeight"
+            },
+            {
+              "$ref": "#/$defs/alias-fontWeight"
+            }
+          ]
+        },
+        "$type": {
+          "const": "fontWeight"
+        },
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$extensions": {
+          "type": "object",
+          "properties": {
+            "dev.design-bedrock": false
           }
         },
         "$deprecated": {

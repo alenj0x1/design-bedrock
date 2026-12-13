@@ -58,8 +58,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/inline-json.ts && node dist/cli.js --out dist --strict",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "schema": "node scripts/write-schema.ts && biome format --write schema/theme.v1.schema.json",
+    "schema": "node --conditions=source scripts/write-schema.ts && biome format --write schema/theme.v1.schema.json",
     "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@design-bedrock/specs": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

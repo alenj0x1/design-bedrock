@@ -103,14 +103,19 @@ export function over(top: Rgb, bottom: Rgb): Rgb {
   };
 }
 
+/**
+ * Checks each rule in both modes. `components` holds the final colors of component tokens, such
+ * as button.pressed-fg, for the rules that name them.
+ */
 export function checkContrast(
   resolved: ResolvedSet,
   rules: readonly ContrastRule[] = CONTRAST_RULES,
+  components?: ResolvedSet,
 ): ContrastResult[] {
   const results: ContrastResult[] = [];
   for (const mode of MODES) {
     const color = (path: string): Rgb => {
-      const token = resolved[mode].get(path);
+      const token = resolved[mode].get(path) ?? components?.[mode].get(path);
       if (token?.type !== "color") throw new Error(`contrast rule refers to unknown color ${path}`);
       return dtcgToRgb(token.value);
     };

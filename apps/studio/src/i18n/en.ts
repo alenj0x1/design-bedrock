@@ -278,6 +278,9 @@ export const en = {
     popover: "popovers",
     toast: "notifications",
     tooltip: "tooltips",
+    button: "button",
+    "pressed-fg": "text when pressed",
+    "pressed-bg": "fill when pressed",
   },
 };
 

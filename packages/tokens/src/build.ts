@@ -1,6 +1,7 @@
 import { baseTokenSet, DEFAULT_THEME } from "./base.ts";
 import { parseHex, rgbToOklch } from "./color.ts";
-import { type ContrastResult, checkContrast } from "./contrast.ts";
+import { COMPONENT_CONTRAST_RULES, resolveComponents } from "./components.ts";
+import { CONTRAST_RULES, type ContrastResult, checkContrast } from "./contrast.ts";
 import { toCss } from "./css.ts";
 import { TokenError } from "./dtcg.ts";
 import { type TokensJson, toJson } from "./json.ts";
@@ -27,6 +28,9 @@ export interface BuildResult {
   contrast: ContrastResult[];
   warnings: BuildWarning[];
 }
+
+/** The pairs of the global tokens, then the pairs the component specs add. */
+const ALL_RULES = [...CONTRAST_RULES, ...COMPONENT_CONTRAST_RULES];
 
 /** Below this OKLCH chroma a color reads as gray, as Tailwind's slate-500 (0.041) does. */
 const GRAY_CHROMA = 0.045;
@@ -100,12 +104,16 @@ export function buildTheme(input?: unknown, options: BuildOptions = {}): BuildRe
   const colors = defaultColors(defaults);
   const tokens = applyTheme(baseTokenSet(), theme, colors);
   const resolved = resolveSet(tokens);
+  const components = resolveComponents(theme.components, theme.componentModes, resolved);
   return {
     theme,
     tokens,
-    css: toCss(tokens, { name: theme.name, ...options }),
-    json: toJson(tokens, resolved, theme.name),
-    contrast: checkContrast(resolved),
+    css: toCss(tokens, { name: theme.name, ...options }, components.declarations),
+    json: toJson(tokens, resolved, theme.name, {
+      components: components.json,
+      behavior: theme.behavior,
+    }),
+    contrast: checkContrast(resolved, ALL_RULES, components.colors),
     warnings: seedWarnings(theme, colors),
   };
 }

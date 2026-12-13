@@ -4,7 +4,9 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "../src/base.ts";
 import { buildTheme } from "../src/build.ts";
-import { EXTENSION, TokenError, type TokenType } from "../src/dtcg.ts";
+import { componentRegistry } from "../src/components.ts";
+import { cssVar } from "../src/css.ts";
+import { aliasTarget, EXTENSION, TokenError, type TokenType } from "../src/dtcg.ts";
 import { THEME_SCHEMA_ID, themeSchema } from "../src/schema.ts";
 import { COLOR_ROLES } from "../src/theme.ts";
 import { MODES, type TokenSet } from "../src/token-set.ts";
@@ -66,10 +68,10 @@ const leafAt = (group: Described | undefined, path: string): Described | undefin
 };
 
 /** A theme that sets every token to the default the schema shows for it. */
-function everyDefault(group: Described): Record<string, unknown> {
+function everyDefault(group: Described, skip?: string): Record<string, unknown> {
   const theme: Record<string, unknown> = {};
   for (const [name, node] of Object.entries(group.properties ?? {})) {
-    if (name.startsWith("$") || !node) continue;
+    if (name.startsWith("$") || name === skip || !node) continue;
     theme[name] = node.default ?? everyDefault(node);
   }
   return theme;
@@ -114,11 +116,51 @@ describe("theme.v1.schema.json", () => {
       name: "Default",
       tokens: everyDefault(schema.properties.tokens ?? {}),
       modes: Object.fromEntries(
-        MODES.map((mode) => [mode, everyDefault(modes?.properties?.[mode] || {})]),
+        MODES.map((mode) => [mode, everyDefault(modes?.properties?.[mode] || {}, "components")]),
       ),
     };
     expect(validate(theme), JSON.stringify(validate.errors)).toBe(true);
     expect(buildTheme(theme).css).toBe(buildTheme().css);
+  });
+
+  it("describes every component token with its CSS variable and fallback", () => {
+    const { modes } = schema.properties;
+    const components: Record<string, unknown> = {};
+    const colors: Record<string, unknown> = {};
+    for (const token of componentRegistry().tokens.values()) {
+      const leaf = leafAt(schema.properties.components, token.path);
+      expect(leaf?.description, token.path).toContain(token.description);
+      expect(leaf?.description, token.path).toContain(
+        `${cssVar(token.path)}; when not set, ${token.fallback})`,
+      );
+      for (const mode of MODES) {
+        const own = leafAt(
+          leafAt(modes?.properties?.[mode] || undefined, "components"),
+          token.path,
+        );
+        expect(own === undefined, `${mode}: ${token.path}`).toBe(token.type !== "color");
+      }
+      if (!aliasTarget(`{${token.fallback}}`)) continue;
+      const tree = token.type === "color" ? colors : components;
+      const [component, name] = [token.component, token.path.slice(token.component.length + 1)];
+      tree[component] = {
+        ...(tree[component] as object),
+        [name]: { $value: `{${token.fallback}}` },
+      };
+    }
+    // Every token set to its fallback, colors in each mode: valid, and no color changes.
+    const theme = {
+      name: "Fallbacks",
+      components,
+      modes: Object.fromEntries(MODES.map((mode) => [mode, { components: colors }])),
+    };
+    expect(validate(theme), JSON.stringify(validate.errors)).toBe(true);
+    const built = buildTheme(theme);
+    expect(built.contrast).toEqual(buildTheme().contrast);
+    for (const token of componentRegistry().tokens.values()) {
+      if (!aliasTarget(`{${token.fallback}}`)) continue;
+      expect(built.css).toContain(`${cssVar(token.path)}: var(${cssVar(token.fallback)});`);
+    }
   });
 
   it("follows the tokens it is given", () => {
@@ -180,6 +222,8 @@ describe("theme.v1.schema.json", () => {
       ]),
       ["tokens", properties.tokens],
       ["modes", properties.modes],
+      ["components", properties.components],
+      ["behavior", properties.behavior],
     ];
     for (const [where, found] of described) {
       const property = found || undefined;
@@ -527,10 +571,127 @@ describe("theme.v1.schema.json", () => {
     ],
   ];
 
-  it.each([...cases, ...tokenCases])("and the builder agree on %s", (_, input, valid) => {
-    expect(validate(input), JSON.stringify(validate.errors)).toBe(valid);
-    expect(builds(input)).toBe(valid);
+  const components = (tree: unknown) => ({ name: "A", components: tree });
+  const inMode = (mode: string, tree: unknown) => ({
+    name: "A",
+    modes: { [mode]: { components: tree } },
   });
+  const behavior = (value: unknown) => ({ name: "A", behavior: value });
+  const radius = (token: unknown) => components({ button: { radius: token } });
+  const pressedBg = (token: unknown) => components({ button: { "pressed-bg": token } });
+
+  const componentCases: [string, unknown, boolean][] = [
+    ["a component token alias", radius({ $value: "{radius.full}" }), true],
+    ["a component token literal", radius({ $value: px(6) }), true],
+    [
+      "a component font weight keyword",
+      components({ button: { "font-weight": { $value: "semi-bold" } } }),
+      true,
+    ],
+    ["a component token of another type", radius({ $value: 6 }), false],
+    ["a component token path as text", radius({ $value: "radius.full" }), false],
+    ["a component alias of another type", radius({ $value: "{opacity.disabled}" }), false],
+    ["a component alias to an unknown token", radius({ $value: "{radius.huge}" }), false],
+    [
+      "a component alias to a component token",
+      components({ button: { "pressed-fg": { $value: "{button.pressed-bg}" } } }),
+      false,
+    ],
+    [
+      "a shared component color that references a mode color",
+      pressedBg({ $value: "{color.accent.solid}" }),
+      true,
+    ],
+    ["a component color literal", pressedBg({ $value: rgb([1, 1, 1], "#ffffff") }), true],
+    ["a component color as hex text", pressedBg({ $value: "#ffffff" }), false],
+    ["an unknown component", components({ buton: {} }), false],
+    ["an unknown component token", components({ button: { raduis: { $value: px(6) } } }), false],
+    ["an empty group in a component", components({ button: { nope: {} } }), true],
+    ["a component token with its own $type", radius({ $type: "dimension", $value: px(6) }), true],
+    ["a component token with another $type", radius({ $type: "number", $value: 6 }), false],
+    [
+      "a component with its tokens' $type",
+      components({ icon: { $type: "dimension", size: { $value: px(20) } } }),
+      true,
+    ],
+    [
+      "a component $type its tokens do not have",
+      components({ icon: { $type: "number", size: { $value: px(20) } } }),
+      false,
+    ],
+    [
+      "a description on a component token",
+      radius({ $value: px(6), $description: "Rounder." }),
+      true,
+    ],
+    ["a component token without $value", radius({ $type: "dimension", $description: "x" }), false],
+    [
+      "design-bedrock extensions on a component token",
+      pressedBg({ $value: "{color.accent.soft}", $extensions: ext({ forcedColors: "Highlight" }) }),
+      false,
+    ],
+    [
+      "another vendor's extensions on a component token",
+      radius({ $value: px(6), $extensions: { "com.example": { a: 1 } } }),
+      true,
+    ],
+    ["components that are not an object", components([]), false],
+    ["a $value at the root of components", components({ $value: 1 }), false],
+    ["$deprecated on the root of components", components({ $deprecated: true }), true],
+    [
+      "a component color in one mode",
+      inMode("dark", { button: { "pressed-bg": { $value: "{palette.accent.800}" } } }),
+      true,
+    ],
+    [
+      "a component dimension in one mode",
+      inMode("dark", { button: { radius: { $value: px(6) } } }),
+      false,
+    ],
+    ["a component without colors in one mode", inMode("light", { icon: {} }), false],
+    ["an unknown component in one mode", inMode("light", { buton: {} }), false],
+    ["components in one mode that are not an object", inMode("dark", 5), false],
+    [
+      "mode colors and component colors together",
+      {
+        name: "A",
+        modes: {
+          dark: {
+            $type: "color",
+            color: { text: { muted: { $value: "{palette.gray.400}" } } },
+            components: {
+              $type: "color",
+              button: { "pressed-fg": { $value: "{palette.gray.0}" } },
+            },
+          },
+        },
+      },
+      true,
+    ],
+    ["a behavior default", behavior({ button: { focusableWhenDisabled: true } }), true],
+    ["an empty behavior", behavior({}), true],
+    ["behavior with no options", behavior({ button: {} }), true],
+    ["behavior for an unknown component", behavior({ buton: {} }), false],
+    ["behavior for a component that has none", behavior({ icon: {} }), false],
+    ["an option a theme cannot set", behavior({ button: { disabled: true } }), false],
+    ["an unknown option", behavior({ button: { nope: true } }), false],
+    [
+      "an option value of another type",
+      behavior({ button: { focusableWhenDisabled: "yes" } }),
+      false,
+    ],
+    ["an option value of null", behavior({ button: { focusableWhenDisabled: null } }), false],
+    ["behavior that is not an object", behavior([]), false],
+    ["behavior options that are not an object", behavior({ button: 1 }), false],
+  ];
+
+  it.each([...cases, ...tokenCases, ...componentCases])(
+    "and the builder agree on %s",
+    (_, input, valid) => {
+      expect(validate(input), JSON.stringify(validate.errors)).toBe(valid);
+      expect(builds(input)).toBe(valid);
+    },
+  );
 
   /** Rules a JSON Schema cannot express, so only the builder checks them. */
   const builderOnly: [string, unknown, { schema: boolean; build: boolean }][] = [
@@ -567,6 +728,11 @@ describe("theme.v1.schema.json", () => {
     [
       "a $type on the root of tokens",
       { name: "A", tokens: { $type: "dimension" } },
+      { schema: false, build: true },
+    ],
+    [
+      "a $type on the root of components",
+      { name: "A", components: { $type: "dimension" } },
       { schema: false, build: true },
     ],
     [

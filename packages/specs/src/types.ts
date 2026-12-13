@@ -100,6 +100,18 @@ export interface ComponentTokenSpec {
   description: string;
 }
 
+/**
+ * A color pair the component draws, checked by every theme build in both modes. Names are the
+ * component's own color tokens, such as `button.pressed-fg` (its fallback when the theme does not
+ * set it), or global token paths such as `color.bg.canvas`.
+ */
+export interface ContrastPairSpec {
+  foreground: string;
+  backgrounds: readonly string[];
+  /** WCAG 2 ratio the pair must reach: 4.5 for text, 3 for the parts of a control. */
+  minimum: number;
+}
+
 /** A node of a screen document: text, or a component with props and children. */
 export type DocumentNode = string | ComponentNode;
 
@@ -151,6 +163,8 @@ export interface ComponentSpec {
   keyboard: readonly KeySpec[];
   aria: AriaSpec;
   tokens: readonly ComponentTokenSpec[];
+  /** The pairs of its color tokens a theme could make unreadable. */
+  contrast?: readonly ContrastPairSpec[];
   motion: { transitions: string; reducedMotion: string };
   examples: readonly ExampleSpec[];
   lint: readonly LintRuleSpec[];
