@@ -43,6 +43,9 @@ export function useOverlay(
   const host = useRef<HTMLElement>(null);
   const controller = useRef<OverlayController | null>(null);
   const latest = useRef({ controlled, onOpenChange: props.onOpenChange });
+  // A change the person made renders again, so the effect below puts the DOM back in step with
+  // `open`: a controlled parent that refuses the change (keeps open) reopens it.
+  const [changes, setChanges] = useState(0);
 
   useEffect(() => {
     latest.current = { controlled, onOpenChange: props.onOpenChange };
@@ -52,6 +55,7 @@ export function useOverlay(
       if (!host.current) return;
       const mounted = mount(host.current, (next, reason) => {
         if (!latest.current.controlled) setUncontrolled(next);
+        else setChanges((count) => count + 1);
         latest.current.onOpenChange?.(next, reason);
       });
       controller.current = mounted;
@@ -63,9 +67,10 @@ export function useOverlay(
     // biome-ignore lint/correctness/useExhaustiveDependencies: each component lists the options that need a new mount.
     deps,
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: changes only asks for another pass.
   useEffect(() => {
     controller.current?.setOpen(open);
-  }, [open]);
+  }, [open, changes]);
 
   return { open, initialOpen, host };
 }

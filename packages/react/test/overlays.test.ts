@@ -59,6 +59,12 @@ const press = (key: string) =>
 const settle = () => act(async () => {});
 const isOpen = (element: Element | null) => element?.hasAttribute("data-bd-popover-open") ?? false;
 
+/** A controlled dialog whose parent accepts every change. */
+function Accepting() {
+  const [open, setOpen] = useState(true);
+  return createElement(Dialog, { id: "d4", title: "T", open, onOpenChange: setOpen });
+}
+
 describe("Dialog", () => {
   it("opens uncontrolled from a command button and reports Escape", async () => {
     const onOpenChange = vi.fn();
@@ -97,6 +103,53 @@ describe("Dialog", () => {
     await settle();
     expect(dialog.open).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("stays open and in step when a controlled parent refuses Escape and backdrop closes", async () => {
+    const onOpenChange = vi.fn();
+    const { container } = mount(
+      createElement(Dialog, {
+        id: "d3",
+        title: "Unsaved changes",
+        closeOnOutsideClick: true,
+        open: true,
+        onOpenChange,
+      }),
+    );
+    await settle();
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+    dialog.focus();
+    press("Escape");
+    await settle();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, "escape");
+    expect(dialog.open).toBe(true);
+    dialog.getBoundingClientRect = () =>
+      DOMRect.fromRect({ x: 200, y: 100, width: 300, height: 200 });
+    act(() => {
+      dialog.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, clientX: 10, clientY: 10 }),
+      );
+      dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 10, clientY: 10 }));
+    });
+    await settle();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, "outside");
+    expect(dialog.open).toBe(true);
+    // Still in step: Escape is still handled as the open top layer.
+    press("Escape");
+    await settle();
+    expect(onOpenChange).toHaveBeenCalledTimes(3);
+    expect(dialog.open).toBe(true);
+  });
+
+  it("closes when a controlled parent accepts the change", async () => {
+    const { container } = mount(createElement(Accepting));
+    await settle();
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    dialog.focus();
+    press("Escape");
+    await settle();
+    expect(dialog.open).toBe(false);
   });
 
   it("opens on the first render with defaultOpen and puts DialogFooter after the body", async () => {
