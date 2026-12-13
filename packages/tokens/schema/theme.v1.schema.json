@@ -4930,6 +4930,38 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "breadcrumbs": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "separator": {
+                      "description": "Color of the chevrons. (--bd-breadcrumbs-separator; when not set, color.text.muted)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "button": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -4973,6 +5005,49 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "card": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the surface. (--bd-card-bg; when not set, color.bg.surface)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border": {
+                      "description": "The thin outline. (--bd-card-border; when not set, color.border.default)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "checkbox": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -4991,6 +5066,38 @@
                     },
                     "border": {
                       "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-checkbox-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "divider": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -5059,6 +5166,38 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "heading": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Text color. (--bd-heading-color; when not set, color.text.default)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "kbd": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -5077,6 +5216,38 @@
                     },
                     "bg": {
                       "description": "Fill of the key. (--bd-kbd-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "link": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -5280,6 +5451,49 @@
                     },
                     "border": {
                       "description": "Outline and thumb of a switch that is off. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-switch-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "tabs": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "indicator": {
+                      "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "line": {
+                      "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -6539,6 +6753,38 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "breadcrumbs": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "separator": {
+                      "description": "Color of the chevrons. (--bd-breadcrumbs-separator; when not set, color.text.muted)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "button": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -6582,6 +6828,49 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "card": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the surface. (--bd-card-bg; when not set, color.bg.surface)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border": {
+                      "description": "The thin outline. (--bd-card-border; when not set, color.border.default)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "checkbox": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -6600,6 +6889,38 @@
                     },
                     "border": {
                       "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-checkbox-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "divider": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -6668,6 +6989,38 @@
                     "$ref": "#/$defs/empty-group-2"
                   }
                 },
+                "heading": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Text color. (--bd-heading-color; when not set, color.text.default)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "kbd": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -6686,6 +7039,38 @@
                     },
                     "bg": {
                       "description": "Fill of the key. (--bd-kbd-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "link": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -6902,6 +7287,49 @@
                   "additionalProperties": {
                     "$ref": "#/$defs/empty-group-2"
                   }
+                },
+                "tabs": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "indicator": {
+                      "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "line": {
+                      "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
                 }
               },
               "additionalProperties": false
@@ -7096,6 +7524,47 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
+        "breadcrumbs": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "gap": {
+              "description": "Space on each side of a chevron. (--bd-breadcrumbs-gap; when not set, space.2)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "separator": {
+              "description": "Color of the chevrons. (--bd-breadcrumbs-separator; when not set, color.text.muted)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
         "button": {
           "type": "object",
           "$ref": "#/$defs/group",
@@ -7170,6 +7639,91 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
+        "card": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Fill of the surface. (--bd-card-bg; when not set, color.bg.surface)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border": {
+              "description": "The thin outline. (--bd-card-border; when not set, color.border.default)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border-width": {
+              "description": "Width of the outline. (--bd-card-border-width; when not set, border-width.thin)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "gap": {
+              "description": "Space between the header, the children of the body and the footer. (--bd-card-gap; when not set, space.3)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "padding": {
+              "description": "Space inside the outline. (--bd-card-padding; when not set, surface.padding)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corners. (--bd-card-radius; when not set, surface.radius)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
         "checkbox": {
           "type": "object",
           "$ref": "#/$defs/group",
@@ -7208,6 +7762,47 @@
             },
             "size": {
               "description": "Width and height of the box. (--bd-checkbox-size; when not set, control.icon-size)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "divider": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "color": {
+              "description": "Color of the line. (--bd-divider-color; when not set, color.border.default)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "width": {
+              "description": "Thickness of the line. (--bd-divider-width; when not set, border-width.thin)",
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
@@ -7307,6 +7902,47 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
+        "heading": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "color": {
+              "description": "Text color. (--bd-heading-color; when not set, color.text.default)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "font-weight": {
+              "description": "Weight of every heading. (--bd-heading-font-weight; when not set, font.weight.semibold)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
         "icon": {
           "type": "object",
           "$ref": "#/$defs/group",
@@ -7366,6 +8002,47 @@
             },
             "radius": {
               "description": "Corner radius. (--bd-kbd-radius; when not set, radius.sm)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "link": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "color": {
+              "description": "Text and underline color. (--bd-link-color; when not set, color.accent.text)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "underline-offset": {
+              "description": "Space between the text and its underline. (--bd-link-underline-offset; when not set, border-width.thick)",
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
@@ -7681,6 +8358,133 @@
           "additionalProperties": {
             "$ref": "#/$defs/empty-group-2"
           }
+        },
+        "tab-panel": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": {
+              "const": "dimension"
+            },
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "gap": {
+              "description": "Space between the tab list and the panel. (--bd-tab-panel-gap; when not set, space.4)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "tabs": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "font-weight": {
+              "description": "Weight of every tab, so selecting one does not change its width. (--bd-tabs-font-weight; when not set, font.weight.medium)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "indicator": {
+              "description": "The line that marks the selected tab. (--bd-tabs-indicator; when not set, color.accent.indicator)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "indicator-width": {
+              "description": "Thickness of that line. (--bd-tabs-indicator-width; when not set, border-width.thick)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "line": {
+              "description": "The thin line along the list. (--bd-tabs-line; when not set, color.border.default)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "text": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": {
+              "const": "number"
+            },
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "line-height": {
+              "description": "Line height of the text. (--bd-text-line-height; when not set, font.line-height.normal)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-number"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
         }
       },
       "additionalProperties": false
@@ -7723,6 +8527,18 @@
               "description": "The default of field's validationTiming option; see its spec in @design-bedrock/specs.",
               "default": "blur",
               "enum": ["blur", "input", "submit"]
+            }
+          }
+        },
+        "tabs": {
+          "description": "Defaults of tabs options.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "activation": {
+              "description": "The default of tabs's activation option; see its spec in @design-bedrock/specs.",
+              "default": "automatic",
+              "enum": ["automatic", "manual"]
             }
           }
         }
@@ -9221,6 +10037,38 @@
             "dev.design-bedrock": {
               "$ref": "#/$defs/extension-number"
             }
+          }
+        },
+        "$deprecated": {
+          "$ref": "#/$defs/deprecated"
+        }
+      }
+    },
+    "component-token-number": {
+      "type": "object",
+      "required": ["$value"],
+      "additionalProperties": false,
+      "properties": {
+        "$value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value-number"
+            },
+            {
+              "$ref": "#/$defs/alias-number"
+            }
+          ]
+        },
+        "$type": {
+          "const": "number"
+        },
+        "$description": {
+          "$ref": "#/$defs/description"
+        },
+        "$extensions": {
+          "type": "object",
+          "properties": {
+            "dev.design-bedrock": false
           }
         },
         "$deprecated": {

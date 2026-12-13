@@ -202,7 +202,7 @@ describe("a theme with component tokens", () => {
     expect(root).not.toContain("--bd-button-");
     const base = readFileSync(new URL("../../css/src/base.css", import.meta.url), "utf8");
     expect(base).toMatch(
-      /\[data-bd-size="sm"\] \{\s*--bd-control-height: var\(--bd-control-sm-height\);/,
+      /\[data-bd-size="sm"\](?::not\([^)]+\))? \{\s*--bd-control-height: var\(--bd-control-sm-height\);/,
     );
   });
 

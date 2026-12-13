@@ -1,11 +1,17 @@
 import { alert } from "./components/alert.spec.ts";
 import { avatar } from "./components/avatar.spec.ts";
 import { badge } from "./components/badge.spec.ts";
+import { breadcrumbs } from "./components/breadcrumbs.spec.ts";
 import { button } from "./components/button.spec.ts";
+import { card } from "./components/card.spec.ts";
 import { checkbox } from "./components/checkbox.spec.ts";
+import { divider } from "./components/divider.spec.ts";
 import { field } from "./components/field.spec.ts";
+import { grid } from "./components/grid.spec.ts";
+import { heading } from "./components/heading.spec.ts";
 import { ICON_NAMES, icon } from "./components/icon.spec.ts";
 import { kbd } from "./components/kbd.spec.ts";
+import { link } from "./components/link.spec.ts";
 import { option } from "./components/option.spec.ts";
 import { progress } from "./components/progress.spec.ts";
 import { radio } from "./components/radio.spec.ts";
@@ -13,14 +19,8 @@ import { radioGroup } from "./components/radio-group.spec.ts";
 import { select } from "./components/select.spec.ts";
 import { skeleton } from "./components/skeleton.spec.ts";
 import { spinner } from "./components/spinner.spec.ts";
-import { switchSpec } from "./components/switch.spec.ts";
-import { breadcrumbs } from "./components/breadcrumbs.spec.ts";
-import { card } from "./components/card.spec.ts";
-import { divider } from "./components/divider.spec.ts";
-import { grid } from "./components/grid.spec.ts";
-import { heading } from "./components/heading.spec.ts";
-import { link } from "./components/link.spec.ts";
 import { SPACE_STEPS, stack } from "./components/stack.spec.ts";
+import { switchSpec } from "./components/switch.spec.ts";
 import { tabPanel } from "./components/tab-panel.spec.ts";
 import { tabs } from "./components/tabs.spec.ts";
 import { text } from "./components/text.spec.ts";
@@ -39,28 +39,28 @@ export {
   alert,
   avatar,
   badge,
+  breadcrumbs,
   button,
+  card,
   checkbox,
+  divider,
   field,
+  grid,
+  heading,
   ICON_NAMES,
   icon,
   kbd,
+  link,
   option,
   progress,
   radio,
   radioGroup,
+  SPACE_STEPS,
   select,
   skeleton,
   spinner,
-  switchSpec,
-  breadcrumbs,
-  card,
-  divider,
-  grid,
-  heading,
-  link,
-  SPACE_STEPS,
   stack,
+  switchSpec,
   tabPanel,
   tabs,
   text,

@@ -172,3 +172,12 @@ describe("lintCss input", () => {
     }
   });
 });
+
+describe("lintCss negations", () => {
+  it("does not read a component in :not() as the element the attribute is on", () => {
+    expect(rules('[data-bd-size="sm"]:not(.bd-heading, .bd-text) { color: red }')).toEqual([]);
+    expect(rules('.bd-heading[data-bd-size="sm"] { color: red }')).toEqual([
+      "option/unknown-value",
+    ]);
+  });
+});

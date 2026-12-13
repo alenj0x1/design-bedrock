@@ -40,6 +40,7 @@ export {
   isInert,
   renderButton,
 } from "./button.ts";
+export { CARD_PASSTHROUGH, type CardAttrs, type CardOptions, renderCard } from "./card.ts";
 export {
   CHECKBOX_PASSTHROUGH,
   type CheckboxAttrs,
@@ -47,6 +48,12 @@ export {
   renderCheckbox,
 } from "./checkbox.ts";
 export { type Hints, hintIds, inputOrder, needsId } from "./choice.ts";
+export {
+  DIVIDER_PASSTHROUGH,
+  type DividerAttrs,
+  type DividerOptions,
+  renderDivider,
+} from "./divider.ts";
 export {
   COUNTER_THRESHOLD,
   type CounterState,
@@ -69,9 +76,42 @@ export {
   type ValidationEvent,
   type ValidationTiming,
 } from "./field.ts";
+export {
+  GRID_PASSTHROUGH,
+  type GridAttrs,
+  type GridOptions,
+  gridAttrs,
+  renderGrid,
+} from "./grid.ts";
+export {
+  HEADING_PASSTHROUGH,
+  type HeadingAttrs,
+  type HeadingOptions,
+  renderHeading,
+} from "./heading.ts";
 export { ICONS, type IconName, type IconOptions, renderIcon } from "./icon.ts";
 export { createId, toIdent } from "./ids.ts";
 export { KBD_PASSTHROUGH, type KbdAttrs, renderKbd } from "./kbd.ts";
+export {
+  EXTERNAL_LABEL,
+  LINK_PASSTHROUGH,
+  type LinkAttrs,
+  type LinkOptions,
+  linkAttrs,
+  renderLink,
+} from "./link.ts";
+export {
+  type Direction,
+  directionOf,
+  markOverflow,
+  type NavigationOptions,
+  nextIndex,
+  type Orientation,
+  overflowEdges,
+  revealInList,
+  type ScrollBox,
+  scrollByWheel,
+} from "./navigation.ts";
 export {
   formatPercent,
   PROGRESS_PASSTHROUGH,
@@ -117,58 +157,18 @@ export {
   type SpinnerOptions,
 } from "./spinner.ts";
 export {
-  renderSwitch,
-  SWITCH_PASSTHROUGH,
-  type SwitchAttrs,
-  type SwitchOptions,
-} from "./switch.ts";
-export { CARD_PASSTHROUGH, type CardAttrs, type CardOptions, renderCard } from "./card.ts";
-export {
-  DIVIDER_PASSTHROUGH,
-  type DividerAttrs,
-  type DividerOptions,
-  renderDivider,
-} from "./divider.ts";
-export {
-  GRID_PASSTHROUGH,
-  type GridAttrs,
-  type GridOptions,
-  gridAttrs,
-  renderGrid,
-} from "./grid.ts";
-export {
-  HEADING_PASSTHROUGH,
-  type HeadingAttrs,
-  type HeadingOptions,
-  renderHeading,
-} from "./heading.ts";
-export {
-  EXTERNAL_LABEL,
-  LINK_PASSTHROUGH,
-  type LinkAttrs,
-  type LinkOptions,
-  linkAttrs,
-  renderLink,
-} from "./link.ts";
-export {
-  type Direction,
-  directionOf,
-  markOverflow,
-  type NavigationOptions,
-  nextIndex,
-  type Orientation,
-  overflowEdges,
-  revealInList,
-  type ScrollBox,
-  scrollByWheel,
-} from "./navigation.ts";
-export {
   renderStack,
   STACK_PASSTHROUGH,
   type StackAttrs,
   type StackOptions,
   stackAttrs,
 } from "./stack.ts";
+export {
+  renderSwitch,
+  SWITCH_PASSTHROUGH,
+  type SwitchAttrs,
+  type SwitchOptions,
+} from "./switch.ts";
 export {
   panelValue,
   renderTabPanel,

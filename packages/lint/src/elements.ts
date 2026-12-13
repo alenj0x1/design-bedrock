@@ -286,6 +286,8 @@ export function instanceFromAttributes(
     if (!reflect) continue;
     if ("element" in reflect) {
       if (option.values?.includes(tag)) props.set(key, tag);
+      // A number written as the element: the level of h1 to h6.
+      else if (option.type === "number" && /^h[1-6]$/.test(tag)) props.set(key, Number(tag[1]));
       continue;
     }
     if (!attributes.has(reflect.attribute)) continue;

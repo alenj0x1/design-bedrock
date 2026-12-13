@@ -254,3 +254,12 @@ describe("lintHtml input", () => {
     expect(unsafe(finding?.message ?? "")).toBe(false);
   });
 });
+
+describe("lintHtml headings", () => {
+  it("reads the level from the element", () => {
+    const h = (level: number) => `<h${level} class="bd-heading">Title</h${level}>`;
+    expect(rules(`${h(1)}${h(2)}${h(3)}`)).toEqual([]);
+    expect(rules(`${h(1)}${h(1)}`)).toEqual(["heading/one-h1"]);
+    expect(rules(`${h(2)}${h(4)}`)).toEqual(["heading/skipped-level"]);
+  });
+});

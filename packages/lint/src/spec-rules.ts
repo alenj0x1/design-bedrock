@@ -22,7 +22,7 @@ function has(use: Instance, key: string): boolean | undefined {
 }
 
 /** Whether an option surely has this value (its default when it is not set). */
-function is(use: Instance, key: string, value: string | boolean): boolean {
+function is(use: Instance, key: string, value: string | boolean | number): boolean {
   const current = use.props.has(key) ? use.props.get(key) : use.spec.options[key]?.default;
   return current === value;
 }
@@ -65,6 +65,31 @@ function current(use: Instance, key: string) {
   const value = use.props.has(key) ? use.props.get(key) : use.spec.options[key]?.default;
   return value === DYNAMIC ? undefined : value;
 }
+
+/** Surely inside the named component, at any depth. */
+function inside(use: Instance, name: string): boolean {
+  for (let parent = use.parent; parent; parent = parent.parent) {
+    if (parent.spec.name === name) return true;
+  }
+  return false;
+}
+
+/** Whether a component of this name is surely somewhere inside. */
+function holds(use: Instance, name: string): boolean {
+  return use.children.some((child) => child.spec.name === name || holds(child, name));
+}
+
+/** Link text that says nothing about where it goes, folded. */
+const VAGUE_LINKS = new Set([
+  "click here",
+  "here",
+  "link",
+  "more",
+  "read more",
+  "learn more",
+  "this link",
+  "go",
+]);
 
 /** The checks behind each spec rule id. */
 export const SPEC_RULES: Readonly<Record<string, SpecRule>> = {
@@ -162,6 +187,68 @@ export const SPEC_RULES: Readonly<Record<string, SpecRule>> = {
       });
     },
   },
+  "tabs/one-panel": {
+    instance: (use) => !use.content.unknown && childrenOf(use, "tab-panel").length === 1,
+  },
+  "tabs/unique-values": {
+    instance: (use) => {
+      const values = childrenOf(use, "tab-panel")
+        .map((panel) => panel.props.get("value"))
+        .filter((value) => typeof value === "string");
+      return new Set(values).size < values.length;
+    },
+  },
+  "tab-panel/inside-tabs": { instance: outside("tabs") },
+  "link/purpose": {
+    instance: (use) => {
+      const words = use.content.words.trim().replace(/\s+/g, " ").toLowerCase();
+      return !use.content.unknown && VAGUE_LINKS.has(words.replace(/[.…:!]+$/, ""));
+    },
+  },
+  "link/underline-in-text": {
+    instance: (use) => use.parent?.spec.name === "text" && is(use, "underline", "hover"),
+  },
+  "card/no-nesting": { instance: (use) => inside(use, "card") },
+  "card/section-title": {
+    instance: (use) =>
+      is(use, "as", "section") &&
+      has(use, "title") === false &&
+      !use.content.unknown &&
+      !holds(use, "heading"),
+  },
+  "stack/form-action": {
+    instance: (use) => is(use, "as", "form") && has(use, "action") === false,
+  },
+  "stack/landmark-name": {
+    view: (uses) =>
+      ["nav", "form"].flatMap((as) => {
+        const landmarks = uses.filter((use) => is(use, "as", as));
+        if (landmarks.length < 2) return [];
+        return landmarks.filter(
+          (use) => has(use, "aria-label") === false && has(use, "aria-labelledby") === false,
+        );
+      }),
+  },
+  "heading/one-h1": {
+    view: (uses) => uses.filter((use) => is(use, "level", 1)).slice(1),
+  },
+  "heading/skipped-level": {
+    // Uses arrive in the order of the file; an unknown level starts the count again.
+    view: (uses) => {
+      const skipped: Instance[] = [];
+      let previous: number | undefined;
+      for (const use of uses) {
+        const level = current(use, "level");
+        if (typeof level !== "number") {
+          previous = undefined;
+          continue;
+        }
+        if (previous !== undefined && level > previous + 1) skipped.push(use);
+        previous = level;
+      }
+      return skipped;
+    },
+  },
 };
 
 /** The spec rule ids this package checks. */
@@ -179,6 +266,12 @@ export const NOT_CHECKABLE: Readonly<Record<string, string>> = {
     "Whether the amount of work is known depends on the task the app runs, which a file does not show.",
   "avatar/decorative-next-to-name":
     "Whether the same name is shown next to the avatar depends on the layout around it, which a component's markup or a document rarely holds in one place.",
+  "breadcrumbs/text-last":
+    "The scanner sees the links inside breadcrumbs but not where plain text sits between them, so it cannot tell a text item in the middle from the last one.",
+  "grid/content-not-layout":
+    "Whether the items of a grid are alike (cards, tiles) or a column of unrelated sections is a judgment about the content, not something markup says.",
+  "text/color-only":
+    "Whether the words of a danger or success text already say what happened is a question of wording, not of markup.",
   "skeleton/busy-region":
     "The app sets aria-busy on the loading region while skeletons show and removes it after; a file shows one moment.",
 };

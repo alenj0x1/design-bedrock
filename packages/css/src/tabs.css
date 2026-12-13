@@ -32,7 +32,8 @@
     padding-block-end: var(--_bd-line-space);
     border-block-end: var(--bd-border-width-thin) solid var(--_bd-line);
     /* Tabs never shrink or cut their labels: a row that does not fit scrolls, with the wheel
-       too, and its edges fade where tabs are hidden (data-bd-overflow-*, set by script). */
+       too, and its edges fade where tabs are hidden (data-bd-overflow-start and
+       data-bd-overflow-end, set by script). */
     overflow: auto;
     overscroll-behavior: contain;
     scroll-padding-inline: var(--_bd-fade);
