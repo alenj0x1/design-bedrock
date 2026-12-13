@@ -79,5 +79,8 @@ export function toHtml(node: Child): string {
     .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
     .join("");
   if (VOID.has(node.tag)) return `<${node.tag}${attrs}/>`;
-  return `<${node.tag}${attrs}>${node.children.map(toHtml).join("")}</${node.tag}>`;
+  const content = node.children.map(toHtml).join("");
+  // The parser drops one new line right after <textarea>, so a value starting with one keeps it.
+  const lead = node.tag === "textarea" && content.startsWith("\n") ? "\n" : "";
+  return `<${node.tag}${attrs}>${lead}${content}</${node.tag}>`;
 }

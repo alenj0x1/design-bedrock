@@ -1,8 +1,11 @@
 import {
   type ButtonOptions,
   type Child,
+  createId,
+  type FieldOptions,
   type IconName,
   renderButton,
+  renderField,
   renderIcon,
   type VNode,
 } from "@design-bedrock/core";
@@ -24,6 +27,10 @@ function strings(props: Props): Strings {
 export const RENDERERS: Record<string, (props: Props, children: Child[]) => VNode> = {
   button: (props, children) =>
     renderButton(options<ButtonOptions>(props), children, strings(props)),
+  field: (props) => {
+    const attrs = strings(props);
+    return renderField(options<FieldOptions>(props), { ...attrs, id: attrs.id ?? createId() });
+  },
   icon: (props) =>
     renderIcon({
       name: props.name as IconName,

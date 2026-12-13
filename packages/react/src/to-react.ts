@@ -51,9 +51,21 @@ export function toReact(node: Child<ReactNode>, parts: PartProps = {}, key?: num
     const prop = PROPS[name] ?? name;
     props[prop] = BOOLEANS.has(name) ? true : value;
   }
+  let content = vnode.children;
+  // In HTML the value attribute, and a textarea's text, are the starting value: React's
+  // defaultValue. A part that passes value makes it controlled instead.
+  if (vnode.tag === "input" || vnode.tag === "textarea") {
+    if ("value" in props) {
+      props.defaultValue = props.value;
+      delete props.value;
+    }
+    if (vnode.tag === "textarea") {
+      props.defaultValue = content.filter((child) => typeof child === "string").join("");
+      content = [];
+    }
+  }
   if (vnode.part) Object.assign(props, parts[vnode.part]);
-  const children = vnode.children.map((child, i) =>
-    isVNode(child) ? toReact(child, parts, i) : child,
-  );
+  if (props.value !== undefined) delete props.defaultValue;
+  const children = content.map((child, i) => (isVNode(child) ? toReact(child, parts, i) : child));
   return createElement(vnode.tag, props, ...children);
 }

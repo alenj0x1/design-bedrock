@@ -13,10 +13,20 @@ const examples = SPECS.flatMap((spec) =>
   spec.examples.map((example) => [`${spec.name}/${example.id}`, example.tree] as const),
 );
 
+/**
+ * The DOM that HTML builds: attribute names are case-insensitive, and React writes some in
+ * camelCase (readOnly, autoComplete), so both sides are parsed before comparing.
+ */
+function parsed(html: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return template.innerHTML;
+}
+
 describe("DOM parity", () => {
   it.each(examples)("%s renders the same HTML in React as in vanilla", (_, tree) => {
     const react = renderToStaticMarkup(createElement(Render, { node: tree }));
-    expect(react).toBe(toHtml(renderTree(tree)));
+    expect(parsed(react)).toBe(parsed(toHtml(renderTree(tree))));
   });
 });
 

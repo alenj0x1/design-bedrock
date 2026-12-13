@@ -1,15 +1,28 @@
 import { announce, isInert } from "@design-bedrock/core";
+import { fieldElement } from "./field.ts";
 
 const started = new WeakSet<Document>();
 
+/** The custom elements of the components that need one, each made from the page's HTMLElement. */
+const ELEMENTS: Record<string, (base: typeof HTMLElement) => CustomElementConstructor> = {
+  "bd-field": fieldElement,
+};
+
 /**
- * Starts the behavior that HTML alone cannot give, with listeners on the document, so it works
- * for elements added later too. Safe to call more than once. Not for pages where React or
+ * Starts the behavior that HTML alone cannot give: listeners on the document, so it works for
+ * elements added later too, and the custom elements (`<bd-field>`), each defined unless the page
+ * already has one with its name. Safe to call more than once. Not for pages where React or
  * Angular render the components: their adapters do this themselves.
  */
 export function start(doc: Document = document): void {
   if (started.has(doc)) return;
   started.add(doc);
+  const view = doc.defaultView;
+  if (view?.customElements) {
+    for (const [name, make] of Object.entries(ELEMENTS)) {
+      if (!view.customElements.get(name)) view.customElements.define(name, make(view.HTMLElement));
+    }
+  }
   // Capture runs before the app's own listeners: an inert button never reaches them.
   doc.addEventListener("click", guardInertButtons, true);
   doc.addEventListener("click", toggleButtons);
