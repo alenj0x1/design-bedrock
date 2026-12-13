@@ -14,13 +14,48 @@ import {
 } from "@design-bedrock/specs";
 import { documentToHtml, renderTree, toHtml } from "@design-bedrock/vanilla";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BdButton, BdIcon, BdRender } from "../src/index.ts";
+import {
+  BdAlert,
+  BdAvatar,
+  BdBadge,
+  BdButton,
+  BdCheckbox,
+  BdField,
+  BdIcon,
+  BdKbd,
+  BdOption,
+  BdProgress,
+  BdRadio,
+  BdRadioGroup,
+  BdRender,
+  BdSelect,
+  BdSkeleton,
+  BdSpinner,
+  BdSwitch,
+} from "../src/index.ts";
 
 TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 afterEach(() => TestBed.resetTestingModule());
 
 /** The Angular adapter of each component, by spec name. */
-const ADAPTERS: Record<string, Type<unknown>> = { button: BdButton, icon: BdIcon };
+const ADAPTERS: Record<string, Type<unknown>> = {
+  alert: BdAlert,
+  avatar: BdAvatar,
+  badge: BdBadge,
+  button: BdButton,
+  checkbox: BdCheckbox,
+  field: BdField,
+  icon: BdIcon,
+  kbd: BdKbd,
+  option: BdOption,
+  progress: BdProgress,
+  radio: BdRadio,
+  "radio-group": BdRadioGroup,
+  select: BdSelect,
+  skeleton: BdSkeleton,
+  spinner: BdSpinner,
+  switch: BdSwitch,
+};
 
 /** A standalone test component, compiled just in time (no decorator syntax needed). */
 function host<T>(template: string, body: new () => T): Type<T> {
@@ -58,8 +93,7 @@ function toTemplate(node: DocumentNode): string {
   const tag = typeof props.as === "string" ? props.as : Array.isArray(root) ? root[0] : root;
   const attrs = [`bd${pascal(spec.name)}`];
   for (const [name, value] of Object.entries(props)) {
-    const option = spec.options[name];
-    if (option?.reflect && "element" in option.reflect) continue;
+    if (name === "as" || (spec.name === "heading" && name === "level")) continue;
     if (value === null) continue;
     if (typeof value === "string") attrs.push(`${name}="${escapeText(value)}"`);
     else attrs.push(`[${name}]="${JSON.stringify(value)}"`);

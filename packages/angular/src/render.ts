@@ -2,7 +2,6 @@ import {
   afterNextRender,
   afterRenderEffect,
   Directive,
-  DOCUMENT,
   ElementRef,
   inject,
   input,
@@ -14,8 +13,8 @@ import { mountDocument, start } from "@design-bedrock/vanilla";
 /**
  * Renders a screen document inside its host element, which must be empty in the template:
  * `<div [bdRender]="doc" (documentError)="show($event)"></div>`. The document is validated with
- * `parseDocument` and built as DOM nodes by `@design-bedrock/vanilla`, whose `start()` gives the
- * components their behavior. It runs in the browser only: on the server the host stays empty.
+ * `parseDocument` and built as DOM nodes by `@design-bedrock/vanilla`, whose `start()`, on the host
+ * alone, gives the components their behavior. It runs in the browser only: on the server the host stays empty.
  */
 @Directive({ selector: "[bdRender]", exportAs: "bdRender" })
 export class BdRender {
@@ -26,8 +25,8 @@ export class BdRender {
 
   constructor() {
     const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
-    const document = inject(DOCUMENT);
-    afterNextRender(() => start(document));
+    // Only the document's own elements: the Angular components around it have their adapters.
+    afterNextRender(() => start(element));
     afterRenderEffect(() => {
       const input = this.bdRender();
       if (input === undefined || input === null) {

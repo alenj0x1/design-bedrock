@@ -28,3 +28,19 @@ export function hostElement<T extends Element>(templateAttributes: readonly stri
   for (const name of templateAttributes) renderer.removeAttribute(element, name);
   return element;
 }
+
+/** Attributes for a core function from inputs: the unset ones are left out. */
+export function attributes<T extends string>(
+  values: Partial<Record<T, string | null | undefined>>,
+): Partial<Record<T, string>> {
+  const out: Partial<Record<T, string>> = {};
+  for (const [key, value] of Object.entries(values) as [T, string | null | undefined][]) {
+    if (typeof value === "string") out[key] = value;
+  }
+  return out;
+}
+
+/** A model value that a template may write as a bare attribute (`checked`): "" means true. */
+export function isOn(value: unknown): boolean {
+  return value === true || value === "";
+}
