@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/vanilla",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "design-bedrock components without a framework: HTML and DOM writers, screen documents and delegated behavior.",
   "keywords": [
     "design-system",

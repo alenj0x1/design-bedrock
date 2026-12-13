@@ -6,7 +6,7 @@ All notable changes to design-bedrock are listed here. The format follows [Keep 
 
 Changes waiting for the next version sit under **Unreleased** at the top (this section only exists while there are some); `scripts/release.ts` turns it into the new version.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-13
 
 ### Added
 
@@ -70,3 +70,4 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 - Public API with `buildTheme`, `parseTheme`, `themeSchema`, the token catalog and color helpers, and every module under `@design-bedrock/tokens/internal`.
 
 [0.1.0]: https://github.com/alenj0x1/design-bedrock/releases/tag/v0.1.0
+[0.2.0]: https://github.com/alenj0x1/design-bedrock/compare/v0.1.0...v0.2.0

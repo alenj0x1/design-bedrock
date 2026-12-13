@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-free behavior for design-bedrock components: the DOM each component produces, as data, and the logic its adapters share.",
   "keywords": [
     "design-system",

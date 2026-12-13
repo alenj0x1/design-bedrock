@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lint rules for design-bedrock, derived from the component specs and the tokens: classes, options, variables, accessibility and screen documents, with the bedrock-lint CLI.",
   "keywords": [
     "design-system",

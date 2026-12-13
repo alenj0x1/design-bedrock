@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/angular",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "design-bedrock components for Angular: standalone directives and components with signals, the same DOM and behavior as every other adapter.",
   "keywords": [
     "design-system",

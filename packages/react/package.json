@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "design-bedrock components for React 19: the same DOM and behavior as every other adapter.",
   "keywords": [
     "design-system",

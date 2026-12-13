@@ -1,6 +1,6 @@
 {
   "name": "@design-bedrock/link",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Share design-bedrock themes in a URL: the #t= link format, its limits and the bedrock-link CLI.",
   "keywords": [
     "design-system",
