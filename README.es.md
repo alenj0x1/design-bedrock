@@ -294,6 +294,16 @@ Un enlace se ve así: `#t=1.z.eJyr…`: el formato (`1`), el códec y los datos 
 
 `encodeLink` no escribe un enlace que `decodeLink` rechazaría. Todos los formatos publicados se pueden leer siempre.
 
+## Lint
+
+`@design-bedrock/lint` mantiene un proyecto, y a un agente de IA, dentro del sistema de diseño. Sus reglas salen de las specs de los componentes y de los tokens, así que un componente nuevo se revisa en cuanto existe su spec: clases, partes, opciones, valores y variables `--bd-*` desconocidas (con el nombre más cercano), variables privadas y primitivas, `!important` contra los componentes, `role="button"` en un div, opciones obsoletas y las reglas que declara cada spec, como un nombre para los botones de solo ícono.
+
+```sh
+npx bedrock-lint index.html src/app.css src/App.tsx screens/home.json
+```
+
+Lee HTML, CSS, JSX y TSX, y documentos de pantalla, y termina con 1 cuando encuentra un error. Las reglas, la API y cómo correrlo en CI o antes de cada commit están en [su README](packages/lint/README.md) (en inglés). Los agentes de IA empiezan en [docs/agents.es.md](docs/agents.es.md).
+
 ## Desarrollo
 
 ```sh
@@ -318,6 +328,9 @@ packages/tokens/
 packages/link/
   src/          formato de los enlaces y la CLI bedrock-link
   schema/       JSON Schema de los enlaces
+  test/
+packages/lint/
+  src/          reglas a partir de las specs y los tokens, lectores y la CLI bedrock-lint
   test/
 apps/studio/
   src/          el editor de temas (React)

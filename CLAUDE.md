@@ -9,6 +9,7 @@ A sober, adjustable design system. pnpm workspace:
 - `packages/core` (`@design-bedrock/core`): framework-free. Each component's DOM as data (`render<Name>()` returns a `VNode`) and the logic every adapter shares.
 - `packages/vanilla` (`@design-bedrock/vanilla`): `toHtml`, `toDom`, screen documents (`RENDERERS`, `mountDocument`) and delegated behavior (`start()`); custom elements `<bd-*>` (light DOM) where a component needs behavior.
 - `packages/react` (`@design-bedrock/react`): React 19 components that render the core's `VNode` through `toReact`, and `<Render>` for documents (`COMPONENTS`).
+- `packages/lint` (`@design-bedrock/lint`): `lintHtml`, `lintCss`, `lintJsx`, `lintDocument` and the `bedrock-lint` CLI. Rules come from the specs and the tokens, never per component; the rules a spec declares in `lint` are checked in `src/spec-rules.ts` or listed in `NOT_CHECKABLE` with a reason (a test requires one or the other). A new `data-bd-*` attribute written outside a spec option or state, a utility class or a scope variable goes into the tables of `src/knowledge.ts` (tests compare them with the packages).
 
 `apps/studio` is the Studio, a private Vite + React theme editor that uses the packages from source.
 

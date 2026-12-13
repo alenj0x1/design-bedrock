@@ -49,6 +49,10 @@ export interface OptionSpec {
   maxLength?: number;
   description: string;
   valueDescriptions?: Readonly<Record<string, string>>;
+  /** The option is on its way out: what to use instead. Lint warns where it is used. */
+  deprecated?: string;
+  /** Values on their way out, each with what to use instead. Lint warns where they are used. */
+  deprecatedValues?: Readonly<Record<string, string>>;
 }
 
 /** How a state shows in the DOM, which is also what the CSS hooks on. */

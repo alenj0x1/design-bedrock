@@ -13,6 +13,7 @@ export default defineConfig({
       "@design-bedrock/core": source("./packages/core/src/index.ts"),
       "@design-bedrock/vanilla": source("./packages/vanilla/src/index.ts"),
       "@design-bedrock/react": source("./packages/react/src/index.ts"),
+      "@design-bedrock/lint": source("./packages/lint/src/index.ts"),
     },
   },
   test: {

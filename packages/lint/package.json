@@ -1,0 +1,61 @@
+{
+  "name": "@design-bedrock/lint",
+  "version": "0.1.0",
+  "description": "Lint rules for design-bedrock, derived from the component specs and the tokens: classes, options, variables, accessibility and screen documents, with the bedrock-lint CLI.",
+  "keywords": [
+    "design-system",
+    "lint",
+    "css",
+    "html",
+    "jsx",
+    "accessibility",
+    "agents"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/lint"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "bedrock-lint": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@design-bedrock/specs": "workspace:^",
+    "@design-bedrock/tokens": "workspace:^"
+  },
+  "devDependencies": {
+    "@design-bedrock/core": "workspace:*",
+    "@design-bedrock/vanilla": "workspace:*",
+    "@types/node": "24.19.5"
+  }
+}

@@ -74,7 +74,14 @@ export const icon = defineSpec({
     },
   },
   passthrough: ["id"],
-  states: [],
+  states: [
+    {
+      name: "flip",
+      expose: { data: "data-bd-flip" },
+      description:
+        "Set on arrows and chevrons, which point the other way in right-to-left text. Not an option: the icon's name decides it.",
+    },
+  ],
   events: [],
   keyboard: [],
   aria: {

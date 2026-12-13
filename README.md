@@ -294,6 +294,16 @@ A link looks like `#t=1.z.eJyr…`: the format (`1`), the codec and the data in 
 
 `encodeLink` refuses to write a link that `decodeLink` would refuse. Every published format stays readable.
 
+## Lint
+
+`@design-bedrock/lint` keeps a project, and an AI agent, inside the design system. Its rules come from the component specs and the tokens, so a new component is checked as soon as its spec exists: unknown classes, parts, options, values and `--bd-*` variables (with the closest name), private and primitive variables, `!important` against components, `role="button"` on a div, deprecated options, and the rules each spec declares, such as a name for icon-only buttons.
+
+```sh
+npx bedrock-lint index.html src/app.css src/App.tsx screens/home.json
+```
+
+It reads HTML, CSS, JSX and TSX, and screen documents, and exits with 1 when it finds an error. The rules, the API and how to run it in CI or before each commit are in [its README](packages/lint/README.md). AI agents start at [docs/agents.md](docs/agents.md).
+
 ## Development
 
 ```sh
@@ -318,6 +328,9 @@ packages/tokens/
 packages/link/
   src/          link format and the bedrock-link CLI
   schema/       link JSON Schema
+  test/
+packages/lint/
+  src/          rules from the specs and tokens, scanners and the bedrock-lint CLI
   test/
 apps/studio/
   src/          the theme editor (React)

@@ -99,6 +99,11 @@ export const field = defineSpec({
         "An icon and the message, shown while the field is invalid and only then in aria-describedby. It takes the place of the description, so the layout does not jump.",
     },
     {
+      part: "error-text",
+      element: "span",
+      description: "The message inside the error, after its icon; scripts write it here.",
+    },
+    {
       part: "counter",
       element: "p",
       when: "maxLength",
@@ -409,6 +414,12 @@ export const field = defineSpec({
       name: "over-limit",
       expose: { data: "data-bd-over-limit" },
       description: "On the counter, when the text is longer than maxLength.",
+    },
+    {
+      name: "action",
+      expose: { data: "data-bd-action" },
+      description:
+        "On each action button: clear or reveal, the action that scripts run when it is pressed.",
     },
   ],
   events: [
