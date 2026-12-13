@@ -207,18 +207,35 @@ function compounds(masked: string): Array<[number, number]> {
   return found;
 }
 
+/** Start and end of each :not() argument: a class there is what the element is not. */
+function negations(masked: string): Array<[number, number]> {
+  const found: Array<[number, number]> = [];
+  for (const match of masked.matchAll(/:not\(/gi)) {
+    const from = (match.index as number) + match[0].length;
+    let depth = 1;
+    let i = from;
+    for (; i < masked.length && depth > 0; i++) {
+      if (masked[i] === "(") depth++;
+      else if (masked[i] === ")") depth--;
+    }
+    found.push([from, i]);
+  }
+  return found;
+}
+
 const CLASS_IN_SELECTOR = /\.(-?[A-Za-z_][\w-]*)/g;
 const ATTRIBUTE_IN_SELECTOR =
   /\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\s\]]+)\s*(?:[iIsS]\s*)?)?\]/g;
 
 function checkSelector(text: string, masked: string, base: number, k: Knowledge, r: Reporter) {
   const roots: Array<{ at: number; spec: ComponentSpec }> = [];
+  const negated = negations(masked);
   for (const match of masked.matchAll(CLASS_IN_SELECTOR)) {
     const name = match[1] as string;
     const at = match.index as number;
     checkClass(name, base + at + 1, k, r);
     const spec = name.startsWith("bd-") ? k.byName.get(name.slice(3)) : undefined;
-    if (spec) roots.push({ at, spec });
+    if (spec && !negated.some(([from, to]) => at >= from && at < to)) roots.push({ at, spec });
   }
   const ranges = compounds(masked);
   for (const match of masked.matchAll(ATTRIBUTE_IN_SELECTOR)) {

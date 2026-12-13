@@ -5,7 +5,7 @@
 ```js
 import { start, toHtml, renderTree, mountDocument } from "@design-bedrock/vanilla";
 
-start(); // listeners on the document: inert buttons, toggles, fields, mixed checkboxes
+start(); // listeners on the document (inert buttons, toggles, fields, mixed checkboxes) and <bd-tabs>
 
 toHtml(
   renderTree({

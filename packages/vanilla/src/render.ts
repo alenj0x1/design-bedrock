@@ -14,7 +14,8 @@ export function renderTree(node: DocumentNode): Child {
   if (typeof node === "string") return node;
   const render = RENDERERS[node.component];
   if (!render) throw new Error(`No renderer for ${JSON.stringify(node.component)}`);
-  return render(node.props ?? {}, (node.children ?? []).map(renderTree));
+  const children = node.children ?? [];
+  return render(node.props ?? {}, children.map(renderTree), children);
 }
 
 /** Validates an untrusted document, then returns its tree. Throws DocumentError when invalid. */

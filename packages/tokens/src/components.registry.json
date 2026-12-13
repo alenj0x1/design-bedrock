@@ -79,6 +79,26 @@
       "contrast": []
     },
     {
+      "name": "breadcrumbs",
+      "tokens": [
+        {
+          "name": "separator",
+          "type": "color",
+          "fallback": "color.text.muted",
+          "description": "Color of the chevrons."
+        },
+        {
+          "name": "gap",
+          "type": "dimension",
+          "fallback": "space.2",
+          "description": "Space on each side of a chevron."
+        }
+      ],
+      "options": ["label"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "button",
       "tokens": [
         {
@@ -141,6 +161,50 @@
       ]
     },
     {
+      "name": "card",
+      "tokens": [
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.surface",
+          "description": "Fill of the surface."
+        },
+        {
+          "name": "border",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "The thin outline."
+        },
+        {
+          "name": "border-width",
+          "type": "dimension",
+          "fallback": "border-width.thin",
+          "description": "Width of the outline."
+        },
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "surface.radius",
+          "description": "Corners."
+        },
+        {
+          "name": "padding",
+          "type": "dimension",
+          "fallback": "surface.padding",
+          "description": "Space inside the outline."
+        },
+        {
+          "name": "gap",
+          "type": "dimension",
+          "fallback": "space.3",
+          "description": "Space between the header, the children of the body and the footer."
+        }
+      ],
+      "options": ["as", "title", "titleLevel"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "checkbox",
       "tokens": [
         {
@@ -172,6 +236,26 @@
         "disabled",
         "size"
       ],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "divider",
+      "tokens": [
+        {
+          "name": "color",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "Color of the line."
+        },
+        {
+          "name": "width",
+          "type": "dimension",
+          "fallback": "border-width.thin",
+          "description": "Thickness of the line."
+        }
+      ],
+      "options": ["orientation"],
       "behavior": {},
       "contrast": []
     },
@@ -262,6 +346,33 @@
       "contrast": []
     },
     {
+      "name": "grid",
+      "tokens": [],
+      "options": ["as", "columns", "minColumnWidth", "gap", "align"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "heading",
+      "tokens": [
+        {
+          "name": "color",
+          "type": "color",
+          "fallback": "color.text.default",
+          "description": "Text color."
+        },
+        {
+          "name": "font-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.semibold",
+          "description": "Weight of every heading."
+        }
+      ],
+      "options": ["level", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "icon",
       "tokens": [
         {
@@ -292,6 +403,26 @@
         }
       ],
       "options": [],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "link",
+      "tokens": [
+        {
+          "name": "color",
+          "type": "color",
+          "fallback": "color.accent.text",
+          "description": "Text and underline color."
+        },
+        {
+          "name": "underline-offset",
+          "type": "dimension",
+          "fallback": "border-width.thick",
+          "description": "Space between the text and its underline."
+        }
+      ],
+      "options": ["href", "underline", "external", "externalLabel"],
       "behavior": {},
       "contrast": []
     },
@@ -455,6 +586,13 @@
       "contrast": []
     },
     {
+      "name": "stack",
+      "tokens": [],
+      "options": ["as", "direction", "gap", "align", "justify", "wrap", "action", "method"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "switch",
       "tokens": [
         {
@@ -465,6 +603,72 @@
         }
       ],
       "options": ["checked", "description", "required", "disabled", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "tab-panel",
+      "tokens": [
+        {
+          "name": "gap",
+          "type": "dimension",
+          "fallback": "space.4",
+          "description": "Space between the tab list and the panel."
+        }
+      ],
+      "options": ["label", "value", "disabled"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "tabs",
+      "tokens": [
+        {
+          "name": "indicator",
+          "type": "color",
+          "fallback": "color.accent.indicator",
+          "description": "The line that marks the selected tab."
+        },
+        {
+          "name": "indicator-width",
+          "type": "dimension",
+          "fallback": "border-width.thick",
+          "description": "Thickness of that line."
+        },
+        {
+          "name": "line",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "The thin line along the list."
+        },
+        {
+          "name": "font-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.medium",
+          "description": "Weight of every tab, so selecting one does not change its width."
+        }
+      ],
+      "options": ["label", "value", "orientation", "activation", "size"],
+      "behavior": {
+        "activation": {
+          "type": "enum",
+          "default": "automatic",
+          "values": ["automatic", "manual"]
+        }
+      },
+      "contrast": []
+    },
+    {
+      "name": "text",
+      "tokens": [
+        {
+          "name": "line-height",
+          "type": "number",
+          "fallback": "font.line-height.normal",
+          "description": "Line height of the text."
+        }
+      ],
+      "options": ["as", "size", "tone", "weight"],
       "behavior": {},
       "contrast": []
     }

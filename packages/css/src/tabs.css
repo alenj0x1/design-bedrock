@@ -1,0 +1,163 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-tabs {
+    --_bd-indicator: var(--bd-tabs-indicator, var(--bd-color-accent-indicator));
+    --_bd-indicator-width: var(--bd-tabs-indicator-width, var(--bd-border-width-thick));
+    --_bd-line: var(--bd-tabs-line, var(--bd-color-border-default));
+    --_bd-font-weight: var(--bd-tabs-font-weight, var(--bd-font-weight-medium));
+    /* Room around the tabs for the focus ring, which the scrolling list would otherwise cut. */
+    --_bd-ring-space: calc(var(--bd-focus-ring-width) + var(--bd-focus-ring-offset));
+    /* On the line side, the indicator also gets its own room, apart from the ring. */
+    --_bd-line-space: calc(
+      var(--_bd-ring-space) +
+      var(--bd-border-width-thin) +
+      var(--_bd-indicator-width)
+    );
+    --_bd-fade: var(--bd-space-8);
+
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .bd-tabs__list {
+    --_bd-fade-dir: to right;
+    --_bd-fade-start: 0px;
+    --_bd-fade-end: 0px;
+
+    display: flex;
+    min-inline-size: 0;
+    padding: var(--_bd-ring-space);
+    padding-block-end: var(--_bd-line-space);
+    border-block-end: var(--bd-border-width-thin) solid var(--_bd-line);
+    /* Tabs never shrink or cut their labels: a row that does not fit scrolls, with the wheel
+       too, and its edges fade where tabs are hidden (data-bd-overflow-start and
+       data-bd-overflow-end, set by script). */
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-inline: var(--_bd-fade);
+    scrollbar-width: none;
+  }
+  .bd-tabs__list:dir(rtl) {
+    --_bd-fade-dir: to left;
+  }
+  .bd-tabs__list[data-bd-overflow-start] {
+    --_bd-fade-start: var(--_bd-fade);
+  }
+  .bd-tabs__list[data-bd-overflow-end] {
+    --_bd-fade-end: var(--_bd-fade);
+  }
+  .bd-tabs__list:is([data-bd-overflow-start], [data-bd-overflow-end]) {
+    mask-image: linear-gradient(
+      var(--_bd-fade-dir),
+      transparent,
+      #000 var(--_bd-fade-start),
+      #000 calc(100% - var(--_bd-fade-end)),
+      transparent
+    );
+  }
+
+  .bd-tabs__tab {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--bd-control-gap);
+    block-size: calc(var(--bd-control-height) + var(--bd-space-2));
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--bd-control-padding-x);
+    /* Transparent, so forced colors draw an outline around each tab. */
+    border: var(--bd-control-border-width) solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--bd-color-text-secondary);
+    font: inherit;
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-control-font-size);
+    font-weight: var(--_bd-font-weight);
+    line-height: var(--bd-font-line-height-tight);
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    /* On the list's line, below the room left for the focus ring. */
+    inset-block-end: calc(-1 * (var(--bd-control-border-width) + var(--_bd-line-space)));
+    block-size: var(--_bd-indicator-width);
+    background-color: transparent;
+  }
+
+  .bd-tabs__tab[aria-selected="true"] {
+    color: var(--bd-color-text-default);
+  }
+  .bd-tabs__tab[aria-selected="true"]::after {
+    background-color: var(--_bd-indicator);
+  }
+  @media (hover: hover) {
+    .bd-tabs__tab:hover:not(:disabled) {
+      color: var(--bd-color-text-default);
+    }
+  }
+  .bd-tabs__tab:focus-visible {
+    /* Outside the tab and apart from the indicator, so a focused tab that is not selected
+       (manual activation) never looks like the selected one. */
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+  .bd-tabs__tab:disabled {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Vertical: the list on the start side, the line on its end side. */
+  .bd-tabs[data-bd-orientation="vertical"] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .bd-tabs[data-bd-orientation="vertical"] > .bd-tabs__list {
+    --_bd-fade-dir: to bottom;
+    flex-direction: column;
+    padding-block-end: var(--_bd-ring-space);
+    padding-inline-end: var(--_bd-line-space);
+    scroll-padding-inline: 0;
+    scroll-padding-block: var(--_bd-fade);
+    flex: none;
+    max-inline-size: 40%;
+    border-block-end: 0;
+    border-inline-end: var(--bd-border-width-thin) solid var(--_bd-line);
+  }
+  .bd-tabs[data-bd-orientation="vertical"] .bd-tabs__tab {
+    justify-content: flex-start;
+  }
+  .bd-tabs[data-bd-orientation="vertical"] .bd-tabs__tab::after {
+    inset-block: 0;
+    inset-inline: auto calc(-1 * (var(--bd-control-border-width) + var(--_bd-line-space)));
+    block-size: auto;
+    inline-size: var(--_bd-indicator-width);
+  }
+
+  @media (forced-colors: active) {
+    .bd-tabs__tab {
+      border-color: ButtonText;
+    }
+    .bd-tabs__tab[aria-selected="true"]::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .bd-tabs__tab:disabled {
+      color: GrayText;
+      border-color: GrayText;
+      opacity: 1;
+    }
+  }
+}

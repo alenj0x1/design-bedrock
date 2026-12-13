@@ -3,6 +3,7 @@ import { type Child, isVNode, type VNode } from "@design-bedrock/core";
 /** Elements a component may produce; anything else is refused, so no data becomes a <script>. */
 const TAGS = new Set([
   "a",
+  "bd-tabs",
   "button",
   "circle",
   "dialog",

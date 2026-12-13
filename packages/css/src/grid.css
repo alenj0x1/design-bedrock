@@ -1,0 +1,132 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-grid {
+    --_bd-gap: var(--bd-space-4);
+    --_bd-min: calc(var(--bd-space-16) * 4);
+
+    box-sizing: border-box;
+    display: grid;
+    /* As many columns as fit; min() keeps one column from overflowing a narrow grid. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_bd-min)), 1fr));
+    gap: var(--_bd-gap);
+    align-items: stretch;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+  :where(.bd-grid) > * {
+    min-inline-size: 0;
+  }
+
+  .bd-grid[data-bd-min-column-width="xs"] {
+    --_bd-min: calc(var(--bd-space-16) * 2);
+  }
+  .bd-grid[data-bd-min-column-width="sm"] {
+    --_bd-min: calc(var(--bd-space-16) * 3);
+  }
+  .bd-grid[data-bd-min-column-width="lg"] {
+    --_bd-min: calc(var(--bd-space-16) * 5);
+  }
+  .bd-grid[data-bd-min-column-width="xl"] {
+    --_bd-min: calc(var(--bd-space-16) * 6);
+  }
+
+  /* Up to N columns: each track is at least a 1/N share of the width (so no more than N fit)
+     and at least the minimum width (so a narrow grid drops columns, down to one), never wider
+     than the grid. auto-fill keeps N equal tracks even with fewer children. */
+  .bd-grid[data-bd-columns] {
+    --_bd-columns: 1;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(
+          min(
+            100%,
+            max(
+              var(--_bd-min),
+              (100% - (var(--_bd-columns) - 1) * var(--_bd-gap)) /
+              var(--_bd-columns)
+            )
+          ),
+          1fr
+        )
+      );
+  }
+  .bd-grid[data-bd-columns="1"] {
+    --_bd-columns: 1;
+  }
+  .bd-grid[data-bd-columns="2"] {
+    --_bd-columns: 2;
+  }
+  .bd-grid[data-bd-columns="3"] {
+    --_bd-columns: 3;
+  }
+  .bd-grid[data-bd-columns="4"] {
+    --_bd-columns: 4;
+  }
+  .bd-grid[data-bd-columns="5"] {
+    --_bd-columns: 5;
+  }
+  .bd-grid[data-bd-columns="6"] {
+    --_bd-columns: 6;
+  }
+  .bd-grid[data-bd-columns="7"] {
+    --_bd-columns: 7;
+  }
+  .bd-grid[data-bd-columns="8"] {
+    --_bd-columns: 8;
+  }
+  .bd-grid[data-bd-columns="9"] {
+    --_bd-columns: 9;
+  }
+  .bd-grid[data-bd-columns="10"] {
+    --_bd-columns: 10;
+  }
+  .bd-grid[data-bd-columns="11"] {
+    --_bd-columns: 11;
+  }
+  .bd-grid[data-bd-columns="12"] {
+    --_bd-columns: 12;
+  }
+
+  .bd-grid[data-bd-gap="0"] {
+    --_bd-gap: var(--bd-space-0);
+  }
+  .bd-grid[data-bd-gap="1"] {
+    --_bd-gap: var(--bd-space-1);
+  }
+  .bd-grid[data-bd-gap="2"] {
+    --_bd-gap: var(--bd-space-2);
+  }
+  .bd-grid[data-bd-gap="3"] {
+    --_bd-gap: var(--bd-space-3);
+  }
+  .bd-grid[data-bd-gap="5"] {
+    --_bd-gap: var(--bd-space-5);
+  }
+  .bd-grid[data-bd-gap="6"] {
+    --_bd-gap: var(--bd-space-6);
+  }
+  .bd-grid[data-bd-gap="8"] {
+    --_bd-gap: var(--bd-space-8);
+  }
+  .bd-grid[data-bd-gap="10"] {
+    --_bd-gap: var(--bd-space-10);
+  }
+  .bd-grid[data-bd-gap="12"] {
+    --_bd-gap: var(--bd-space-12);
+  }
+  .bd-grid[data-bd-gap="16"] {
+    --_bd-gap: var(--bd-space-16);
+  }
+
+  .bd-grid[data-bd-align="start"] {
+    align-items: start;
+  }
+  .bd-grid[data-bd-align="center"] {
+    align-items: center;
+  }
+  .bd-grid[data-bd-align="end"] {
+    align-items: end;
+  }
+}

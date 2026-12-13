@@ -1,0 +1,54 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-heading {
+    --_bd-color: var(--bd-heading-color, var(--bd-color-text-default));
+    --_bd-font-weight: var(--bd-heading-font-weight, var(--bd-font-weight-semibold));
+    --_bd-size: var(--bd-font-size-lg);
+
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--_bd-color);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--_bd-size);
+    font-weight: var(--_bd-font-weight);
+    line-height: var(--bd-font-line-height-tight);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  /* Without size, the level sets it. */
+  h1.bd-heading {
+    --_bd-size: var(--bd-font-size-3xl);
+  }
+  h2.bd-heading {
+    --_bd-size: var(--bd-font-size-2xl);
+  }
+  h3.bd-heading {
+    --_bd-size: var(--bd-font-size-xl);
+  }
+
+  .bd-heading[data-bd-size="lg"] {
+    --_bd-size: var(--bd-font-size-lg);
+  }
+  .bd-heading[data-bd-size="xl"] {
+    --_bd-size: var(--bd-font-size-xl);
+  }
+  .bd-heading[data-bd-size="2xl"] {
+    --_bd-size: var(--bd-font-size-2xl);
+  }
+  .bd-heading[data-bd-size="3xl"] {
+    --_bd-size: var(--bd-font-size-3xl);
+  }
+  .bd-heading[data-bd-size="4xl"] {
+    --_bd-size: var(--bd-font-size-4xl);
+  }
+  .bd-heading[data-bd-size="5xl"] {
+    --_bd-size: var(--bd-font-size-5xl);
+  }
+
+  .bd-heading .bd-icon {
+    --bd-icon-size: 1em;
+    vertical-align: -0.125em;
+    margin-inline-end: 0.25em;
+  }
+}

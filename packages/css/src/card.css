@@ -1,0 +1,55 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-card {
+    --_bd-bg: var(--bd-card-bg, var(--bd-color-bg-surface));
+    --_bd-border: var(--bd-card-border, var(--bd-color-border-default));
+    --_bd-border-width: var(--bd-card-border-width, var(--bd-border-width-thin));
+    --_bd-radius: var(--bd-card-radius, var(--bd-surface-radius));
+    --_bd-padding: var(--bd-card-padding, var(--bd-surface-padding));
+    --_bd-gap: var(--bd-card-gap, var(--bd-space-3));
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_bd-gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--_bd-padding);
+    border: var(--_bd-border-width) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    overflow-wrap: break-word;
+  }
+  .bd-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--bd-space-2);
+    min-inline-size: 0;
+  }
+  .bd-card__title {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--bd-color-text-default);
+    font-size: var(--bd-font-size-lg);
+    font-weight: var(--bd-font-weight-semibold);
+    line-height: var(--bd-font-line-height-tight);
+  }
+  .bd-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_bd-gap);
+    min-inline-size: 0;
+  }
+  .bd-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--bd-space-2);
+  }
+  :where(.bd-card__body, .bd-card__footer) > * {
+    min-inline-size: 0;
+  }
+}

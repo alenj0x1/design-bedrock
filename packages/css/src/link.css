@@ -1,0 +1,63 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-link {
+    --_bd-color: var(--bd-link-color, var(--bd-color-accent-text));
+    --_bd-underline-offset: var(--bd-link-underline-offset, var(--bd-border-width-thick));
+
+    color: var(--_bd-color);
+    border-radius: var(--bd-radius-sm);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--bd-border-width-thin);
+    text-decoration-color: currentColor;
+    text-underline-offset: var(--_bd-underline-offset);
+    overflow-wrap: break-word;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: text-decoration-thickness, text-decoration-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-link[data-bd-underline="hover"] {
+    text-decoration-color: transparent;
+  }
+  @media (hover: hover) {
+    .bd-link:hover {
+      text-decoration-color: currentColor;
+      text-decoration-thickness: var(--bd-border-width-thick);
+    }
+  }
+  .bd-link:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-border-width-thin);
+    text-decoration-color: currentColor;
+  }
+  .bd-link[aria-current="page"] {
+    color: var(--bd-color-text-default);
+    text-decoration-line: none;
+  }
+
+  .bd-link .bd-icon {
+    --bd-icon-size: 1em;
+    vertical-align: -0.125em;
+  }
+  .bd-link > .bd-icon:first-child {
+    margin-inline-end: 0.25em;
+  }
+  .bd-link__external {
+    white-space: nowrap;
+  }
+  .bd-link__external > .bd-icon {
+    margin-inline-start: 0.25em;
+  }
+
+  @media (forced-colors: active) {
+    .bd-link {
+      color: LinkText;
+      text-decoration-color: currentColor;
+    }
+    .bd-link[aria-current="page"] {
+      color: CanvasText;
+    }
+  }
+}

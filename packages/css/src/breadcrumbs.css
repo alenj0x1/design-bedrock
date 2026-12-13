@@ -1,0 +1,55 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-breadcrumbs {
+    --_bd-separator: var(--bd-breadcrumbs-separator, var(--bd-color-text-muted));
+    --_bd-gap: var(--bd-breadcrumbs-gap, var(--bd-space-2));
+
+    min-inline-size: 0;
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+  }
+  .bd-breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: var(--bd-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bd-breadcrumbs__item {
+    display: inline-flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    color: var(--bd-color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  /* The chevron: two borders of a small square, turned to point to the next item. Empty
+     content, so screen readers do not read it. */
+  .bd-breadcrumbs__item + .bd-breadcrumbs__item::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    inline-size: 0.375em;
+    block-size: 0.375em;
+    margin-inline: calc(var(--_bd-gap) + 0.125em) var(--_bd-gap);
+    border-block-start: var(--bd-border-width-thin) solid var(--_bd-separator);
+    border-inline-end: var(--bd-border-width-thin) solid var(--_bd-separator);
+    transform: rotate(45deg);
+  }
+  .bd-breadcrumbs__item + .bd-breadcrumbs__item:dir(rtl)::before {
+    transform: rotate(-45deg);
+  }
+  .bd-breadcrumbs__current[aria-current="page"] {
+    color: var(--bd-color-text-default);
+    font-weight: var(--bd-font-weight-medium);
+  }
+
+  @media (forced-colors: active) {
+    .bd-breadcrumbs__item + .bd-breadcrumbs__item::before {
+      border-color: CanvasText;
+    }
+  }
+}

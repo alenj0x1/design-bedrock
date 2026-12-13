@@ -2,22 +2,23 @@
 
 @layer bedrock.base {
   /* Size scopes: on a component or any container. They redeclare the semantic control tokens,
-     which are computed on the element that declares them, so everything inside follows. */
-  [data-bd-size="sm"] {
+     which are computed on the element that declares them, so everything inside follows.
+     Heading and text use size for their type only: controls inside them keep the size around. */
+  [data-bd-size="sm"]:not(.bd-heading, .bd-text) {
     --bd-control-height: var(--bd-control-sm-height);
     --bd-control-padding-x: var(--bd-control-sm-padding-x);
     --bd-control-gap: var(--bd-control-sm-gap);
     --bd-control-font-size: var(--bd-control-sm-font-size);
     --bd-control-icon-size: var(--bd-control-sm-icon-size);
   }
-  [data-bd-size="md"] {
+  [data-bd-size="md"]:not(.bd-heading, .bd-text) {
     --bd-control-height: var(--bd-control-md-height);
     --bd-control-padding-x: var(--bd-control-md-padding-x);
     --bd-control-gap: var(--bd-control-md-gap);
     --bd-control-font-size: var(--bd-control-md-font-size);
     --bd-control-icon-size: var(--bd-control-md-icon-size);
   }
-  [data-bd-size="lg"] {
+  [data-bd-size="lg"]:not(.bd-heading, .bd-text) {
     --bd-control-height: var(--bd-control-lg-height);
     --bd-control-padding-x: var(--bd-control-lg-padding-x);
     --bd-control-gap: var(--bd-control-lg-gap);

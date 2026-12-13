@@ -178,6 +178,9 @@ function parseOption(value: unknown, path: string, option: OptionSpec): PropValu
       ) {
         throw new DocumentError(path, `must be between ${option.min} and ${option.max}`);
       }
+      if (option.step !== undefined && !Number.isInteger(value / option.step)) {
+        throw new DocumentError(path, `must be a multiple of ${option.step}`);
+      }
       return value;
     }
     case "url":

@@ -177,7 +177,13 @@ describe("theme.v1.schema.json", () => {
         dark: new Map([token("ink", "color", rgb([0, 0, 0], "#000000"))]),
       },
     };
-    const small = themeSchema(set) as {
+    const emptyRegistry = {
+      tokens: new Map(),
+      options: new Map(),
+      behavior: new Map(),
+      contrast: [],
+    };
+    const small = themeSchema(set, emptyRegistry) as {
       properties: { tokens: Described; modes: Described };
       $defs: Record<string, { enum?: string[] }>;
     };

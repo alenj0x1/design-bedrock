@@ -235,3 +235,98 @@ describe("jsonPositions", () => {
     expect(() => jsonPositions('{"a": }')).not.toThrow();
   });
 });
+
+describe("lintDocument navigation and structure rules", () => {
+  const rules = (root: unknown) => lintDocument({ version: 1, root }).map((f) => f.rule);
+  const panel = (label: string, value?: string) => ({
+    component: "tab-panel",
+    props: value === undefined ? { label } : { label, value },
+    children: [label],
+  });
+
+  it("asks tabs for two panels with their own values, and panels for tabs", () => {
+    const tabs = (...children: unknown[]) => ({
+      component: "tabs",
+      props: { label: "Account" },
+      children,
+    });
+    expect(rules(tabs(panel("Profile"), panel("Security")))).toEqual([]);
+    expect(rules(tabs(panel("Profile")))).toEqual(["tabs/one-panel"]);
+    expect(rules(tabs(panel("Profile", "a"), panel("Security", "a")))).toEqual([
+      "tabs/unique-values",
+    ]);
+    expect(rules({ component: "card", children: [panel("Profile")] })).toEqual([
+      "tab-panel/inside-tabs",
+    ]);
+  });
+
+  it("asks links to say where they go and to keep the underline in text", () => {
+    const link = (text: string, props: Record<string, string> = {}) => ({
+      component: "link",
+      props: { href: "/billing", ...props },
+      children: [text],
+    });
+    expect(rules(link("Billing settings"))).toEqual([]);
+    expect(rules(link("Click here"))).toEqual(["link/purpose"]);
+    expect(rules(link("Read more…"))).toEqual(["link/purpose"]);
+    expect(
+      rules({ component: "text", children: ["See ", link("billing", { underline: "hover" })] }),
+    ).toEqual(["link/underline-in-text"]);
+    expect(rules({ component: "text", children: ["See ", link("billing")] })).toEqual([]);
+  });
+
+  it("keeps cards flat and gives a section card a title", () => {
+    const card = (props: Record<string, string>, ...children: unknown[]) => ({
+      component: "card",
+      props,
+      children,
+    });
+    const words = { component: "text", children: ["Text"] };
+    expect(
+      rules(card({}, { component: "stack", children: [card({ title: "Inner" }, words)] })),
+    ).toEqual(["card/no-nesting"]);
+    expect(rules(card({ as: "section" }, words))).toEqual(["card/section-title"]);
+    expect(rules(card({ as: "section", title: "Plan" }, words))).toEqual([]);
+    expect(
+      rules(
+        card(
+          { as: "section" },
+          { component: "stack", children: [{ component: "heading", children: ["Plan"] }] },
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("asks a form stack for an action, and repeated landmarks for names", () => {
+    const stack = (props: Record<string, string>) => ({
+      component: "stack",
+      props,
+      children: [{ component: "text", children: ["x"] }],
+    });
+    expect(rules(stack({ as: "form", action: "/save" }))).toEqual([]);
+    expect(rules(stack({ as: "form" }))).toEqual(["stack/form-action"]);
+    expect(rules({ component: "stack", children: [stack({ as: "nav" })] })).toEqual([]);
+    expect(
+      rules({
+        component: "stack",
+        children: [stack({ as: "nav" }), stack({ as: "nav", "aria-label": "Pages" })],
+      }),
+    ).toEqual(["stack/landmark-name"]);
+  });
+
+  it("keeps one h1 and no skipped levels", () => {
+    const heading = (level: number) => ({
+      component: "heading",
+      props: { level },
+      children: ["Title"],
+    });
+    const page = (...levels: number[]) => ({
+      component: "stack",
+      children: levels.map(heading),
+    });
+    expect(rules(page(1, 2, 3, 2, 3))).toEqual([]);
+    expect(rules(page(1, 2, 1))).toEqual(["heading/one-h1"]);
+    expect(rules(page(1, 2, 4))).toEqual(["heading/skipped-level"]);
+    expect(rules(page(2, 3))).toEqual([]);
+  });
+});
