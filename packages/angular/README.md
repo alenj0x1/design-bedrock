@@ -30,6 +30,14 @@ export class Editor {
 - While `loading`, or disabled with `focusableWhenDisabled`, clicks never reach your `(click)`. When loading starts, `loadingLabel` ("Loading") is announced politely.
 - `#save="bdButton"` or `viewChild(BdButton)` gives the directive; its `element` is the native element.
 
+## Screen documents
+
+```html
+<div [bdRender]="doc" (documentError)="error = $event.message"></div>
+```
+
+`bdRender` validates the document with `parseDocument` (it is untrusted: it may come from a link or an agent), builds it as DOM nodes inside its host, which must be empty in the template, and starts the behavior of `@design-bedrock/vanilla` once. An invalid document empties the host and emits `documentError`. It runs in the browser only: on the server the host stays empty, and the document appears once the page is running.
+
 Behavior that needs the DOM runs after rendering, never on the server, so the components work with server rendering.
 
 Apache-2.0.

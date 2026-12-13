@@ -5,10 +5,16 @@ import { Component, signal, type Type } from "@angular/core";
 import { type ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BrowserTestingModule, platformBrowserTesting } from "@angular/platform-browser/testing";
-import { type ComponentNode, type DocumentNode, getSpec, SPECS } from "@design-bedrock/specs";
-import { renderTree, toHtml } from "@design-bedrock/vanilla";
+import {
+  type ComponentNode,
+  DocumentError,
+  type DocumentNode,
+  getSpec,
+  SPECS,
+} from "@design-bedrock/specs";
+import { documentToHtml, renderTree, toHtml } from "@design-bedrock/vanilla";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BdButton, BdIcon } from "../src/index.ts";
+import { BdButton, BdIcon, BdRender } from "../src/index.ts";
 
 TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 afterEach(() => TestBed.resetTestingModule());
@@ -18,7 +24,7 @@ const ADAPTERS: Record<string, Type<unknown>> = { button: BdButton, icon: BdIcon
 
 /** A standalone test component, compiled just in time (no decorator syntax needed). */
 function host<T>(template: string, body: new () => T): Type<T> {
-  const imports = Object.values(ADAPTERS);
+  const imports = [...Object.values(ADAPTERS), BdRender];
   return Component({ selector: "bd-test", template, imports })(body) as Type<T>;
 }
 
@@ -244,5 +250,79 @@ describe("BdIcon", () => {
     expect(svg.classList.contains("bd-icon") && svg.classList.contains("extra")).toBe(true);
     expect(svg.querySelector("rect")?.namespaceURI).toBe("http://www.w3.org/2000/svg");
     expect(svg.hasAttribute("name")).toBe(false);
+  });
+});
+
+describe("BdRender", () => {
+  const documents = SPECS.flatMap((spec) =>
+    spec.examples.map((example) => [`${spec.name}/${example.id}`, example.tree] as const),
+  );
+
+  it.each(documents)("%s renders the same DOM as vanilla's documentToHtml", (_, root) => {
+    const doc = { version: 1, root };
+    const fixture = render(
+      host(
+        `<div [bdRender]="doc"></div>`,
+        class {
+          doc = doc;
+        },
+      ),
+    );
+    const div = fixture.nativeElement.querySelector("div") as HTMLDivElement;
+    const template = document.createElement("template");
+    template.innerHTML = documentToHtml(doc);
+    expect([...div.childNodes].map(canonical).join("")).toBe(
+      [...template.content.childNodes].map(canonical).join(""),
+    );
+  });
+
+  it("renders nothing for an invalid document and reports why", () => {
+    const valid = { version: 1, root: { component: "button", children: ["Save"] } };
+    const Host = host(
+      `<div [bdRender]="doc()" (documentError)="errors.push($event)"></div>`,
+      class {
+        doc = signal<unknown>(valid);
+        errors: unknown[] = [];
+      },
+    );
+    const fixture = render(Host);
+    const div = fixture.nativeElement.querySelector("div") as HTMLDivElement;
+    expect(div.querySelector("button.bd-button")).not.toBeNull();
+
+    fixture.componentInstance.doc.set({
+      version: 1,
+      root: { component: "button", props: { onclick: "alert(1)" }, children: ["Save"] },
+    });
+    fixture.detectChanges();
+    expect(div.childNodes.length).toBe(0);
+    expect(fixture.componentInstance.errors).toHaveLength(1);
+    expect(fixture.componentInstance.errors[0]).toBeInstanceOf(DocumentError);
+
+    fixture.componentInstance.doc.set(null);
+    fixture.detectChanges();
+    expect(div.childNodes.length).toBe(0);
+    expect(fixture.componentInstance.errors).toHaveLength(1);
+  });
+
+  it("gives the document's components their behavior, without fighting a bdButton", () => {
+    const doc = {
+      version: 1,
+      root: { component: "button", props: { pressed: false }, children: ["Bold"] },
+    };
+    const Host = host(
+      `<div [bdRender]="doc"></div><button bdButton [(pressed)]="bold" (click)="$event.preventDefault()">Italic</button>`,
+      class {
+        doc = doc;
+        bold = signal<boolean | null>(false);
+      },
+    );
+    const fixture = render(Host);
+    const [fromDocument, fromTemplate] = fixture.nativeElement.querySelectorAll("button");
+    fromDocument.click();
+    expect(fromDocument.getAttribute("aria-pressed")).toBe("true");
+    fromTemplate.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.bold()).toBe(false);
+    expect(fromTemplate.getAttribute("aria-pressed")).toBe("false");
   });
 });

@@ -43,7 +43,9 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@design-bedrock/core": "workspace:^"
+    "@design-bedrock/core": "workspace:^",
+    "@design-bedrock/specs": "workspace:^",
+    "@design-bedrock/vanilla": "workspace:^"
   },
   "peerDependencies": {
     "@angular/core": ">=22.0.0"
@@ -55,8 +57,6 @@
     "@angular/core": "22.3.3",
     "@angular/platform-browser": "22.3.3",
     "@angular/platform-server": "22.3.3",
-    "@design-bedrock/specs": "workspace:*",
-    "@design-bedrock/vanilla": "workspace:*",
     "@types/node": "24.19.5",
     "jsdom": "31.1.0",
     "rxjs": "7.8.2",

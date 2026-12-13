@@ -3,13 +3,17 @@ import { Component } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { provideServerRendering, renderApplication } from "@angular/platform-server";
 import { describe, expect, it } from "vitest";
-import { BdButton, BdIcon } from "../src/index.ts";
+import { BdButton, BdIcon, BdRender } from "../src/index.ts";
 
 const App = Component({
   selector: "bd-app",
-  imports: [BdButton, BdIcon],
-  template: `<button bdButton variant="solid" tone="accent" loading>Save</button><svg bdIcon name="x" label="Close"></svg>`,
-})(class {});
+  imports: [BdButton, BdIcon, BdRender],
+  template: `<button bdButton variant="solid" tone="accent" loading>Save</button><svg bdIcon name="x" label="Close"></svg><main [bdRender]="doc"></main>`,
+})(
+  class {
+    doc = { version: 1, root: { component: "button", children: ["Hidden"] } };
+  },
+);
 
 /** The attributes of the first `<tag ...>` in the HTML, sorted, without Angular's own. */
 function attributes(html: string, tag: string): string[] {
@@ -43,5 +47,7 @@ describe("server rendering", () => {
     ]);
     expect(html).toContain('<path d="M6 6l12 12"></path>');
     expect(html).not.toContain("data-bd-announcer");
+    expect(html).toMatch(/<main[^>]*><\/main>/);
+    expect(html).not.toContain("Hidden");
   });
 });

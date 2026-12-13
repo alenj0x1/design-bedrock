@@ -96,11 +96,14 @@ function guardInertButtons(event: Event): void {
   }
 }
 
-/** A .bd-button with aria-pressed flips it, unless a bd-pressed-change listener cancels. */
+/**
+ * A .bd-button with aria-pressed flips it, unless the click was prevented (as an adapter's toggle
+ * does to keep its value) or a bd-pressed-change listener cancels.
+ */
 function toggleButtons(event: Event): void {
   const target =
     event.target instanceof Element ? event.target.closest(".bd-button[aria-pressed]") : null;
-  if (!target) return;
+  if (!target || event.defaultPrevented) return;
   const pressed = target.getAttribute("aria-pressed") !== "true";
   const change = new CustomEvent("bd-pressed-change", {
     bubbles: true,

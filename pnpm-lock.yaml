@@ -215,6 +215,12 @@ importers:
       '@design-bedrock/core':
         specifier: workspace:^
         version: link:../core
+      '@design-bedrock/specs':
+        specifier: workspace:^
+        version: link:../specs
+      '@design-bedrock/vanilla':
+        specifier: workspace:^
+        version: link:../vanilla
     devDependencies:
       '@angular/common':
         specifier: 22.3.3
@@ -234,12 +240,6 @@ importers:
       '@angular/platform-server':
         specifier: 22.3.3
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@design-bedrock/specs':
-        specifier: workspace:*
-        version: link:../specs
-      '@design-bedrock/vanilla':
-        specifier: workspace:*
-        version: link:../vanilla
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
