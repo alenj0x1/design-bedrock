@@ -1,0 +1,18 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  /* Where the browser lets the open list be styled, it takes the colors of the field. */
+  .bd-option {
+    background-color: var(--bd-color-bg-field);
+    color: var(--bd-color-text-default);
+  }
+  .bd-option:disabled {
+    color: var(--bd-color-text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .bd-option:disabled {
+      color: GrayText;
+    }
+  }
+}

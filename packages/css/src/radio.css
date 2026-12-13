@@ -1,0 +1,146 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-radio {
+    --_bd-size: var(--bd-radio-size, var(--bd-control-icon-size));
+    --_bd-border: var(--bd-radio-border, var(--bd-color-border-control));
+    --_bd-fill: var(--bd-color-accent-indicator);
+    /* Height of one line of the label, to center the box on the first line. */
+    --_bd-line: calc(var(--bd-control-font-size) * var(--bd-font-line-height-tight));
+
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    grid-template-columns: var(--_bd-size) auto;
+    column-gap: var(--bd-control-gap);
+    align-items: start;
+    min-block-size: var(--bd-control-height);
+    vertical-align: middle;
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-control-font-size);
+    line-height: var(--bd-font-line-height-tight);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bd-radio__input {
+    position: relative;
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: var(--_bd-size);
+    block-size: var(--_bd-size);
+    margin-block: calc((var(--bd-control-height) - var(--_bd-size)) / 2) 0;
+    margin-inline: 0;
+    border: var(--bd-control-border-width) solid var(--_bd-border);
+    border-radius: var(--bd-radius-full);
+    background-color: var(--bd-color-bg-field);
+    color: var(--bd-color-accent-on-indicator);
+    font: inherit;
+    cursor: inherit;
+    appearance: none;
+    transition-property: background-color, border-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  /* The dot, cut out of a square of the mark color. */
+  .bd-radio__input::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    clip-path: circle(22% at 50% 50%);
+    opacity: 0;
+    transition: opacity calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1))
+      var(--bd-easing-standard);
+  }
+  .bd-radio__input:checked {
+    border-color: var(--_bd-fill);
+    background-color: var(--_bd-fill);
+  }
+  .bd-radio__input:checked::before {
+    opacity: 1;
+  }
+
+  .bd-radio__label {
+    grid-column: 2;
+    grid-row: 1;
+    padding-block-start: calc((var(--bd-control-height) - var(--_bd-line)) / 2);
+  }
+  .bd-radio__description,
+  .bd-radio__error {
+    grid-column: 2;
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+  }
+  .bd-radio__description {
+    color: var(--bd-color-text-secondary);
+  }
+  .bd-radio__error {
+    color: var(--bd-color-danger-text);
+  }
+  .bd-radio > :last-child:not(.bd-radio__input, .bd-radio__label) {
+    padding-block-end: var(--bd-space-1);
+  }
+
+  /* States */
+  .bd-radio__input:is([aria-invalid="true"], :user-invalid):not(:checked) {
+    --_bd-border: var(--bd-color-danger-border);
+  }
+  @media (hover: hover) {
+    .bd-radio:hover > .bd-radio__input:not(:disabled) {
+      --_bd-border: var(--bd-color-border-control-hover);
+      --_bd-fill: var(--bd-color-accent-indicator-hover);
+    }
+    .bd-radio:hover
+      > .bd-radio__input:is([aria-invalid="true"], :user-invalid):not(:disabled, :checked) {
+      --_bd-border: var(--bd-color-danger-border);
+    }
+  }
+  .bd-radio:active > .bd-radio__input:not(:disabled) {
+    --_bd-fill: var(--bd-color-accent-indicator-active);
+  }
+  .bd-radio__input:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+  .bd-radio:has(> .bd-radio__input:disabled) {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  /* A 44 px target on touch screens, without changing what is drawn. */
+  @media (pointer: coarse) {
+    .bd-radio::before {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, (var(--bd-control-height) - 44px) / 2);
+      inset-inline: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-radio__input {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background-color: Field;
+    }
+    .bd-radio__input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .bd-radio:has(> .bd-radio__input:disabled) {
+      color: GrayText;
+      opacity: 1;
+    }
+    .bd-radio__input:disabled {
+      border-color: GrayText;
+    }
+    .bd-radio__input:disabled:checked {
+      background-color: GrayText;
+      color: Field;
+    }
+  }
+}

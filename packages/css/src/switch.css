@@ -1,0 +1,180 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-switch {
+    --_bd-border: var(--bd-switch-border, var(--bd-color-border-control));
+    --_bd-fill: var(--bd-color-accent-indicator);
+    --_bd-border-width: var(--bd-control-border-width);
+    /* The track follows the icon size of the current control size: 20 by 36 px at md. */
+    --_bd-track-block: calc(var(--bd-control-icon-size) * 1.25);
+    --_bd-track-inline: calc(var(--_bd-track-block) * 1.8);
+    --_bd-gap: 2px;
+    --_bd-thumb: calc(var(--_bd-track-block) - 2 * (var(--_bd-border-width) + var(--_bd-gap)));
+    --_bd-line: calc(var(--bd-control-font-size) * var(--bd-font-line-height-tight));
+
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    grid-template-columns: var(--_bd-track-inline) auto;
+    column-gap: var(--bd-control-gap);
+    align-items: start;
+    min-block-size: var(--bd-control-height);
+    vertical-align: middle;
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-control-font-size);
+    line-height: var(--bd-font-line-height-tight);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The track. */
+  .bd-switch__input {
+    position: relative;
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: var(--_bd-track-inline);
+    block-size: var(--_bd-track-block);
+    margin-block: calc((var(--bd-control-height) - var(--_bd-track-block)) / 2) 0;
+    margin-inline: 0;
+    border: var(--_bd-border-width) solid var(--_bd-border);
+    border-radius: var(--bd-radius-full);
+    background-color: var(--bd-color-bg-field);
+    cursor: inherit;
+    appearance: none;
+    transition-property: background-color, border-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  /* The thumb (::before) and, when on, the check inside it (::after). */
+  .bd-switch__input::before,
+  .bd-switch__input::after {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--_bd-gap);
+    inset-inline-start: var(--_bd-gap);
+    inline-size: var(--_bd-thumb);
+    block-size: var(--_bd-thumb);
+    transition-property: inset-inline-start, background-color, opacity;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-switch__input::before {
+    border-radius: var(--bd-radius-full);
+    background-color: var(--_bd-border);
+  }
+  .bd-switch__input::after {
+    background-color: var(--_bd-fill);
+    clip-path: polygon(24% 51%, 31% 44%, 43% 56%, 69% 30%, 76% 37%, 43% 70%);
+    opacity: 0;
+  }
+  .bd-switch__input:checked {
+    border-color: var(--_bd-fill);
+    background-color: var(--_bd-fill);
+  }
+  .bd-switch__input:checked::before,
+  .bd-switch__input:checked::after {
+    inset-inline-start: calc(
+      var(--_bd-track-inline) -
+      2 *
+      var(--_bd-border-width) -
+      var(--_bd-gap) -
+      var(--_bd-thumb)
+    );
+  }
+  .bd-switch__input:checked::before {
+    background-color: var(--bd-color-accent-on-indicator);
+  }
+  .bd-switch__input:checked::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bd-switch__input::before,
+    .bd-switch__input::after {
+      transition-property: background-color, opacity;
+    }
+  }
+
+  .bd-switch__label {
+    grid-column: 2;
+    grid-row: 1;
+    padding-block-start: calc((var(--bd-control-height) - var(--_bd-line)) / 2);
+  }
+  .bd-switch__description {
+    grid-column: 2;
+    padding-block-end: var(--bd-space-1);
+    color: var(--bd-color-text-secondary);
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+  }
+
+  /* States */
+  @media (hover: hover) {
+    .bd-switch:hover > .bd-switch__input:not(:disabled) {
+      --_bd-border: var(--bd-color-border-control-hover);
+      --_bd-fill: var(--bd-color-accent-indicator-hover);
+    }
+  }
+  .bd-switch:active > .bd-switch__input:not(:disabled) {
+    --_bd-fill: var(--bd-color-accent-indicator-active);
+  }
+  .bd-switch__input:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+  .bd-switch:has(> .bd-switch__input:disabled) {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  /* A 44 px target on touch screens, without changing what is drawn. */
+  @media (pointer: coarse) {
+    .bd-switch::before {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, (var(--bd-control-height) - 44px) / 2);
+      inset-inline: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-switch__input {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background-color: Field;
+    }
+    .bd-switch__input::before {
+      background-color: ButtonText;
+    }
+    .bd-switch__input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .bd-switch__input:checked::before {
+      background-color: HighlightText;
+    }
+    .bd-switch__input::after {
+      background-color: Highlight;
+    }
+    .bd-switch:has(> .bd-switch__input:disabled) {
+      color: GrayText;
+      opacity: 1;
+    }
+    .bd-switch__input:disabled {
+      border-color: GrayText;
+    }
+    .bd-switch__input:disabled::before {
+      background-color: GrayText;
+    }
+    .bd-switch__input:disabled:checked {
+      background-color: GrayText;
+    }
+    .bd-switch__input:disabled:checked::before {
+      background-color: Field;
+    }
+    .bd-switch__input:disabled::after {
+      background-color: GrayText;
+    }
+  }
+}

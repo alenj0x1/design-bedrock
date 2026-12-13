@@ -16,6 +16,50 @@ export function start(doc: Document = document): void {
   // Capture runs before the app's own listeners: an inert button never reaches them.
   doc.addEventListener("click", guardInertButtons, true);
   doc.addEventListener("click", toggleButtons);
+  doc.addEventListener("change", clearIndeterminate);
+  watchIndeterminate(doc);
+}
+
+const INDETERMINATE = "data-bd-indeterminate";
+
+/**
+ * HTML has no attribute for a mixed checkbox, so data-bd-indeterminate sets the DOM property:
+ * on the page now, on elements added later, and whenever the attribute changes.
+ */
+function watchIndeterminate(doc: Document): void {
+  const view = doc.defaultView;
+  if (!view) return;
+  const sync = (element: Element) => {
+    if (element.tagName === "INPUT") {
+      (element as HTMLInputElement).indeterminate = element.hasAttribute(INDETERMINATE);
+    }
+  };
+  const syncTree = (root: Element) => {
+    if (root.hasAttribute(INDETERMINATE)) sync(root);
+    for (const element of root.querySelectorAll(`[${INDETERMINATE}]`)) sync(element);
+  };
+  syncTree(doc.documentElement);
+  const observer = new view.MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === "attributes") sync(record.target as Element);
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1) syncTree(node as Element);
+      }
+    }
+  });
+  observer.observe(doc.documentElement, {
+    subtree: true,
+    childList: true,
+    attributeFilter: [INDETERMINATE],
+  });
+}
+
+/** A click clears the mixed state natively; the attribute follows, so the CSS does too. */
+function clearIndeterminate(event: Event): void {
+  const target = event.target;
+  if (target instanceof Element && target.hasAttribute(INDETERMINATE)) {
+    target.removeAttribute(INDETERMINATE);
+  }
 }
 
 function guardInertButtons(event: Event): void {

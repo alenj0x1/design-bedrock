@@ -1,0 +1,154 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-checkbox {
+    --_bd-size: var(--bd-checkbox-size, var(--bd-control-icon-size));
+    --_bd-radius: var(--bd-checkbox-radius, var(--bd-radius-sm));
+    --_bd-border: var(--bd-checkbox-border, var(--bd-color-border-control));
+    --_bd-fill: var(--bd-color-accent-indicator);
+    /* Height of one line of the label, to center the box on the first line. */
+    --_bd-line: calc(var(--bd-control-font-size) * var(--bd-font-line-height-tight));
+
+    position: relative;
+    box-sizing: border-box;
+    display: inline-grid;
+    grid-template-columns: var(--_bd-size) auto;
+    column-gap: var(--bd-control-gap);
+    align-items: start;
+    min-block-size: var(--bd-control-height);
+    vertical-align: middle;
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-control-font-size);
+    line-height: var(--bd-font-line-height-tight);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bd-checkbox__input {
+    position: relative;
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: var(--_bd-size);
+    block-size: var(--_bd-size);
+    margin-block: calc((var(--bd-control-height) - var(--_bd-size)) / 2) 0;
+    margin-inline: 0;
+    border: var(--bd-control-border-width) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--bd-color-bg-field);
+    color: var(--bd-color-accent-on-indicator);
+    font: inherit;
+    cursor: inherit;
+    appearance: none;
+    transition-property: background-color, border-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  /* The check mark, or the dash when indeterminate, cut out of a square of the mark color. */
+  .bd-checkbox__input::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    clip-path: polygon(12% 50%, 19% 43%, 40% 64%, 81% 23%, 88% 30%, 40% 78%);
+    opacity: 0;
+    transition: opacity calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1))
+      var(--bd-easing-standard);
+  }
+  .bd-checkbox__input:is(:checked, :indeterminate, [data-bd-indeterminate]) {
+    border-color: var(--_bd-fill);
+    background-color: var(--_bd-fill);
+  }
+  .bd-checkbox__input:is(:checked, :indeterminate, [data-bd-indeterminate])::before {
+    opacity: 1;
+  }
+  .bd-checkbox__input:is(:indeterminate, [data-bd-indeterminate])::before {
+    clip-path: polygon(22% 44%, 78% 44%, 78% 56%, 22% 56%);
+  }
+
+  .bd-checkbox__label {
+    grid-column: 2;
+    grid-row: 1;
+    padding-block-start: calc((var(--bd-control-height) - var(--_bd-line)) / 2);
+  }
+  .bd-checkbox__description,
+  .bd-checkbox__error {
+    grid-column: 2;
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+  }
+  .bd-checkbox__description {
+    color: var(--bd-color-text-secondary);
+  }
+  .bd-checkbox__error {
+    color: var(--bd-color-danger-text);
+  }
+  .bd-checkbox > :last-child:not(.bd-checkbox__input, .bd-checkbox__label) {
+    padding-block-end: var(--bd-space-1);
+  }
+
+  /* States */
+  .bd-checkbox__input:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate) {
+    --_bd-border: var(--bd-color-danger-border);
+  }
+  @media (hover: hover) {
+    .bd-checkbox:hover > .bd-checkbox__input:not(:disabled) {
+      --_bd-border: var(--bd-color-border-control-hover);
+      --_bd-fill: var(--bd-color-accent-indicator-hover);
+    }
+    .bd-checkbox:hover
+      > .bd-checkbox__input:is([aria-invalid="true"], :user-invalid):not(
+        :disabled,
+        :checked,
+        :indeterminate
+      ) {
+      --_bd-border: var(--bd-color-danger-border);
+    }
+  }
+  .bd-checkbox:active > .bd-checkbox__input:not(:disabled) {
+    --_bd-fill: var(--bd-color-accent-indicator-active);
+  }
+  .bd-checkbox__input:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+  .bd-checkbox:has(> .bd-checkbox__input:disabled) {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  /* A 44 px target on touch screens, without changing what is drawn. */
+  @media (pointer: coarse) {
+    .bd-checkbox::before {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, (var(--bd-control-height) - 44px) / 2);
+      inset-inline: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-checkbox__input {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background-color: Field;
+    }
+    .bd-checkbox__input:is(:checked, :indeterminate, [data-bd-indeterminate]) {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .bd-checkbox:has(> .bd-checkbox__input:disabled) {
+      color: GrayText;
+      opacity: 1;
+    }
+    .bd-checkbox__input:disabled {
+      border-color: GrayText;
+    }
+    .bd-checkbox__input:disabled:is(:checked, :indeterminate, [data-bd-indeterminate]) {
+      background-color: GrayText;
+      color: Field;
+    }
+  }
+}
