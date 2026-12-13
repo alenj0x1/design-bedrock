@@ -42,6 +42,8 @@ export function Slider(props: SliderProps) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+  // The pointer that drags, read synchronously: state would lag one render behind the moves.
+  const dragPointer = useRef<number | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const span = max - min;
   const share = Math.min(1, Math.max(0, (value - min) / span));
@@ -139,19 +141,26 @@ export function Slider(props: SliderProps) {
         style={{ "--p": `${share * 100}%` } as CSSProperties}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
+          // The gesture is the slider's: no text selection, and no drag of a selection made
+          // elsewhere (which showed the not-allowed cursor and stopped the slider).
+          e.preventDefault();
+          window.getSelection()?.removeAllRanges();
+          e.currentTarget.focus({ preventScroll: true });
           e.currentTarget.setPointerCapture(e.pointerId);
+          dragPointer.current = e.pointerId;
           setDragging(true);
           fromPointer(e);
         }}
-        onPointerMove={(e) => dragging && fromPointer(e)}
-        onPointerUp={() => {
+        onPointerMove={(e) => {
+          if (dragPointer.current === e.pointerId) fromPointer(e);
+        }}
+        onLostPointerCapture={(e) => {
+          if (dragPointer.current !== e.pointerId) return;
+          dragPointer.current = null;
           setDragging(false);
           props.onCommit();
         }}
-        onPointerCancel={() => {
-          setDragging(false);
-          props.onCommit();
-        }}
+        onDragStart={(e) => e.preventDefault()}
         onDoubleClick={() => {
           set(fallback);
           props.onCommit();

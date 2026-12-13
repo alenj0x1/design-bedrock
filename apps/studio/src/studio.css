@@ -634,6 +634,8 @@ svg.i {
   height: var(--bd-space-6);
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   border-radius: var(--bd-radius-sm);
 }
 .track:focus-visible {
