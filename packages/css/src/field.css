@@ -221,8 +221,8 @@
   .bd-field__control:has(> .bd-field__input[aria-invalid="true"]) {
     border-color: var(--bd-color-danger-border);
   }
+  /* The control border keeps 3:1 on bg.subtle in both modes (CONTRAST_RULES checks it). */
   .bd-field__control:has(> .bd-field__input[readonly]) {
-    border-color: var(--bd-color-border-default);
     background-color: var(--bd-color-bg-subtle);
   }
   .bd-field:has(> .bd-field__control > .bd-field__input:disabled) {

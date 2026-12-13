@@ -129,16 +129,10 @@ export function Field(props: FieldProps): ReactNode {
     [ref],
   );
 
-  const message = nativeError ?? options.errorMessage;
   const tree = renderField(
-    {
-      ...options,
-      value: current,
-      invalid: shown,
-      ...(message === undefined ? {} : { errorMessage: message }),
-    },
+    { ...options, value: current, invalid: shown },
     { ...options, id: fieldId },
-    { revealed },
+    { revealed, error: nativeError },
   );
   return toReact(tree, {
     root: { onBlur: handleRootBlur },

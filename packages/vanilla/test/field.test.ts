@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { type FieldOptions, renderField } from "@design-bedrock/core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { ANNOUNCE_DELAY, start, toHtml } from "../src/index.ts";
+import { ANNOUNCE_DELAY, mountDocument, start, toHtml } from "../src/index.ts";
 
 beforeAll(() => start());
 afterEach(() => {
@@ -9,10 +9,10 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** A field inside <bd-field> inside a form, as a page would write it. */
+/** A field inside a form, as a page would write it. */
 function mount(options: Partial<FieldOptions> & { label?: string }, extra = {}) {
   const form = document.createElement("form");
-  form.innerHTML = `<bd-field>${toHtml(renderField({ label: "Email", ...options }, { id: "f", ...extra }))}</bd-field><button>Send</button>`;
+  form.innerHTML = `${toHtml(renderField({ label: "Email", ...options }, { id: "f", ...extra }))}<button>Send</button>`;
   document.body.append(form);
   const input = form.querySelector(".bd-field__input") as HTMLInputElement;
   const q = (selector: string) => form.querySelector(selector) as HTMLElement;
@@ -41,16 +41,47 @@ function leave(input: HTMLElement, next: HTMLElement) {
 
 const describedBy = (input: HTMLElement) => input.getAttribute("aria-describedby");
 
-describe("<bd-field>", () => {
-  it("is defined by start(), which leaves an element already defined alone", () => {
-    expect(customElements.get("bd-field")).toBeDefined();
-    const frame = document.createElement("iframe");
-    document.body.append(frame);
-    const other = frame.contentWindow as Window & typeof globalThis;
-    class Existing extends other.HTMLElement {}
-    other.customElements.define("bd-field", Existing);
-    expect(() => start(other.document)).not.toThrow();
-    expect(other.customElements.get("bd-field")).toBe(Existing);
+describe("field behavior from start()", () => {
+  it("installs its listeners once, however often start() runs", () => {
+    start();
+    start();
+    const { input, reveal } = mount({ type: "password", revealable: true });
+    reveal.click();
+    expect(reveal.getAttribute("aria-pressed")).toBe("true");
+    expect(input.type).toBe("text");
+  });
+
+  it("works in a mounted screen document, with Clear and Show password", () => {
+    const form = document.createElement("form");
+    document.body.append(form);
+    mountDocument(form, {
+      version: 1,
+      root: {
+        component: "field",
+        props: { id: "q", label: "Search", type: "search", value: "design", clearable: true },
+      },
+    });
+    const search = form.querySelector("#q") as HTMLInputElement;
+    const clear = form.querySelector('[data-bd-action="clear"]') as HTMLButtonElement;
+    clear.click();
+    expect(search.value).toBe("");
+    expect(document.activeElement).toBe(search);
+    expect(clear.hidden).toBe(true);
+
+    const container = document.createElement("div");
+    form.append(container);
+    mountDocument(container, {
+      version: 1,
+      root: {
+        component: "field",
+        props: { id: "pw", label: "Password", type: "password", revealable: true },
+      },
+    });
+    const password = form.querySelector("#pw") as HTMLInputElement;
+    const reveal = form.querySelector('[data-bd-action="reveal"]') as HTMLButtonElement;
+    reveal.click();
+    expect(password.type).toBe("text");
+    expect(reveal.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("ties the label to the input, so a click on it focuses the input", () => {
@@ -244,10 +275,28 @@ describe("<bd-field>", () => {
     expect((template.content.querySelector("textarea") as HTMLTextAreaElement).value).toBe("\nHi");
   });
 
-  it("stops listening when removed", () => {
-    const { form, input, counter } = mount({ maxLength: 4 });
-    form.remove();
-    type(input, "abcd");
-    expect(counter.hidden).toBe(true);
+  it("keeps the app's message when the field starts invalid and over the limit", () => {
+    const { input, errorText } = mount({
+      value: "abcdef",
+      maxLength: 3,
+      required: true,
+      invalid: true,
+      errorMessage: "Enter your code",
+    });
+    expect(errorText()).toBe("Characters over the limit: 3");
+    type(input, "");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(errorText()).toBe("Enter your code");
+  });
+
+  it("stops a submit with a value over the limit that nobody edited", () => {
+    const { form, input, errorText } = mount({ value: "abcdef", maxLength: 3 });
+    const sent = vi.fn((event: Event) => event.preventDefault());
+    form.addEventListener("submit", sent);
+    form.requestSubmit();
+    expect(sent).not.toHaveBeenCalled();
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(errorText()).toBe("Characters over the limit: 3");
+    expect(document.activeElement).toBe(input);
   });
 });

@@ -34,13 +34,13 @@ export const field = defineSpec({
       url: "https://design-system.service.gov.uk/components/character-count/",
     },
   ],
-  implementation: { vanilla: "element", native: ["input", "textarea", "label", "button"] },
+  implementation: { vanilla: "css", native: ["input", "textarea", "label", "button"] },
   anatomy: [
     {
       part: "root",
       element: "div",
       description:
-        "A grid: the label, then the control, then a row with the description or the error and the counter. In plain HTML it sits inside <bd-field>, which adds the behavior.",
+        "A grid: the label, then the control, then a row with the description or the error and the counter.",
     },
     {
       part: "label",
@@ -218,7 +218,7 @@ export const field = defineSpec({
       default: null,
       maxLength: 500,
       i18n: true,
-      reflect: null,
+      reflect: { attribute: "data-bd-error-message", behavior: true },
       description:
         "What is wrong and how to fix it. Without it, the field shows the browser's own message.",
     },
@@ -392,7 +392,8 @@ export const field = defineSpec({
     {
       name: "readonly",
       expose: { attribute: "readonly" },
-      description: "Read-only: a subtle background and a quiet border, still focusable.",
+      description:
+        "Read-only: a subtle background behind the usual border, which keeps 3:1 on it; still focusable.",
     },
     {
       name: "invalid",

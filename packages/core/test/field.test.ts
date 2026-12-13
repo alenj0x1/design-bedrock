@@ -178,6 +178,22 @@ describe("renderField", () => {
     expect(inputOf(render({ label: "A" })).attrs["aria-describedby"]).toBeUndefined();
   });
 
+  it("keeps the app's message apart from the one shown", () => {
+    const options = {
+      label: "Code",
+      maxLength: 3,
+      value: "abcd",
+      invalid: true,
+      errorMessage: "Enter your code",
+    };
+    const node = render(options);
+    expect(node.attrs["data-bd-error-message"]).toBe("Enter your code");
+    expect(text(byClass(node, "bd-field__error"))).toBe("Characters over the limit: 1");
+    const native = renderField(options, { id: "f" }, { error: "Please fill out this field." });
+    expect(text(byClass(native, "bd-field__error"))).toBe("Please fill out this field.");
+    expect(native.attrs["data-bd-error-message"]).toBe("Enter your code");
+  });
+
   it("shows the counter from 80% of the limit and reserves it below", () => {
     const below = render({ label: "A", maxLength: 10, value: "1234567" });
     expect((byClass(below, "bd-field__counter") as VNode).attrs.hidden).toBe("");

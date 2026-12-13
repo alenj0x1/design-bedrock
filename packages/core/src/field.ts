@@ -32,9 +32,11 @@ export const FIELD_TEXT = {
 /** The counter shows once the text reaches this share of maxLength. */
 export const COUNTER_THRESHOLD = 0.8;
 
-/** What only the adapters know: whether the password is shown. */
+/** What only the adapters know: whether the password is shown, and the error they found. */
 export interface FieldState {
   revealed?: boolean;
+  /** The message to show instead of errorMessage, such as the browser's own. */
+  error?: string | null;
 }
 
 /** The ids of the parts that refer to each other, made from the input's id. */
@@ -205,15 +207,18 @@ export function renderField(
   const counter = maxLength === null ? null : counterState(value, maxLength, options);
   const revealable = options.revealable === true && type === "password";
   const revealed = revealable && state.revealed === true;
-  // While hidden, the error holds the app's message, which the vanilla element reads.
-  const message = errorText({
-    over: invalid && counter?.over,
-    overText: counter?.text,
-    errorMessage: options.errorMessage,
-  });
+  const message =
+    state.error ??
+    errorText({
+      over: invalid && counter?.over,
+      overText: counter?.text,
+      errorMessage: options.errorMessage,
+    });
 
   const root: Attrs = { class: "bd-field" };
   if (options.size) root["data-bd-size"] = options.size;
+  // The app's own message, for the vanilla behavior to show when it finds an error.
+  if (options.errorMessage) root["data-bd-error-message"] = options.errorMessage;
   if (options.validationTiming && options.validationTiming !== "blur") {
     root["data-bd-validation-timing"] = options.validationTiming;
   }
