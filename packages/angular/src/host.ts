@@ -1,0 +1,30 @@
+import { ElementRef, inject, Renderer2 } from "@angular/core";
+
+/** Every option of a core function, with unset inputs allowed as undefined or null. */
+export type Inputs<T> = { [K in keyof T]-?: T[K] | null | undefined };
+
+/**
+ * The options for a core function from a directive's inputs. Every key is required, so a new
+ * spec option does not compile until its input exists. Unset inputs are left out: the core reads
+ * a missing option as its default.
+ */
+export function options<T>(values: Inputs<T>): T {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== null) out[key] = value;
+  }
+  return out as T;
+}
+
+/**
+ * The host element of a directive or component, without the attributes that only Angular reads:
+ * the selector's (`bdButton`) and those of inputs that are not HTML attributes (`variant="solid"`
+ * sets the input and, in Angular, the attribute too). So the DOM is the core's. Call it in a field
+ * initializer; it runs on the server too.
+ */
+export function hostElement<T extends Element>(templateAttributes: readonly string[]): T {
+  const element = inject<ElementRef<T>>(ElementRef).nativeElement;
+  const renderer = inject(Renderer2);
+  for (const name of templateAttributes) renderer.removeAttribute(element, name);
+  return element;
+}

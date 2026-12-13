@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { angularSource } from "./packages/angular/test/compile.ts";
 
 const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
+  plugins: [angularSource()],
   // The Studio's tests use the packages from source, as the Studio does, so they run before a build.
   resolve: {
     alias: {
