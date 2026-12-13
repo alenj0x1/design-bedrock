@@ -1,0 +1,55 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-avatar {
+    --_bd-bg: var(--bd-avatar-bg, var(--bd-color-neutral-soft));
+    --_bd-fg: var(--bd-avatar-fg, var(--bd-color-neutral-text));
+    --_bd-radius: var(--bd-radius-full);
+    --_bd-size: var(--bd-control-height);
+
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_bd-size);
+    block-size: var(--_bd-size);
+    border-radius: var(--_bd-radius);
+    overflow: hidden;
+    background-color: var(--_bd-bg);
+    color: var(--_bd-fg);
+    font-family: var(--bd-font-family-sans);
+    font-size: calc(var(--_bd-size) * 0.4);
+    font-weight: var(--bd-font-weight-medium);
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+  }
+  .bd-avatar[data-bd-shape="square"] {
+    --_bd-radius: var(--bd-avatar-square-radius, var(--bd-radius-md));
+  }
+
+  .bd-avatar__image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* The alt text of a photo that fails stays unseen until the initials replace it. */
+    color: transparent;
+  }
+  .bd-avatar__initials {
+    white-space: nowrap;
+  }
+  /* Only one of them is shown, and read: the image, or the initials once it fails. */
+  .bd-avatar__image:not([hidden]) ~ .bd-avatar__initials {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .bd-avatar {
+      border: var(--bd-border-width-thin) solid CanvasText;
+    }
+  }
+}

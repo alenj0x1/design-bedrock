@@ -3986,7 +3986,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "default": {
-                      "description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and accent.soft (autofilled fields). (--bd-color-text-default)",
+                      "description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and the soft fill of every role (alerts, and autofilled fields on accent.soft). (--bd-color-text-default)",
                       "default": {
                         "$value": "{palette.gray.900}"
                       },
@@ -4061,7 +4061,7 @@
                   }
                 },
                 "focus-ring": {
-                  "description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected, so focus is always visible. (--bd-color-focus-ring)",
+                  "description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover, selected and the soft fill of every role (controls inside alerts), so focus is always visible. (--bd-color-focus-ring)",
                   "default": {
                     "$value": "{palette.accent.600}"
                   },
@@ -4147,7 +4147,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet accent fill for soft buttons, badges and callouts. accent.text reaches 4.5:1 on it. (--bd-color-accent-soft)",
+                      "description": "Quiet accent fill for soft buttons, badges and alerts. accent.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-accent-soft)",
                       "default": {
                         "$value": "{palette.accent.100}"
                       },
@@ -4294,7 +4294,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "solid": {
-                      "description": "Fill of destructive buttons and error badges. Text on it uses danger.on-solid, which reaches 4.5:1. (--bd-color-danger-solid)",
+                      "description": "Fill of destructive buttons, error badges and danger progress bars. Text on it uses danger.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track. (--bd-color-danger-solid)",
                       "default": {
                         "$value": "{palette.danger.seed}"
                       },
@@ -4350,7 +4350,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet danger fill for error callouts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it. (--bd-color-danger-soft)",
+                      "description": "Quiet danger fill for error alerts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-danger-soft)",
                       "default": {
                         "$value": "{palette.danger.100}"
                       },
@@ -4497,7 +4497,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet warning fill for callouts and badges. warning.text reaches 4.5:1 on it. (--bd-color-warning-soft)",
+                      "description": "Quiet warning fill for alerts and badges. warning.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-warning-soft)",
                       "default": {
                         "$value": "{palette.warning.100}"
                       },
@@ -4588,7 +4588,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "solid": {
-                      "description": "Fill of success badges and confirming buttons. Text on it uses success.on-solid, which reaches 4.5:1. (--bd-color-success-solid)",
+                      "description": "Fill of success badges, confirming buttons and success progress bars. Text on it uses success.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track. (--bd-color-success-solid)",
                       "default": {
                         "$value": "{palette.success.600}"
                       },
@@ -4644,7 +4644,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet success fill for confirmation callouts and badges. success.text reaches 4.5:1 on it. (--bd-color-success-soft)",
+                      "description": "Quiet success fill for confirmation alerts and badges. success.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-success-soft)",
                       "default": {
                         "$value": "{palette.success.100}"
                       },
@@ -4791,7 +4791,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet gray fill for secondary buttons, tags and badges. neutral.text reaches 4.5:1 on it. (--bd-color-neutral-soft)",
+                      "description": "Quiet gray fill for secondary buttons, tags, badges, avatars and alerts. neutral.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-neutral-soft)",
                       "default": {
                         "$value": "{palette.gray.100}"
                       },
@@ -5168,7 +5168,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "default": {
-                      "description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and accent.soft (autofilled fields). (--bd-color-text-default)",
+                      "description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and the soft fill of every role (alerts, and autofilled fields on accent.soft). (--bd-color-text-default)",
                       "default": {
                         "$value": "{palette.gray.150}"
                       },
@@ -5243,7 +5243,7 @@
                   }
                 },
                 "focus-ring": {
-                  "description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected, so focus is always visible. (--bd-color-focus-ring)",
+                  "description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover, selected and the soft fill of every role (controls inside alerts), so focus is always visible. (--bd-color-focus-ring)",
                   "default": {
                     "$value": "{palette.accent.400}"
                   },
@@ -5329,7 +5329,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet accent fill for soft buttons, badges and callouts. accent.text reaches 4.5:1 on it. (--bd-color-accent-soft)",
+                      "description": "Quiet accent fill for soft buttons, badges and alerts. accent.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-accent-soft)",
                       "default": {
                         "$value": "{palette.accent.900}"
                       },
@@ -5476,7 +5476,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "solid": {
-                      "description": "Fill of destructive buttons and error badges. Text on it uses danger.on-solid, which reaches 4.5:1. (--bd-color-danger-solid)",
+                      "description": "Fill of destructive buttons, error badges and danger progress bars. Text on it uses danger.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track. (--bd-color-danger-solid)",
                       "default": {
                         "$value": "{palette.danger.400}"
                       },
@@ -5532,7 +5532,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet danger fill for error callouts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it. (--bd-color-danger-soft)",
+                      "description": "Quiet danger fill for error alerts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-danger-soft)",
                       "default": {
                         "$value": "{palette.danger.900}"
                       },
@@ -5679,7 +5679,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet warning fill for callouts and badges. warning.text reaches 4.5:1 on it. (--bd-color-warning-soft)",
+                      "description": "Quiet warning fill for alerts and badges. warning.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-warning-soft)",
                       "default": {
                         "$value": "{palette.warning.900}"
                       },
@@ -5770,7 +5770,7 @@
                       "$ref": "#/$defs/deprecated"
                     },
                     "solid": {
-                      "description": "Fill of success badges and confirming buttons. Text on it uses success.on-solid, which reaches 4.5:1. (--bd-color-success-solid)",
+                      "description": "Fill of success badges, confirming buttons and success progress bars. Text on it uses success.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track. (--bd-color-success-solid)",
                       "default": {
                         "$value": "{palette.success.seed}"
                       },
@@ -5826,7 +5826,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet success fill for confirmation callouts and badges. success.text reaches 4.5:1 on it. (--bd-color-success-soft)",
+                      "description": "Quiet success fill for confirmation alerts and badges. success.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-success-soft)",
                       "default": {
                         "$value": "{palette.success.900}"
                       },
@@ -5973,7 +5973,7 @@
                       ]
                     },
                     "soft": {
-                      "description": "Quiet gray fill for secondary buttons, tags and badges. neutral.text reaches 4.5:1 on it. (--bd-color-neutral-soft)",
+                      "description": "Quiet gray fill for secondary buttons, tags, badges, avatars and alerts. neutral.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1. (--bd-color-neutral-soft)",
                       "default": {
                         "$value": "{palette.gray.850}"
                       },

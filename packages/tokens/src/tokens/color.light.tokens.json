@@ -117,7 +117,7 @@
     },
     "text": {
       "default": {
-        "$description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and accent.soft (autofilled fields).",
+        "$description": "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and the soft fill of every role (alerts, and autofilled fields on accent.soft).",
         "$value": "{palette.gray.900}",
         "$extensions": {
           "dev.design-bedrock": {
@@ -161,7 +161,7 @@
       }
     },
     "focus-ring": {
-      "$description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover and selected, so focus is always visible.",
+      "$description": "Keyboard focus outline: 3:1 against canvas, surface, subtle, field, overlay, subtle-hover, selected and the soft fill of every role (controls inside alerts), so focus is always visible.",
       "$value": "{palette.accent.600}",
       "$extensions": {
         "dev.design-bedrock": {
@@ -207,7 +207,7 @@
         }
       },
       "soft": {
-        "$description": "Quiet accent fill for soft buttons, badges and callouts. accent.text reaches 4.5:1 on it.",
+        "$description": "Quiet accent fill for soft buttons, badges and alerts. accent.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1.",
         "$value": "{palette.accent.100}"
       },
       "soft-hover": {
@@ -265,7 +265,7 @@
     },
     "danger": {
       "solid": {
-        "$description": "Fill of destructive buttons and error badges. Text on it uses danger.on-solid, which reaches 4.5:1.",
+        "$description": "Fill of destructive buttons, error badges and danger progress bars. Text on it uses danger.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track.",
         "$value": "{palette.danger.600}"
       },
       "solid-hover": {
@@ -281,7 +281,7 @@
         "$value": "{palette.gray.0}"
       },
       "soft": {
-        "$description": "Quiet danger fill for error callouts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it.",
+        "$description": "Quiet danger fill for error alerts, badges and soft destructive buttons. danger.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1.",
         "$value": "{palette.danger.100}"
       },
       "soft-hover": {
@@ -319,7 +319,7 @@
         "$value": "{palette.gray.0}"
       },
       "soft": {
-        "$description": "Quiet warning fill for callouts and badges. warning.text reaches 4.5:1 on it.",
+        "$description": "Quiet warning fill for alerts and badges. warning.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1.",
         "$value": "{palette.warning.100}"
       },
       "soft-hover": {
@@ -341,7 +341,7 @@
     },
     "success": {
       "solid": {
-        "$description": "Fill of success badges and confirming buttons. Text on it uses success.on-solid, which reaches 4.5:1.",
+        "$description": "Fill of success badges, confirming buttons and success progress bars. Text on it uses success.on-solid, which reaches 4.5:1; as a progress fill it reaches 3:1 against the bg.subtle track.",
         "$value": "{palette.success.600}"
       },
       "solid-hover": {
@@ -357,7 +357,7 @@
         "$value": "{palette.gray.0}"
       },
       "soft": {
-        "$description": "Quiet success fill for confirmation callouts and badges. success.text reaches 4.5:1 on it.",
+        "$description": "Quiet success fill for confirmation alerts and badges. success.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1.",
         "$value": "{palette.success.100}"
       },
       "soft-hover": {
@@ -395,7 +395,7 @@
         "$value": "{palette.gray.0}"
       },
       "soft": {
-        "$description": "Quiet gray fill for secondary buttons, tags and badges. neutral.text reaches 4.5:1 on it.",
+        "$description": "Quiet gray fill for secondary buttons, tags, badges, avatars and alerts. neutral.text reaches 4.5:1 on it, text.default 7:1 and the focus ring 3:1.",
         "$value": "{palette.gray.100}"
       },
       "soft-hover": {

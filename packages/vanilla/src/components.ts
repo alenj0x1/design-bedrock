@@ -1,4 +1,7 @@
 import {
+  type AlertOptions,
+  type AvatarOptions,
+  type BadgeOptions,
   type ButtonOptions,
   type CheckboxOptions,
   type Child,
@@ -7,18 +10,28 @@ import {
   type IconName,
   needsId,
   type OptionOptions,
+  type ProgressOptions,
   type RadioGroupOptions,
   type RadioOptions,
+  renderAlert,
+  renderAvatar,
+  renderBadge,
   renderButton,
   renderCheckbox,
   renderField,
   renderIcon,
+  renderKbd,
   renderOption,
+  renderProgress,
   renderRadio,
   renderRadioGroup,
   renderSelect,
+  renderSkeleton,
+  renderSpinner,
   renderSwitch,
   type SelectOptions,
+  type SkeletonOptions,
+  type SpinnerOptions,
   type SwitchOptions,
   type VNode,
 } from "@design-bedrock/core";
@@ -51,6 +64,9 @@ const hints = (props: Props) =>
 
 /** How each component of a screen document becomes DOM. */
 export const RENDERERS: Record<string, (props: Props, children: Child[]) => VNode> = {
+  alert: (props, children) => renderAlert(options<AlertOptions>(props), children, strings(props)),
+  avatar: (props) => renderAvatar(options<AvatarOptions>(props), strings(props)),
+  badge: (props, children) => renderBadge(options<BadgeOptions>(props), children, strings(props)),
   button: (props, children) =>
     renderButton(options<ButtonOptions>(props), children, strings(props)),
   checkbox: (props, children) =>
@@ -82,4 +98,8 @@ export const RENDERERS: Record<string, (props: Props, children: Child[]) => VNod
     renderSelect(options<SelectOptions>(props), children, withId(props, true, "bd-select")),
   switch: (props, children) =>
     renderSwitch(options<SwitchOptions>(props), children, withId(props, hints(props), "bd-switch")),
+  kbd: (props, children) => renderKbd(children, strings(props)),
+  progress: (props) => renderProgress(options<ProgressOptions>(props), strings(props)),
+  skeleton: (props) => renderSkeleton(options<SkeletonOptions>(props), strings(props)),
+  spinner: (props) => renderSpinner(options<SpinnerOptions>(props), strings(props)),
 };

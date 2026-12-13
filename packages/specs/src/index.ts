@@ -1,11 +1,18 @@
+import { alert } from "./components/alert.spec.ts";
+import { avatar } from "./components/avatar.spec.ts";
+import { badge } from "./components/badge.spec.ts";
 import { button } from "./components/button.spec.ts";
 import { checkbox } from "./components/checkbox.spec.ts";
 import { field } from "./components/field.spec.ts";
 import { ICON_NAMES, icon } from "./components/icon.spec.ts";
+import { kbd } from "./components/kbd.spec.ts";
 import { option } from "./components/option.spec.ts";
+import { progress } from "./components/progress.spec.ts";
 import { radio } from "./components/radio.spec.ts";
 import { radioGroup } from "./components/radio-group.spec.ts";
 import { select } from "./components/select.spec.ts";
+import { skeleton } from "./components/skeleton.spec.ts";
+import { spinner } from "./components/spinner.spec.ts";
 import { switchSpec } from "./components/switch.spec.ts";
 import type { ComponentSpec } from "./types.ts";
 
@@ -18,18 +25,43 @@ export {
   type ScreenDocument,
 } from "./document.ts";
 export * from "./types.ts";
-export { button, checkbox, field, ICON_NAMES, icon, option, radio, radioGroup, select, switchSpec };
+export {
+  alert,
+  avatar,
+  badge,
+  button,
+  checkbox,
+  field,
+  ICON_NAMES,
+  icon,
+  kbd,
+  option,
+  progress,
+  radio,
+  radioGroup,
+  select,
+  skeleton,
+  spinner,
+  switchSpec,
+};
 
 /** Every component spec, sorted by name. */
 export const SPECS: readonly ComponentSpec[] = [
+  alert,
+  avatar,
+  badge,
   button,
   checkbox,
   field,
   icon,
+  kbd,
   option,
+  progress,
   radio,
   radioGroup,
   select,
+  skeleton,
+  spinner,
   switchSpec,
 ].sort((a, b) => (a.name < b.name ? -1 : 1));
 

@@ -17,6 +17,9 @@ export function start(doc: Document = document): void {
   doc.addEventListener("click", guardInertButtons, true);
   doc.addEventListener("click", toggleButtons);
   doc.addEventListener("change", clearIndeterminate);
+  doc.addEventListener("click", dismissAlerts);
+  // Load errors do not bubble: only a capturing listener on the document hears them.
+  doc.addEventListener("error", hideBrokenAvatars, true);
   watchIndeterminate(doc);
 }
 
@@ -59,6 +62,24 @@ function clearIndeterminate(event: Event): void {
   const target = event.target;
   if (target instanceof Element && target.hasAttribute(INDETERMINATE)) {
     target.removeAttribute(INDETERMINATE);
+  }
+}
+
+/** The close button of an alert fires bd-dismiss on it, then removes it unless cancelled. */
+function dismissAlerts(event: Event): void {
+  const button =
+    event.target instanceof Element ? event.target.closest(".bd-alert__dismiss") : null;
+  const alert = button?.closest(".bd-alert");
+  if (!alert) return;
+  const dismiss = new CustomEvent("bd-dismiss", { bubbles: true, cancelable: true });
+  if (alert.dispatchEvent(dismiss)) alert.remove();
+}
+
+/** An avatar photo that fails to load is hidden, and the initials behind it show. */
+function hideBrokenAvatars(event: Event): void {
+  const target = event.target;
+  if (target instanceof Element && target.matches("img.bd-avatar__image")) {
+    target.setAttribute("hidden", "");
   }
 }
 
