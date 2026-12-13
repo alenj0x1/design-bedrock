@@ -249,6 +249,55 @@ export const SPEC_RULES: Readonly<Record<string, SpecRule>> = {
       return skipped;
     },
   },
+  "dialog/alert-needs-actions": {
+    instance: (use) =>
+      is(use, "role", "alertdialog") &&
+      is(use, "closeButton", false) &&
+      !use.content.unknown &&
+      !holds(use, "dialog-footer"),
+  },
+  "dialog/one-main-action": {
+    instance: (use) =>
+      childrenOf(use, "dialog-footer").some(
+        (footer) =>
+          childrenOf(footer, "button").filter((btn) => is(btn, "variant", "solid")).length > 1,
+      ),
+  },
+  "menu/icon-only-needs-icon": {
+    instance: (use) => is(use, "iconOnly", true) && has(use, "icon") === false,
+  },
+  "menu/not-for-navigation": {
+    instance: (use) => {
+      const items = childrenOf(use, "menu-item");
+      return !use.content.unknown && items.length > 0 && items.every((item) => is(item, "as", "a"));
+    },
+  },
+  "menu-item/link-needs-href": {
+    instance: (use) => is(use, "as", "a") && has(use, "href") === false,
+  },
+  "popover/icon-only-needs-icon": {
+    instance: (use) => is(use, "iconOnly", true) && has(use, "icon") === false,
+  },
+  "tooltip/not-on-disabled": {
+    instance: (use) => {
+      const trigger = use.children[0];
+      return (
+        use.source !== "html" &&
+        trigger !== undefined &&
+        is(trigger, "disabled", true) &&
+        !is(trigger, "focusableWhenDisabled", true)
+      );
+    },
+  },
+  "tooltip/not-the-name": {
+    instance: (use) => {
+      const trigger = use.children[0];
+      return use.source !== "html" && trigger !== undefined && unnamed(trigger);
+    },
+  },
+  "tooltip/one-trigger": {
+    instance: (use) => use.source !== "html" && !use.content.unknown && use.children.length !== 1,
+  },
 };
 
 /** The spec rule ids this package checks. */
@@ -274,6 +323,12 @@ export const NOT_CHECKABLE: Readonly<Record<string, string>> = {
     "Whether the words of a danger or success text already say what happened is a question of wording, not of markup.",
   "skeleton/busy-region":
     "The app sets aria-busy on the loading region while skeletons show and removes it after; a file shows one moment.",
+  "dialog/trigger-needs-command":
+    "A dialog can open from state or from a trigger button in another component or file, which a single file does not always hold.",
+  "menu/one-radio-group-per-section":
+    "Adjacent radio groups without a separator look the same in markup as one larger group; whether items belong together depends on their labels.",
+  "popover/actions-belong-in-menu":
+    "Whether a popover's buttons are a list of menu actions or controls with surrounding content is a judgment about the content.",
 };
 
 /** Runs the rules each component's spec declares on its uses. */

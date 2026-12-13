@@ -1,0 +1,155 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-popover__host {
+    display: contents;
+  }
+
+  .bd-popover {
+    --_bd-radius: var(--bd-popover-radius, var(--bd-surface-radius));
+    --_bd-padding: var(--bd-popover-padding, var(--bd-surface-padding));
+    --_bd-bg: var(--bd-popover-bg, var(--bd-color-bg-overlay));
+    --_bd-border: var(--bd-popover-border-color, var(--bd-color-border-default));
+    --_bd-offset: var(--bd-popover-offset, var(--bd-space-2));
+    /* Placement: where it sits next to the trigger, read by position-area. */
+    --_bd-area: block-end;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(20rem, 100vi - 2 * var(--bd-space-4));
+    max-block-size: calc(100vb - 2 * var(--bd-space-4));
+    margin: 0;
+    padding: var(--_bd-padding);
+    border: var(--bd-border-width-thin) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+    overflow: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    scale: 1;
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-enter);
+    /* Limited availability: without it the panel leaves without fading. */
+    transition-behavior: allow-discrete;
+  }
+  .bd-popover:not(:popover-open) {
+    opacity: 0;
+    scale: var(--bd-motion-scale-enter);
+    transition-timing-function: var(--bd-easing-exit);
+  }
+  /* Newly available: without it the panel appears at once. */
+  @starting-style {
+    .bd-popover:popover-open {
+      opacity: 0;
+      scale: var(--bd-motion-scale-enter);
+    }
+  }
+
+  .bd-popover > :first-child {
+    margin-block-start: 0;
+  }
+  .bd-popover > :last-child {
+    margin-block-end: 0;
+  }
+  /* A button after the text goes on its own line. */
+  .bd-popover > .bd-button {
+    display: flex;
+    inline-size: fit-content;
+    margin-block-start: var(--bd-space-3);
+  }
+
+  .bd-popover[data-bd-placement="top"] {
+    --_bd-area: block-start;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-popover[data-bd-placement="top-start"] {
+    --_bd-area: block-start span-inline-end;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-popover[data-bd-placement="top-end"] {
+    --_bd-area: block-start span-inline-start;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-popover[data-bd-placement="bottom-start"] {
+    --_bd-area: block-end span-inline-end;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+  }
+  .bd-popover[data-bd-placement="bottom-end"] {
+    --_bd-area: block-end span-inline-start;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+  }
+  .bd-popover[data-bd-placement="start"] {
+    --_bd-area: inline-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-popover[data-bd-placement="start-start"] {
+    --_bd-area: inline-start span-block-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-popover[data-bd-placement="start-end"] {
+    --_bd-area: inline-start span-block-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-popover[data-bd-placement="end"] {
+    --_bd-area: inline-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+  .bd-popover[data-bd-placement="end-start"] {
+    --_bd-area: inline-end span-block-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+  .bd-popover[data-bd-placement="end-end"] {
+    --_bd-area: inline-end span-block-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+
+  /* Anchor positioning (Newly available, Jan 2026). Elsewhere the script places the panel. */
+  @supports (anchor-name: --a) {
+    .bd-popover {
+      inset: auto;
+      margin-block: var(--_bd-margin-block);
+      margin-inline: var(--_bd-margin-inline);
+      position-area: var(--_bd-area);
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+    }
+  }
+
+  /* Popover API fallback (Newly available, Jan 2025; retire after July 2027): the script marks
+     the open panel, which sits above the page instead of in the top layer. */
+  @supports not selector(:popover-open) {
+    .bd-popover {
+      position: fixed;
+      z-index: var(--bd-z-index-popover);
+    }
+    .bd-popover:not([data-bd-popover-open]) {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-popover {
+      border-color: CanvasText;
+    }
+  }
+}

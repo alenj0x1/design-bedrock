@@ -330,3 +330,99 @@ describe("lintDocument navigation and structure rules", () => {
     expect(rules(page(2, 3))).toEqual([]);
   });
 });
+
+describe("lintDocument overlay rules", () => {
+  const rules = (root: unknown) => lintDocument({ version: 1, root }).map((f) => f.rule);
+
+  it("checks dialog alert actions and one main action in its footer", () => {
+    expect(
+      rules({
+        component: "dialog",
+        props: { title: "Delete?", role: "alertdialog", closeButton: false },
+        children: ["Are you sure?"],
+      }),
+    ).toEqual(["dialog/alert-needs-actions"]);
+    expect(
+      rules({
+        component: "dialog",
+        props: { title: "Confirm" },
+        children: [
+          {
+            component: "dialog-footer",
+            children: [
+              { component: "button", props: { variant: "solid" }, children: ["One"] },
+              { component: "button", props: { variant: "solid" }, children: ["Two"] },
+            ],
+          },
+        ],
+      }),
+    ).toEqual(["dialog/one-main-action"]);
+  });
+
+  it("checks menu and popover triggers, navigation menus and menu item links", () => {
+    expect(
+      rules({
+        component: "menu",
+        props: { label: "More", iconOnly: true },
+        children: [{ component: "menu-item", children: ["Edit"] }],
+      }),
+    ).toEqual(["menu/icon-only-needs-icon"]);
+    expect(
+      rules({
+        component: "menu",
+        props: { label: "Pages" },
+        children: [{ component: "menu-item", props: { as: "a", href: "/a" }, children: ["A"] }],
+      }),
+    ).toEqual(["menu/not-for-navigation"]);
+    expect(
+      rules({
+        component: "menu",
+        props: { label: "Actions" },
+        children: [
+          { component: "menu-item", children: ["Edit"] },
+          { component: "menu-item", props: { as: "a" }, children: ["Broken"] },
+        ],
+      }),
+    ).toEqual(["menu-item/link-needs-href"]);
+    expect(
+      rules({
+        component: "popover",
+        props: { label: "Help", iconOnly: true },
+        children: ["Details"],
+      }),
+    ).toEqual(["popover/icon-only-needs-icon"]);
+  });
+
+  it("checks tooltip trigger count, name and disabled state", () => {
+    expect(
+      rules({
+        component: "tooltip",
+        props: { content: "Copy" },
+        children: [
+          {
+            component: "button",
+            props: { variant: "ghost" },
+            children: [{ component: "icon", props: { name: "copy" } }],
+          },
+        ],
+      }),
+    ).toEqual(["tooltip/not-the-name", "button/accessible-name"]);
+    expect(
+      rules({
+        component: "tooltip",
+        props: { content: "Why" },
+        children: [{ component: "button", props: { disabled: true }, children: ["Save"] }],
+      }),
+    ).toEqual(["tooltip/not-on-disabled"]);
+    expect(
+      rules({
+        component: "tooltip",
+        props: { content: "Two" },
+        children: [
+          { component: "button", children: ["A"] },
+          { component: "button", children: ["B"] },
+        ],
+      }),
+    ).toEqual(["tooltip/one-trigger"]);
+  });
+});

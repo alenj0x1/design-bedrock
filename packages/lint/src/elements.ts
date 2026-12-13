@@ -49,6 +49,8 @@ export function classOwner(
   k: Knowledge,
 ): { root?: ComponentSpec; owner?: ComponentSpec } {
   if (!token.startsWith("bd-")) return {};
+  const rootSpec = k.byRootClass.get(token);
+  if (rootSpec) return { root: rootSpec, owner: rootSpec };
   const [base = "", part] = token.slice(3).split("__");
   const spec = k.byName.get(base);
   if (!spec) return {};
@@ -60,7 +62,7 @@ export function classOwner(
 export function checkClass(token: string, offset: number, k: Knowledge, r: Reporter): void {
   if (!token.startsWith("bd-") || !CLASS.test(token)) return;
   if (k.classes.has(token)) {
-    const spec = k.byName.get(token.slice(3));
+    const spec = k.byRootClass.get(token);
     if (spec?.status === "deprecated") {
       r.add("component/deprecated", offset, `${spec.title} (${token}) is deprecated.`);
     }
@@ -151,7 +153,7 @@ export function checkAttribute(
         `${name} (the ${meaning.key} option of ${spec.name}) is deprecated: ${option.deprecated}`,
       );
     }
-    checkValue(name, option.type, option.values, option.deprecatedValues, use, r);
+    checkValue(name, option.type, option.values, option.deprecatedValues, use, r, option.default);
     return;
   }
   const scope = SCOPES[name];
@@ -205,11 +207,12 @@ function checkValue(
   deprecated: Readonly<Record<string, string>> | undefined,
   use: AttributeUse,
   r: Reporter,
+  defaultValue?: unknown,
 ): void {
   const value = use.value;
   if (value === null || value === DYNAMIC) return;
   if (type === "boolean") {
-    if (value.trim().toLowerCase() === "false") {
+    if (defaultValue !== true && value.trim().toLowerCase() === "false") {
       r.add(
         "option/boolean-value",
         use.valueOffset,
@@ -293,7 +296,12 @@ export function instanceFromAttributes(
     if (!attributes.has(reflect.attribute)) continue;
     const value = attributes.get(reflect.attribute) as Value;
     if (option.type === "boolean" && value !== DYNAMIC) {
-      props.set(key, reflect.attribute.startsWith("data-bd-") || value !== "false");
+      props.set(
+        key,
+        option.default === true
+          ? value !== "false"
+          : reflect.attribute.startsWith("data-bd-") || value !== "false",
+      );
     } else props.set(key, value);
   }
   for (const name of spec.passthrough) {

@@ -1,0 +1,168 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-dialog__host {
+    display: contents;
+  }
+
+  .bd-dialog {
+    --_bd-radius: var(--bd-dialog-radius, var(--bd-surface-radius));
+    --_bd-padding: var(--bd-dialog-padding, var(--bd-surface-padding));
+    --_bd-bg: var(--bd-dialog-bg, var(--bd-color-bg-overlay));
+    --_bd-border: var(--bd-dialog-border-color, var(--bd-color-border-default));
+    --_bd-scrim: var(--bd-dialog-scrim, var(--bd-color-bg-scrim));
+    --_bd-width: 32rem;
+    --_bd-margin: var(--bd-space-4);
+
+    box-sizing: border-box;
+    flex-direction: column;
+    inline-size: min(var(--_bd-width), 100% - 2 * var(--_bd-margin));
+    max-inline-size: none;
+    max-block-size: calc(100% - 2 * var(--_bd-margin));
+    margin: auto;
+    padding: 0;
+    border: var(--bd-border-width-thin) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-md);
+    line-height: var(--bd-font-line-height-normal);
+    overflow: hidden;
+    /* Leaving: the open attribute goes away at once, so the exit timing lives here. Without
+       transition-behavior (Limited availability) it disappears without fading. */
+    opacity: 0;
+    scale: var(--bd-motion-scale-enter);
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-exit);
+    transition-behavior: allow-discrete;
+  }
+  .bd-dialog[open] {
+    display: flex;
+    opacity: 1;
+    scale: 1;
+    transition-duration: calc(var(--bd-duration-normal) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-enter);
+  }
+  /* Entering. Without @starting-style (Newly available) it appears at once. */
+  @starting-style {
+    .bd-dialog[open] {
+      opacity: 0;
+      scale: var(--bd-motion-scale-enter);
+    }
+  }
+
+  .bd-dialog::backdrop {
+    background-color: var(--_bd-scrim);
+    opacity: 0;
+    transition-property: opacity, overlay, display;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-exit);
+    transition-behavior: allow-discrete;
+  }
+  .bd-dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: calc(var(--bd-duration-normal) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-enter);
+  }
+  @starting-style {
+    .bd-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* The page behind a modal does not scroll. */
+  :root:has(.bd-dialog:modal) {
+    overflow: hidden;
+  }
+
+  /* Non-modal: fixed in the middle of the screen, above the page but without a scrim. */
+  .bd-dialog[data-bd-modal="false"] {
+    position: fixed;
+    inset-block: 0;
+    z-index: var(--bd-z-index-modal);
+  }
+
+  .bd-dialog[data-bd-width="sm"] {
+    --_bd-width: 24rem;
+  }
+  .bd-dialog[data-bd-width="lg"] {
+    --_bd-width: 48rem;
+  }
+
+  .bd-dialog:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+
+  .bd-dialog__header {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: var(--bd-space-2);
+    padding-block: var(--_bd-padding) var(--bd-space-2);
+    padding-inline: var(--_bd-padding);
+  }
+  .bd-dialog__title {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    /* Centers a one-line title on the close button. */
+    padding-block: max(0px, (var(--bd-control-height) - 1lh) / 2);
+    font-size: var(--bd-font-size-lg);
+    font-weight: var(--bd-font-weight-semibold);
+    line-height: var(--bd-font-line-height-tight);
+    overflow-wrap: anywhere;
+  }
+  .bd-dialog__close {
+    flex: none;
+    margin-inline-end: calc(-1 * var(--bd-space-2));
+  }
+
+  .bd-dialog__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 0 var(--_bd-padding);
+    padding-inline: var(--_bd-padding);
+    overflow-wrap: anywhere;
+  }
+  .bd-dialog__description {
+    margin-block: 0 var(--bd-space-3);
+    color: var(--bd-color-text-secondary);
+  }
+  .bd-dialog__description:last-child {
+    margin-block-end: 0;
+  }
+
+  .bd-dialog__footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--bd-space-2);
+    padding-block: 0 var(--_bd-padding);
+    padding-inline: var(--_bd-padding);
+  }
+
+  /* Phones: a smaller margin, and the actions stacked with the main one on top. */
+  @media (width < 30rem) {
+    .bd-dialog {
+      --_bd-margin: var(--bd-space-3);
+    }
+    .bd-dialog__footer {
+      flex-direction: column-reverse;
+    }
+    .bd-dialog__footer > .bd-button {
+      inline-size: 100%;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-dialog {
+      border-color: CanvasText;
+    }
+  }
+}

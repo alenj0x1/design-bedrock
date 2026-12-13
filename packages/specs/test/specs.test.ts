@@ -78,6 +78,15 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s spec", (name,
     }
   });
 
+  it("names an existing component and one of its parts when it is part of another", () => {
+    if (!spec.partOf) return;
+    const parent = byName.get(spec.partOf.component);
+    expect(parent, spec.partOf.component).toBeDefined();
+    expect(parent?.anatomy.map((part) => part.part)).toContain(spec.partOf.part);
+    const children = parent?.content.children ?? [];
+    expect(children.includes(`component:${name}`) || children.includes("component:*")).toBe(true);
+  });
+
   it("only allows children that are text or existing components", () => {
     for (const child of spec.content.children) {
       if (child === "text" || child === "component:*") continue;

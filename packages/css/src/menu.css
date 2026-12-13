@@ -1,0 +1,243 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-menu__host {
+    display: contents;
+  }
+
+  .bd-menu {
+    --_bd-radius: var(--bd-menu-radius, var(--bd-surface-radius));
+    --_bd-bg: var(--bd-menu-bg, var(--bd-color-bg-overlay));
+    --_bd-border: var(--bd-menu-border-color, var(--bd-color-border-default));
+    --_bd-offset: var(--bd-menu-offset, var(--bd-space-1));
+    /* Placement: where it sits next to the trigger, read by position-area. */
+    --_bd-area: block-end span-inline-end;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+
+    box-sizing: border-box;
+    min-inline-size: 10rem;
+    max-inline-size: min(20rem, 100vi - 2 * var(--bd-space-4));
+    max-block-size: calc(100vb - 2 * var(--bd-space-4));
+    margin: 0;
+    padding: var(--bd-space-1);
+    border: var(--bd-border-width-thin) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    scale: 1;
+    transition-property: opacity, scale, overlay, display;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-enter);
+    /* Limited availability: without it the menu leaves without fading. */
+    transition-behavior: allow-discrete;
+  }
+  .bd-menu:not(:popover-open) {
+    opacity: 0;
+    scale: var(--bd-motion-scale-enter);
+    transition-timing-function: var(--bd-easing-exit);
+  }
+  /* Newly available: without it the menu appears at once. */
+  @starting-style {
+    .bd-menu:popover-open {
+      opacity: 0;
+      scale: var(--bd-motion-scale-enter);
+    }
+  }
+
+  .bd-menu[data-bd-placement="top"] {
+    --_bd-area: block-start;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-menu[data-bd-placement="top-start"] {
+    --_bd-area: block-start span-inline-end;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-menu[data-bd-placement="top-end"] {
+    --_bd-area: block-start span-inline-start;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+  }
+  .bd-menu[data-bd-placement="bottom"] {
+    --_bd-area: block-end;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+  }
+  .bd-menu[data-bd-placement="bottom-end"] {
+    --_bd-area: block-end span-inline-start;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+  }
+  .bd-menu[data-bd-placement="start"] {
+    --_bd-area: inline-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-menu[data-bd-placement="start-start"] {
+    --_bd-area: inline-start span-block-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-menu[data-bd-placement="start-end"] {
+    --_bd-area: inline-start span-block-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+  }
+  .bd-menu[data-bd-placement="end"] {
+    --_bd-area: inline-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+  .bd-menu[data-bd-placement="end-start"] {
+    --_bd-area: inline-end span-block-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+  .bd-menu[data-bd-placement="end-end"] {
+    --_bd-area: inline-end span-block-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+  }
+
+  /* Anchor positioning (Newly available, Jan 2026). Elsewhere the script places the menu. */
+  @supports (anchor-name: --a) {
+    .bd-menu {
+      inset: auto;
+      margin-block: var(--_bd-margin-block);
+      margin-inline: var(--_bd-margin-inline);
+      position-area: var(--_bd-area);
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+    }
+  }
+
+  /* Popover API fallback (Newly available, Jan 2025; retire after July 2027): the script marks
+     the open menu, which sits above the page instead of in the top layer. */
+  @supports not selector(:popover-open) {
+    .bd-menu {
+      position: fixed;
+      z-index: var(--bd-z-index-popover);
+    }
+    .bd-menu:not([data-bd-popover-open]) {
+      display: none;
+    }
+  }
+
+  .bd-menu__item {
+    --_bd-item-radius: var(--bd-menu-item-radius, var(--bd-control-radius));
+    --_bd-fg: var(--bd-color-text-default);
+    --_bd-hover-bg: var(--bd-menu-item-hover-bg, var(--bd-color-bg-subtle-hover));
+    --_bd-active-bg: var(--bd-color-bg-subtle-active);
+
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--bd-control-gap);
+    inline-size: 100%;
+    min-block-size: var(--bd-control-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--bd-space-2) var(--bd-space-3);
+    border: var(--bd-control-border-width) solid transparent;
+    border-radius: var(--_bd-item-radius);
+    background-color: transparent;
+    color: var(--_bd-fg);
+    font: inherit;
+    font-size: var(--bd-control-font-size);
+    line-height: var(--bd-font-line-height-tight);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-menu__item[data-bd-tone="danger"] {
+    --_bd-fg: var(--bd-color-danger-text);
+    --_bd-hover-bg: var(--bd-color-danger-soft);
+    --_bd-active-bg: var(--bd-color-danger-soft-active);
+  }
+  .bd-menu__item .bd-icon {
+    --bd-icon-size: var(--bd-control-icon-size);
+  }
+  /* In a menu where some items have an icon, the labels of the others line up with theirs. */
+  .bd-menu:has(.bd-menu__item > .bd-icon) .bd-menu__item:not(:has(> .bd-icon)) {
+    padding-inline-start: calc(
+      var(--bd-space-2) +
+      var(--bd-control-icon-size) +
+      var(--bd-control-gap)
+    );
+  }
+  .bd-menu__label {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bd-menu__check {
+    visibility: hidden;
+  }
+  .bd-menu__item[aria-checked="true"] > .bd-menu__check {
+    visibility: visible;
+  }
+
+  /* The current item: focus follows the pointer, so hover and focus look the same. */
+  @media (hover: hover) {
+    .bd-menu__item:hover:not([aria-disabled="true"]) {
+      background-color: var(--_bd-hover-bg);
+    }
+  }
+  .bd-menu__item:focus {
+    outline: none;
+    background-color: var(--_bd-hover-bg);
+  }
+  .bd-menu__item:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: calc(-1 * var(--bd-focus-ring-width));
+  }
+  .bd-menu__item:active:not([aria-disabled="true"]) {
+    background-color: var(--_bd-active-bg);
+  }
+  .bd-menu__item[aria-disabled="true"] {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .bd-menu__separator {
+    block-size: 0;
+    margin-block: var(--bd-space-1);
+    margin-inline: calc(-1 * var(--bd-space-1));
+    border-block-start: var(--bd-border-width-thin) solid
+      var(--_bd-border, var(--bd-color-border-default));
+  }
+
+  @media (forced-colors: active) {
+    .bd-menu {
+      border-color: CanvasText;
+    }
+    .bd-menu__item:focus {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .bd-menu__item[aria-disabled="true"] {
+      color: GrayText;
+      opacity: 1;
+    }
+    .bd-menu__separator {
+      border-color: GrayText;
+    }
+  }
+}

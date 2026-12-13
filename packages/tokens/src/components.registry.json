@@ -240,6 +240,71 @@
       "contrast": []
     },
     {
+      "name": "dialog",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "surface.radius",
+          "description": "Corner radius."
+        },
+        {
+          "name": "padding",
+          "type": "dimension",
+          "fallback": "surface.padding",
+          "description": "Inner spacing of the header, body and footer."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.overlay",
+          "description": "Background."
+        },
+        {
+          "name": "border-color",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "The thin line around it; it replaces a drop shadow."
+        },
+        {
+          "name": "scrim",
+          "type": "color",
+          "fallback": "color.bg.scrim",
+          "description": "The ::backdrop that dims the page behind a modal."
+        }
+      ],
+      "options": [
+        "open",
+        "modal",
+        "closeOnEscape",
+        "closeOnOutsideClick",
+        "width",
+        "title",
+        "description",
+        "role",
+        "closeButton",
+        "closeLabel"
+      ],
+      "behavior": {
+        "closeOnEscape": {
+          "type": "boolean",
+          "default": true
+        },
+        "closeOnOutsideClick": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "contrast": []
+    },
+    {
+      "name": "dialog-footer",
+      "tokens": [],
+      "options": [],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "divider",
       "tokens": [
         {
@@ -427,9 +492,105 @@
       "contrast": []
     },
     {
+      "name": "menu",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "surface.radius",
+          "description": "Corner radius of the list."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.overlay",
+          "description": "Background."
+        },
+        {
+          "name": "border-color",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "The thin line around it; it replaces a drop shadow."
+        },
+        {
+          "name": "item-radius",
+          "type": "dimension",
+          "fallback": "control.radius",
+          "description": "Corner radius of the highlighted item."
+        },
+        {
+          "name": "item-hover-bg",
+          "type": "color",
+          "fallback": "color.bg.subtle-hover",
+          "description": "Background of the item under the pointer or with focus."
+        },
+        {
+          "name": "offset",
+          "type": "dimension",
+          "fallback": "space.1",
+          "description": "Gap between the trigger and the list."
+        }
+      ],
+      "options": ["open", "placement", "label", "icon", "iconOnly", "variant", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "menu-item",
+      "tokens": [],
+      "options": ["kind", "checked", "disabled", "tone", "icon", "as", "href", "value"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "menu-separator",
+      "tokens": [],
+      "options": [],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "option",
       "tokens": [],
       "options": ["label", "value", "placeholder", "selected", "disabled"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "popover",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "surface.radius",
+          "description": "Corner radius."
+        },
+        {
+          "name": "padding",
+          "type": "dimension",
+          "fallback": "surface.padding",
+          "description": "Inner spacing."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.overlay",
+          "description": "Background."
+        },
+        {
+          "name": "border-color",
+          "type": "color",
+          "fallback": "color.border.default",
+          "description": "The thin line around it; it replaces a drop shadow."
+        },
+        {
+          "name": "offset",
+          "type": "dimension",
+          "fallback": "space.2",
+          "description": "Gap between the trigger and the panel."
+        }
+      ],
+      "options": ["open", "placement", "label", "icon", "iconOnly", "variant", "size"],
       "behavior": {},
       "contrast": []
     },
@@ -670,6 +831,45 @@
       ],
       "options": ["as", "size", "tone", "weight"],
       "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "tooltip",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.sm",
+          "description": "Corner radius."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.inverse",
+          "description": "Background, in the opposite scheme so it stands out."
+        },
+        {
+          "name": "fg",
+          "type": "color",
+          "fallback": "color.text.inverse",
+          "description": "Text, 4.5:1 on the background."
+        },
+        {
+          "name": "offset",
+          "type": "dimension",
+          "fallback": "space.1",
+          "description": "Gap between the trigger and the tooltip."
+        }
+      ],
+      "options": ["content", "placement", "openDelay", "open"],
+      "behavior": {
+        "openDelay": {
+          "type": "number",
+          "default": 500,
+          "min": 0,
+          "max": 3000
+        }
+      },
       "contrast": []
     }
   ]

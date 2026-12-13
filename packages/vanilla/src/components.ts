@@ -8,15 +8,20 @@ import {
   type CheckboxOptions,
   type Child,
   createId,
+  type DialogOptions,
   type DividerOptions,
   type FieldOptions,
   type GridOptions,
   type HeadingOptions,
   type IconName,
+  isDialogFooter,
   isVNode,
   type LinkOptions,
+  type MenuItemOptions,
+  type MenuOptions,
   needsId,
   type OptionOptions,
+  type PopoverOptions,
   type ProgressOptions,
   type RadioGroupOptions,
   type RadioOptions,
@@ -27,6 +32,8 @@ import {
   renderButton,
   renderCard,
   renderCheckbox,
+  renderDialog,
+  renderDialogFooter,
   renderDivider,
   renderField,
   renderGrid,
@@ -34,7 +41,11 @@ import {
   renderIcon,
   renderKbd,
   renderLink,
+  renderMenu,
+  renderMenuItem,
+  renderMenuSeparator,
   renderOption,
+  renderPopover,
   renderProgress,
   renderRadio,
   renderRadioGroup,
@@ -46,6 +57,7 @@ import {
   renderTabPanel,
   renderTabs,
   renderText,
+  renderTooltip,
   type SelectOptions,
   type SkeletonOptions,
   type SpinnerOptions,
@@ -54,6 +66,7 @@ import {
   type TabPanelOptions,
   type TabsOptions,
   type TextOptions,
+  type TooltipOptions,
   type VNode,
 } from "@design-bedrock/core";
 import type { DocumentNode } from "@design-bedrock/specs";
@@ -106,6 +119,14 @@ export const RENDERERS: Record<
       children,
       withId(props, hints(props), "bd-checkbox"),
     ),
+  dialog: (props, children) =>
+    renderDialog(
+      options<DialogOptions>(props),
+      children.filter((child) => !isDialogFooter(child)),
+      strings(props),
+      children.find(isDialogFooter),
+    ),
+  "dialog-footer": (_, children) => renderDialogFooter(children),
   divider: (props) => renderDivider(options<DividerOptions>(props), strings(props)),
   field: (props) => {
     const attrs = strings(props);
@@ -122,7 +143,13 @@ export const RENDERERS: Record<
     }),
   kbd: (props, children) => renderKbd(children, strings(props)),
   link: (props, children) => renderLink(options<LinkOptions>(props), children, strings(props)),
+  menu: (props, children) => renderMenu(options<MenuOptions>(props), children, strings(props)),
+  "menu-item": (props, children) =>
+    renderMenuItem(options<MenuItemOptions>(props), children, strings(props)),
+  "menu-separator": () => renderMenuSeparator(),
   option: (props) => renderOption(options<OptionOptions>(props)),
+  popover: (props, children) =>
+    renderPopover(options<PopoverOptions>(props), children, strings(props)),
   progress: (props) => renderProgress(options<ProgressOptions>(props), strings(props)),
   radio: (props, children) =>
     renderRadio(options<RadioOptions>(props), children, withId(props, hints(props), "bd-radio")),
@@ -150,4 +177,6 @@ export const RENDERERS: Record<
     return renderTabs(options<TabsOptions>(props), panels, extra.id ?? createId("bd-tabs"), extra);
   },
   text: (props, children) => renderText(options<TextOptions>(props), children, strings(props)),
+  tooltip: (props, children) =>
+    renderTooltip(options<TooltipOptions>(props), children, strings(props)),
 };
