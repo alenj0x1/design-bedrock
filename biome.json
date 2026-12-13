@@ -30,7 +30,7 @@
       }
     },
     {
-      "includes": ["apps/studio/src/**/*.css"],
+      "includes": ["apps/studio/src/**/*.css", "packages/css/src/**/*.css"],
       "linter": {
         "rules": {
           "style": {

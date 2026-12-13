@@ -1,0 +1,22 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-icon {
+    --_bd-size: var(--bd-icon-size, var(--bd-control-icon-size));
+
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_bd-size);
+    block-size: var(--_bd-size);
+    vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Arrows and chevrons point the other way in right-to-left text. */
+  .bd-icon[data-bd-flip]:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}

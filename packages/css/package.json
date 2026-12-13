@@ -1,0 +1,52 @@
+{
+  "name": "@design-bedrock/css",
+  "version": "0.1.0",
+  "description": "Stylesheets for design-bedrock components: every state, in cascade layers, built on the design tokens.",
+  "keywords": [
+    "design-system",
+    "css",
+    "components",
+    "cascade-layers",
+    "accessibility"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/css"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./*.css": "./dist/*.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@design-bedrock/tokens": "workspace:^"
+  },
+  "devDependencies": {
+    "@design-bedrock/specs": "workspace:*",
+    "@design-bedrock/tokens": "workspace:*",
+    "@types/node": "24.19.4"
+  }
+}

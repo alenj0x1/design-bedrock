@@ -9,6 +9,10 @@ export default defineConfig({
     alias: {
       "@design-bedrock/tokens": source("./packages/tokens/src/index.ts"),
       "@design-bedrock/link": source("./packages/link/src/index.ts"),
+      "@design-bedrock/specs": source("./packages/specs/src/index.ts"),
+      "@design-bedrock/core": source("./packages/core/src/index.ts"),
+      "@design-bedrock/vanilla": source("./packages/vanilla/src/index.ts"),
+      "@design-bedrock/react": source("./packages/react/src/index.ts"),
     },
   },
   test: {

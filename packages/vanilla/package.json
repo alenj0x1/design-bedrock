@@ -1,0 +1,55 @@
+{
+  "name": "@design-bedrock/vanilla",
+  "version": "0.1.0",
+  "description": "design-bedrock components without a framework: HTML and DOM writers, screen documents and delegated behavior.",
+  "keywords": [
+    "design-system",
+    "components",
+    "accessibility",
+    "vanilla",
+    "web-components"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/vanilla"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@design-bedrock/core": "workspace:^",
+    "@design-bedrock/specs": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "jsdom": "31.1.0"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@design-bedrock/core",
+  "version": "0.1.0",
+  "description": "Framework-free behavior for design-bedrock components: the DOM each component produces, as data, and the logic its adapters share.",
+  "keywords": [
+    "design-system",
+    "components",
+    "accessibility"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/alenj0x1/design-bedrock#readme",
+  "bugs": "https://github.com/alenj0x1/design-bedrock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alenj0x1/design-bedrock.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@design-bedrock/specs": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "jsdom": "31.1.0"
+  }
+}

@@ -17,6 +17,7 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 - Studio: un diálogo Exportar con el archivo de tema (con el `$schema` publicado y un nombre de archivo hecho con el nombre del tema), `tokens.css`, el comando y el CSS para usarlos, y un enlace que puede llevar la vista actual, cada uno con Copiar y Descargar; su pie dice si pasa la compilación estricta de contraste. Compartir y Exportar en la barra superior, y las teclas E y L.
 - Studio: en línea en https://designbedrock.alenj.dev/. Las filas de la vista previa más anchas que su panel se desvanecen del lado donde hay más y se desplazan de lado con la rueda del mouse.
 - `@design-bedrock/tokens`: `control.height`, `control.padding-x`, `control.gap`, `control.font-size` y `control.icon-size`, las medidas de los controles en el tamaño actual, que apuntan a `control.md` por defecto, para que los componentes lean una sola variable en cualquier tamaño.
+- Componentes: `@design-bedrock/specs` (cada componente descrito como datos, y documentos de pantalla validados con `parseDocument`), `@design-bedrock/css` (hojas de estilo en capas de cascada, ámbitos `data-bd-size` y `data-bd-motion`), `@design-bedrock/core` (el DOM de cada componente como datos), `@design-bedrock/vanilla` (escritores de HTML y DOM, documentos y comportamiento delegado) y `@design-bedrock/react`. Los primeros componentes son Botón (sólido, suave, contorno y fantasma en neutro, acento y peligro; tres tamaños; carga, alternar, enlace y deshabilitado enfocable) e Ícono (25 íconos de línea).
 
 ### Cambiado
 
