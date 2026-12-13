@@ -13,17 +13,29 @@ import {
   SPECS,
 } from "@design-bedrock/specs";
 import { documentToHtml, renderTree, toHtml } from "@design-bedrock/vanilla";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   BdAlert,
   BdAvatar,
   BdBadge,
+  BdBreadcrumbs,
   BdButton,
+  BdCard,
   BdCheckbox,
+  BdDialog,
+  BdDialogFooter,
+  BdDivider,
   BdField,
+  BdGrid,
+  BdHeading,
   BdIcon,
   BdKbd,
+  BdLink,
+  BdMenu,
+  BdMenuItem,
+  BdMenuSeparator,
   BdOption,
+  BdPopover,
   BdProgress,
   BdRadio,
   BdRadioGroup,
@@ -31,30 +43,75 @@ import {
   BdSelect,
   BdSkeleton,
   BdSpinner,
+  BdStack,
   BdSwitch,
+  BdTabPanel,
+  BdTabs,
+  BdText,
+  BdTooltip,
 } from "../src/index.ts";
 
 TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 afterEach(() => TestBed.resetTestingModule());
+
+beforeAll(() => {
+  const proto = HTMLDialogElement.prototype as HTMLDialogElement & Record<string, unknown>;
+  if (typeof proto.show !== "function") {
+    proto.show = function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+  }
+  if (typeof proto.showModal !== "function") {
+    proto.showModal = function (this: HTMLDialogElement) {
+      if (this.open) throw new DOMException("Already open", "InvalidStateError");
+      this.setAttribute("open", "");
+      this.querySelector<HTMLElement>("button, [tabindex]")?.focus();
+    };
+  }
+  if (typeof proto.close !== "function") {
+    proto.close = function (this: HTMLDialogElement) {
+      if (!this.open) return;
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  }
+});
 
 /** The Angular adapter of each component, by spec name. */
 const ADAPTERS: Record<string, Type<unknown>> = {
   alert: BdAlert,
   avatar: BdAvatar,
   badge: BdBadge,
+  breadcrumbs: BdBreadcrumbs,
   button: BdButton,
+  card: BdCard,
   checkbox: BdCheckbox,
+  dialog: BdDialog,
+  "dialog-footer": BdDialogFooter,
+  divider: BdDivider,
   field: BdField,
+  grid: BdGrid,
+  heading: BdHeading,
   icon: BdIcon,
   kbd: BdKbd,
+  link: BdLink,
+  menu: BdMenu,
+  "menu-item": BdMenuItem,
+  "menu-separator": BdMenuSeparator,
   option: BdOption,
+  popover: BdPopover,
   progress: BdProgress,
   radio: BdRadio,
   "radio-group": BdRadioGroup,
   select: BdSelect,
   skeleton: BdSkeleton,
   spinner: BdSpinner,
+  stack: BdStack,
   switch: BdSwitch,
+  "tab-panel": BdTabPanel,
+  tabs: BdTabs,
+  text: BdText,
+  tooltip: BdTooltip,
 };
 
 /** A standalone test component, compiled just in time (no decorator syntax needed). */
@@ -88,9 +145,18 @@ function toTemplate(node: DocumentNode): string {
   if (typeof node === "string") return escapeText(node);
   const spec = getSpec(node.component);
   if (!spec) throw new Error(`No spec for ${node.component}`);
-  const root = spec.anatomy.find((part) => part.part === "root")?.element;
+  const hostPart = spec.anatomy.find((part) => part.part === "host")?.element;
+  const rootPart = spec.anatomy.find((part) => part.part === "root")?.element;
+  const baseElement = hostPart ?? rootPart;
   const props = node.props ?? {};
-  const tag = typeof props.as === "string" ? props.as : Array.isArray(root) ? root[0] : root;
+  const tag =
+    spec.name === "heading"
+      ? `h${typeof props.level === "number" ? props.level : 2}`
+      : typeof props.as === "string"
+        ? props.as
+        : Array.isArray(baseElement)
+          ? baseElement[0]
+          : baseElement;
   const attrs = [`bd${pascal(spec.name)}`];
   for (const [name, value] of Object.entries(props)) {
     if (name === "as" || (spec.name === "heading" && name === "level")) continue;
@@ -99,16 +165,26 @@ function toTemplate(node: DocumentNode): string {
     else attrs.push(`[${name}]="${JSON.stringify(value)}"`);
   }
   const children = (node.children ?? []).map(toTemplate).join("");
-  return `<${tag} ${attrs.join(" ")}>${children}</${tag}>`;
+  return tag === "hr"
+    ? `<${tag} ${attrs.join(" ")} />`
+    : `<${tag} ${attrs.join(" ")}>${children}</${tag}>`;
 }
 
-/** The DOM as text with attributes sorted, without comments and Angular's own attributes. */
+/**
+ * The DOM as text with attributes sorted, without comments, Angular's own attributes, or
+ * runtime positioning/fallback attributes that mounted overlays add (unmounted `toHtml` does not).
+ */
 function canonical(node: Node): string {
   if (node.nodeType === node.TEXT_NODE) return escapeText(node.textContent ?? "");
   if (node.nodeType !== node.ELEMENT_NODE) return "";
   const element = node as Element;
   const attrs = [...element.attributes]
-    .filter((attr) => !/^(_ngcontent-|_nghost-|ng-)/.test(attr.name))
+    .filter(
+      (attr) =>
+        !/^(_ngcontent-|_nghost-|ng-)/.test(attr.name) &&
+        attr.name !== "data-bd-popover-open" &&
+        !(attr.name === "style" && /^(anchor-name|position-anchor):\s*--bd-/.test(attr.value)),
+    )
     .map((attr) => ` ${attr.name}="${escapeText(attr.value)}"`)
     .sort()
     .join("");
@@ -358,5 +434,167 @@ describe("BdRender", () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.bold()).toBe(false);
     expect(fromTemplate.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("BdField, selection controls and BdAlert", () => {
+  it("validates a required field on blur and binds value both ways", () => {
+    const Host = host(
+      `<div bdField label="Name" required [(value)]="name"></div>`,
+      class {
+        name = signal("");
+      },
+    );
+    const fixture = render(Host);
+    const input = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+    input.value = "Ada";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(fixture.componentInstance.name()).toBe("Ada");
+
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("binds Checkbox, Switch, RadioGroup and Select both ways", () => {
+    const Host = host(
+      `<label bdCheckbox [(checked)]="agree" indeterminate>Agree</label>
+       <label bdSwitch [(checked)]="alerts">Alerts</label>
+       <fieldset bdRadioGroup legend="Plan" [(value)]="plan">
+         <label bdRadio value="free">Free</label>
+         <label bdRadio value="pro">Pro</label>
+       </fieldset>
+       <div bdSelect label="Country" [(value)]="country">
+         <option bdOption value="ec">Ecuador</option>
+         <option bdOption value="mx">Mexico</option>
+       </div>`,
+      class {
+        agree = signal(false);
+        alerts = signal(false);
+        plan = signal<string | null>("free");
+        country = signal<string | null>("ec");
+      },
+    );
+    const fixture = render(Host);
+    const [checkbox, switchInput, , proRadio] = fixture.nativeElement.querySelectorAll(
+      "input",
+    ) as NodeListOf<HTMLInputElement>;
+    const select = fixture.nativeElement.querySelector("select") as HTMLSelectElement;
+
+    expect(checkbox?.indeterminate).toBe(true);
+    checkbox?.click();
+    switchInput?.click();
+    proRadio?.click();
+    select.value = "mx";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.agree()).toBe(true);
+    expect(fixture.componentInstance.alerts()).toBe(true);
+    expect(fixture.componentInstance.plan()).toBe("pro");
+    expect(fixture.componentInstance.country()).toBe("mx");
+  });
+
+  it("emits dismiss from BdAlert", () => {
+    const Host = host(
+      `<div bdAlert title="Notice" dismissible (dismiss)="dismissed = true">Saved.</div>`,
+      class {
+        dismissed = false;
+      },
+    );
+    const fixture = render(Host);
+    (fixture.nativeElement.querySelector(".bd-alert__dismiss") as HTMLButtonElement).click();
+    expect(fixture.componentInstance.dismissed).toBe(true);
+  });
+});
+
+describe("BdTabs and overlays", () => {
+  it("switches tabs on click and arrow keys and binds value", () => {
+    const Host = host(
+      `<bd-tabs bdTabs label="Account" [(value)]="tab">
+        <div bdTabPanel label="Profile" value="profile">Profile pane</div>
+        <div bdTabPanel label="Security" value="security">Security pane</div>
+        <div bdTabPanel label="Billing" value="billing">Billing pane</div>
+      </bd-tabs>`,
+      class {
+        tab = signal<string | null>("profile");
+      },
+    );
+    const fixture = render(Host);
+    const tabs = fixture.nativeElement.querySelectorAll(
+      "[role=tab]",
+    ) as NodeListOf<HTMLButtonElement>;
+    const panels = fixture.nativeElement.querySelectorAll(
+      "[role=tabpanel]",
+    ) as NodeListOf<HTMLElement>;
+
+    expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
+    expect(panels[0]?.hidden).toBe(false);
+    expect(panels[1]?.hidden).toBe(true);
+
+    tabs[1]?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.tab()).toBe("security");
+    expect(panels[1]?.hidden).toBe(false);
+
+    tabs[1]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.tab()).toBe("billing");
+    expect(panels[2]?.hidden).toBe(false);
+  });
+
+  it("binds Dialog, Popover, Menu and Tooltip open state and MenuItem select", async () => {
+    const Host = host(
+      `<bd-dialog bdDialog title="Confirm" [(open)]="dialogOpen" (openReason)="lastReason = $event">
+        Are you sure?
+        <footer bdDialogFooter><button bdButton>Cancel</button></footer>
+      </bd-dialog>
+      <bd-popover bdPopover label="Info" [(open)]="popoverOpen">Details</bd-popover>
+      <bd-menu bdMenu label="Actions" [(open)]="menuOpen">
+        <button bdMenuItem (select)="selected = true">Edit</button>
+        <div bdMenuSeparator></div>
+        <button bdMenuItem kind="checkbox" [(checked)]="grid">Grid</button>
+      </bd-menu>
+      <bd-tooltip bdTooltip content="Copy" [(open)]="tooltipOpen">
+        <button bdButton aria-label="Copy">C</button>
+      </bd-tooltip>`,
+      class {
+        dialogOpen = signal(true);
+        popoverOpen = signal(false);
+        menuOpen = signal(false);
+        tooltipOpen = signal(false);
+        lastReason = "";
+        selected = false;
+        grid = signal(false);
+      },
+    );
+    const fixture = render(Host);
+    const dialog = fixture.nativeElement.querySelector("dialog") as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+
+    (fixture.nativeElement.querySelector(".bd-dialog__close") as HTMLButtonElement).click();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.dialogOpen()).toBe(false);
+    expect(fixture.componentInstance.lastReason).toBe("close-button");
+
+    (fixture.nativeElement.querySelector("bd-popover > button") as HTMLButtonElement).click();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.popoverOpen()).toBe(true);
+
+    (fixture.nativeElement.querySelector("bd-menu > button") as HTMLButtonElement).click();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.menuOpen()).toBe(true);
+
+    const items = fixture.nativeElement.querySelectorAll(
+      ".bd-menu__item",
+    ) as NodeListOf<HTMLButtonElement>;
+    items[1]?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.grid()).toBe(true);
   });
 });

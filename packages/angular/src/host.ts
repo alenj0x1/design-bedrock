@@ -16,14 +16,18 @@ export function options<T>(values: Inputs<T>): T {
   return out as T;
 }
 
+const MANAGED = Symbol.for("design-bedrock.managed");
+
 /**
  * The host element of a directive or component, without the attributes that only Angular reads:
  * the selector's (`bdButton`) and those of inputs that are not HTML attributes (`variant="solid"`
- * sets the input and, in Angular, the attribute too). So the DOM is the core's. Call it in a field
- * initializer; it runs on the server too.
+ * sets the input and, in Angular, the attribute too). Also marks the host so `@design-bedrock/vanilla`'s
+ * custom elements leave adapter-owned elements alone. Call it in a field initializer; it runs on
+ * the server too.
  */
 export function hostElement<T extends Element>(templateAttributes: readonly string[]): T {
   const element = inject<ElementRef<T>>(ElementRef).nativeElement;
+  (element as unknown as Record<symbol, unknown>)[MANAGED] = true;
   const renderer = inject(Renderer2);
   for (const name of templateAttributes) renderer.removeAttribute(element, name);
   return element;

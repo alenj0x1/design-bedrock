@@ -25,8 +25,8 @@ export class Editor {
 
 `bdButton` goes on a native `<button>` or `<a>`, and `bdIcon` on an `<svg>`; other attributes (`id`, `aria-label`, `name`, `popovertarget`…) are written on the element as usual. The selector attribute and option attributes such as `variant` are removed from the element, so the DOM is exactly the design-bedrock one.
 
-- Options are signal inputs: `variant`, `tone`, `size`, `href`, `type` (button by default), `disabled`, `focusableWhenDisabled`, `loading`, `loadingLabel`, `fullWidth`.
-- `pressed` makes a toggle and binds both ways: `[(pressed)]`. Calling `preventDefault()` in your `(click)` keeps the current value.
+- Options are signal inputs; two-way models exist for `pressed` (`bdButton`), `value` (`bdField`, `bdRadioGroup`, `bdSelect`, `bdTabs`), `checked` (`bdCheckbox`, `bdSwitch`, `bdMenuItem`), and `open` (`bdDialog`, `bdPopover`, `bdMenu`, `bdTooltip`).
+- All 33 design-bedrock components are exported: `BdButton`, `BdIcon`, `BdField`, `BdCheckbox`, `BdRadioGroup`, `BdRadio`, `BdSwitch`, `BdSelect`, `BdOption`, `BdAlert`, `BdAvatar`, `BdBadge`, `BdKbd`, `BdProgress`, `BdSkeleton`, `BdSpinner`, `BdBreadcrumbs`, `BdLink`, `BdTabs`, `BdTabPanel`, `BdCard`, `BdDivider`, `BdStack`, `BdGrid`, `BdHeading`, `BdText`, `BdDialog`, `BdDialogFooter`, `BdPopover`, `BdMenu`, `BdMenuItem`, `BdMenuSeparator`, and `BdTooltip`, plus `BdRender` for screen documents.
 - While `loading`, or disabled with `focusableWhenDisabled`, clicks never reach your `(click)`. When loading starts, `loadingLabel` ("Loading") is announced politely.
 - `#save="bdButton"` or `viewChild(BdButton)` gives the directive; its `element` is the native element.
 

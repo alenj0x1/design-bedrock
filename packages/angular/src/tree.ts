@@ -27,8 +27,10 @@ import { type Attrs, type Child, isVNode, type VNode } from "@design-bedrock/cor
 /** Where an adapter's projected content goes in the core's tree. */
 export interface Slot {
   readonly slot: true;
+  readonly name?: string;
 }
 export const SLOT: Slot = Object.freeze({ slot: true as const });
+export const namedSlot = (name: string): Slot => Object.freeze({ slot: true as const, name });
 
 export type Node = VNode<Slot>;
 type Item = Child<Slot>;
@@ -59,7 +61,8 @@ interface TreeContext {
 interface NodeContext {
   $implicit: Item;
   ctx: TreeContext;
-  slot: TemplateRef<unknown> | undefined;
+  slot: TemplateRef<object> | undefined;
+  slots?: Readonly<Record<string, TemplateRef<object>>>;
 }
 
 /** Renders a template with a context it updates in place, so the elements and their state stay. */
@@ -132,7 +135,7 @@ const tokens = (value: string | undefined) => (value ? value.split(/\s+/).filter
 
 /** One element of a core tree: its attributes, and its place among the parts. */
 @Directive({ selector: "[bdNode]" })
-export class BdNode implements OnDestroy {
+export class BdNode implements OnChanges, OnDestroy {
   private readonly element = inject<ElementRef<Element>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private attrs: Attrs = {};
@@ -147,6 +150,9 @@ export class BdNode implements OnDestroy {
       if (this.part) this.bdNodeParts?.set(this.part, undefined);
       this.part = node.part;
     }
+  }
+
+  ngOnChanges(): void {
     if (this.part) this.bdNodeParts?.set(this.part, this.element);
   }
 
@@ -159,48 +165,48 @@ export class BdNode implements OnDestroy {
 @Component({
   selector: "bd-tree-templates",
   imports: [BdOutlet, BdNode],
-  template: `<ng-template #node let-n let-ctx="ctx" let-slot="slot">
+  template: `<ng-template #node let-n let-ctx="ctx" let-slot="slot" let-slots="slots">
     @switch (kind(n)) {
       @case ("#text") {<ng-container>{{ n }}</ng-container>}
-      @case ("#slot") {<ng-container [bdOutlet]="slot" />}
-      @case ("a") {<a [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</a>}
-      @case ("article") {<article [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</article>}
-      @case ("aside") {<aside [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</aside>}
-      @case ("button") {<button [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</button>}
-      @case ("dialog") {<dialog [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</dialog>}
-      @case ("div") {<div [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</div>}
-      @case ("fieldset") {<fieldset [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</fieldset>}
-      @case ("footer") {<footer [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</footer>}
-      @case ("form") {<form [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</form>}
-      @case ("h1") {<h1 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h1>}
-      @case ("h2") {<h2 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h2>}
-      @case ("h3") {<h3 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h3>}
-      @case ("h4") {<h4 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h4>}
-      @case ("h5") {<h5 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h5>}
-      @case ("h6") {<h6 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</h6>}
-      @case ("header") {<header [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</header>}
-      @case ("kbd") {<kbd [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</kbd>}
-      @case ("label") {<label [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</label>}
-      @case ("legend") {<legend [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</legend>}
-      @case ("li") {<li [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</li>}
-      @case ("main") {<main [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</main>}
-      @case ("nav") {<nav [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</nav>}
-      @case ("ol") {<ol [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</ol>}
-      @case ("output") {<output [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</output>}
-      @case ("p") {<p [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</p>}
-      @case ("progress") {<progress [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</progress>}
-      @case ("section") {<section [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</section>}
-      @case ("select") {<select [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</select>}
-      @case ("small") {<small [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</small>}
-      @case ("span") {<span [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</span>}
-      @case ("strong") {<strong [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</strong>}
-      @case ("ul") {<ul [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</ul>}
+      @case ("#slot") {<ng-container [bdOutlet]="slotOf(n, slot, slots)" />}
+      @case ("a") {<a [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</a>}
+      @case ("article") {<article [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</article>}
+      @case ("aside") {<aside [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</aside>}
+      @case ("button") {<button [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</button>}
+      @case ("dialog") {<dialog [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</dialog>}
+      @case ("div") {<div [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</div>}
+      @case ("fieldset") {<fieldset [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</fieldset>}
+      @case ("footer") {<footer [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</footer>}
+      @case ("form") {<form [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</form>}
+      @case ("h1") {<h1 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h1>}
+      @case ("h2") {<h2 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h2>}
+      @case ("h3") {<h3 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h3>}
+      @case ("h4") {<h4 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h4>}
+      @case ("h5") {<h5 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h5>}
+      @case ("h6") {<h6 [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</h6>}
+      @case ("header") {<header [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</header>}
+      @case ("kbd") {<kbd [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</kbd>}
+      @case ("label") {<label [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</label>}
+      @case ("legend") {<legend [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</legend>}
+      @case ("li") {<li [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</li>}
+      @case ("main") {<main [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</main>}
+      @case ("nav") {<nav [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</nav>}
+      @case ("ol") {<ol [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</ol>}
+      @case ("output") {<output [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</output>}
+      @case ("p") {<p [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</p>}
+      @case ("progress") {<progress [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</progress>}
+      @case ("section") {<section [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</section>}
+      @case ("select") {<select [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</select>}
+      @case ("small") {<small [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</small>}
+      @case ("span") {<span [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</span>}
+      @case ("strong") {<strong [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</strong>}
+      @case ("ul") {<ul [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</ul>}
       @case ("hr") {<hr [bdNode]="n" [bdNodeParts]="ctx.parts" />}
       @case ("img") {<img [bdNode]="n" [bdNodeParts]="ctx.parts" />}
       @case ("input") {<input [bdNode]="n" [bdNodeParts]="ctx.parts" />}
       @case ("option") {<option [bdNode]="n" [bdNodeParts]="ctx.parts">{{ text(n) }}</option>}
       @case ("textarea") {<textarea [bdNode]="n" [bdNodeParts]="ctx.parts">{{ text(n) }}</textarea>}
-      @case ("svg") {<svg:svg [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot }" />}</svg:svg>}
+      @case ("svg") {<svg:svg [bdNode]="n" [bdNodeParts]="ctx.parts">@for (c of n.children; track $index) {<ng-container [bdOutlet]="ctx.tree" [bdOutletContext]="{ $implicit: c, ctx: ctx, slot: slot, slots: slots }" />}</svg:svg>}
       @case ("circle") {<svg:circle [bdNode]="n" [bdNodeParts]="ctx.parts"></svg:circle>}
       @case ("path") {<svg:path [bdNode]="n" [bdNodeParts]="ctx.parts"></svg:path>}
       @case ("rect") {<svg:rect [bdNode]="n" [bdNodeParts]="ctx.parts"></svg:rect>}
@@ -213,6 +219,14 @@ export class BdTreeTemplates {
   protected kind(item: Item): string {
     if (typeof item === "string") return "#text";
     return isVNode(item) ? item.tag : "#slot";
+  }
+
+  protected slotOf(
+    item: Slot,
+    fallback: TemplateRef<object> | undefined,
+    slots: Readonly<Record<string, TemplateRef<object>>> | undefined,
+  ): TemplateRef<object> | undefined {
+    return item.name ? slots?.[item.name] : fallback;
   }
 
   protected text(node: Node): string {
