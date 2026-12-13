@@ -276,6 +276,7 @@ pnpm test
 pnpm build
 pnpm -C packages/tokens schema  # regenerate the theme schema after changing tokens
 pnpm -C apps/studio dev         # run the Studio locally
+pnpm -C apps/studio e2e         # build the Studio and drive it in Chromium, desktop and phone
 node scripts/release.ts 0.2.0   # bump the version, date the CHANGELOGs, commit and tag (--dry-run to preview)
 ```
 

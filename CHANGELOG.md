@@ -21,6 +21,10 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 
 - The theme schema moves to https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, the schema's `$id`. The link schema moves the same way, to https://designbedrock.alenj.dev/schemas/link.v1.schema.json. The old github.io address redirects to it.
 
+### Fixed
+
+- Studio: on a phone, where the Light, Dark and Both buttons show only their icons, screen readers still read their names.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

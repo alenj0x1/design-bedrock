@@ -276,6 +276,7 @@ pnpm test
 pnpm build
 pnpm -C packages/tokens schema  # regenera el esquema de temas después de cambiar tokens
 pnpm -C apps/studio dev         # corre el Studio en local
+pnpm -C apps/studio e2e         # compila el Studio y lo usa en Chromium, escritorio y teléfono
 node scripts/release.ts 0.2.0   # sube la versión, fecha los CHANGELOG, hace el commit y la etiqueta (--dry-run para ver antes)
 ```
 
