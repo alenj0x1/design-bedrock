@@ -32,7 +32,7 @@ A theme is one JSON file, valid against `https://designbedrock.alenj.dev/schemas
 }
 ```
 
-Build it with `npx bedrock-tokens --theme acme.theme.json --strict`: `--strict` writes nothing and fails when a color pair falls short of its contrast. Use `--selector .acme` for a theme that applies to part of a page. Change colors, radius, spacing and type in the theme, never by setting `--bd-palette-*`, `--bd-space-*` or other primitive variables in CSS: the semantic tokens built from them do not follow. Semantic colors (`--bd-color-*`) belong in the theme too: set by hand, they skip the contrast checks. To adjust one component, set its component tokens (`--bd-button-radius`) in CSS or under `components` in the theme.
+Build it with `npx bedrock-tokens --theme acme.theme.json --strict`: `--strict` writes nothing and fails when a color pair falls short of its contrast. Use `--selector .acme` for a theme that applies to part of a page. Change colors, radius, spacing and type in the theme, never by setting `--bd-palette-*`, `--bd-space-*` or other primitive variables in CSS: the semantic tokens built from them do not follow. Semantic colors (`--bd-color-*`) belong in the theme too: set by hand, they skip the contrast checks. To adjust one component, set its component tokens (`--bd-button-radius`) in CSS or under `components` in the theme. A component token in a spec's `contrast` pair (`--bd-button-pressed-fg` and `--bd-button-pressed-bg`) goes in the theme only, where the build checks the pair; `bedrock-lint` warns when CSS sets it.
 
 ## 3. Write a screen document
 

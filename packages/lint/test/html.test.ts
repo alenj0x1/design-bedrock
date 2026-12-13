@@ -209,6 +209,12 @@ describe("lintHtml styles", () => {
     expect(
       at(lintHtml('<p style="--bd-button-radius: 0; --bd-color-bg-canvas: #fff">a</p>')),
     ).toEqual(["variable/semantic-color 1:34"]);
+    expect(
+      at(lintHtml('<button class="bd-button" style="--bd-button-pressed-bg: red">a</button>')),
+    ).toEqual(["variable/component-contrast 1:34"]);
+    expect(at(lintHtml("<style>\n.bd-button { --bd-button-pressed-fg: #fff }\n</style>"))).toEqual([
+      "variable/component-contrast 2:14",
+    ]);
   });
 
   it("skips scripts and comments", () => {

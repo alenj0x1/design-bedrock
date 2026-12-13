@@ -123,10 +123,26 @@ describe("lintCss variables", () => {
   it("accepts component tokens set on any selector, and still flags private ones", () => {
     expect(
       lintCss(
-        ".brand .bd-button { --bd-button-radius: 0; --bd-button-pressed-bg: var(--bd-color-accent-solid) } :root { --bd-button-font-weight: 600 }",
+        ".brand .bd-button { --bd-button-radius: 0; --bd-button-border-width: 2px } :root { --bd-button-font-weight: 600 }",
       ),
     ).toEqual([]);
     expect(rules(".brand .bd-button { --_bd-radius: 0 }")).toEqual(["variable/private"]);
+  });
+
+  it("warns about component tokens of a contrast pair set by hand, and points to the theme", () => {
+    const findings = lintCss(".brand .bd-button {\n  --bd-button-pressed-fg: #fff;\n}");
+    expect(at(findings)).toEqual(["variable/component-contrast 2:3"]);
+    expect(findings[0]?.level).toBe("warning");
+    expect(findings[0]?.message).toContain("button.pressed-fg on button.pressed-bg (4.5:1)");
+    expect(findings[0]?.message).toContain("components section");
+    expect(findings[0]?.message).toContain("--strict");
+    expect(rules("@layer app { :root { --bd-button-pressed-bg: red } }")).toEqual([
+      "variable/component-contrast",
+    ]);
+    expect(lintCss("@layer bedrock.tokens { .bd-button { --bd-button-pressed-bg: red } }")).toEqual(
+      [],
+    );
+    expect(lintCss(".x { color: var(--bd-button-pressed-fg, red) }")).toEqual([]);
   });
 
   it("reports primitives set in other layers and media queries", () => {

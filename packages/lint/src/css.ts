@@ -158,6 +158,14 @@ function checkAssignment(name: string, at: number, block: Block, k: Knowledge, r
       at,
       `${name} is a semantic color token: setting it by hand skips the contrast checks every theme passes. Set it in a theme file (a seed under colors, or the token under modes.light and modes.dark) and build it with bedrock-tokens --strict, with --selector for part of a page.`,
     );
+  } else if (k.contrastPairs.has(name) && !inTokens(block.layer)) {
+    const pairs = k.contrastPairs.get(name) ?? [];
+    const one = pairs.length === 1;
+    r.add(
+      "variable/component-contrast",
+      at,
+      `${name} takes part in the contrast ${one ? "pair" : "pairs"} ${pairs.join(", ")}: setting it by hand skips the contrast check of ${one ? "that pair" : "those pairs"}. Set it in the theme file's components section (or under modes.light and modes.dark), where bedrock-tokens --strict checks it, with --selector for part of a page.`,
+    );
   }
 }
 

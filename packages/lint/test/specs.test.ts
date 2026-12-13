@@ -258,6 +258,33 @@ describe("a new spec", () => {
     ).toEqual(["component/deprecated", "option/deprecated-value", "option/deprecated"]);
   });
 
+  it("brings the contrast pairs of its component tokens to CSS", () => {
+    const paired = {
+      ...stack,
+      name: "tag-chip",
+      contrast: [{ foreground: "tag-chip.gap", backgrounds: ["color.bg.canvas"], minimum: 3 }],
+    };
+    const withPair = { specs: [...SPECS, paired] };
+    expect(ids(lintCss(".a { --bd-tag-chip-gap: 0 }", withPair))).toEqual([
+      "variable/component-contrast",
+    ]);
+    expect(lintCss(".a { --bd-stack-panel-gap: 0 }", options)).toEqual([]);
+  });
+
+  it("finds a contrast pair for every component token a spec pairs", () => {
+    const k = knowledge();
+    for (const spec of SPECS) {
+      for (const pair of spec.contrast ?? []) {
+        for (const path of [pair.foreground, ...pair.backgrounds]) {
+          if (!path.startsWith(`${spec.name}.`)) continue;
+          const variable = `--bd-${path.replaceAll(".", "-")}`;
+          expect(k.contrastPairs.has(variable), variable).toBe(true);
+        }
+      }
+    }
+    expect([...k.contrastPairs.keys()]).toContain("--bd-button-pressed-fg");
+  });
+
   it("brings its component tokens to CSS", () => {
     expect(lintCss(".a { --bd-stack-panel-gap: 0 }", options)).toEqual([]);
     expect(ids(lintCss(".a { --bd-stack-panel-gap: 0 }"))).toEqual(["variable/unknown"]);

@@ -86,6 +86,11 @@ export const RULES = {
     description:
       "A semantic color token (--bd-color-*) set by hand outside a theme: the value skips the contrast checks a theme build runs.",
   },
+  "variable/component-contrast": {
+    level: "warning",
+    description:
+      "A component token that takes part in a spec's contrast pair (such as --bd-button-pressed-fg) set by hand outside a theme: the value skips the contrast check of that pair.",
+  },
   "css/important": {
     level: "warning",
     description: "!important in a rule that targets a .bd-* class.",
