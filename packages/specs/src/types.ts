@@ -23,8 +23,11 @@ export interface PartSpec {
 
 export type OptionType = "enum" | "boolean" | "string" | "number" | "url";
 
-/** How an option reaches the DOM: an attribute, the element itself, or nowhere (behavior only). */
-export type Reflect = { attribute: string } | { element: true } | null;
+/**
+ * How an option reaches the DOM: an attribute, the element itself, or nowhere (behavior only).
+ * `behavior: true` marks an attribute that only scripts read, so the CSS does not style it.
+ */
+export type Reflect = { attribute: string; behavior?: true } | { element: true } | null;
 
 export interface OptionSpec {
   type: OptionType;

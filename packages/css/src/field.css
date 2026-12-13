@@ -1,0 +1,272 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-field {
+    --_bd-radius: var(--bd-field-radius, var(--bd-control-radius));
+    --_bd-border-width: var(--bd-field-border-width, var(--bd-control-border-width));
+    --_bd-border: var(--bd-field-border, var(--bd-color-border-control));
+    --_bd-border-hover: var(--bd-field-border-hover, var(--bd-color-border-control-hover));
+    --_bd-bg: var(--bd-field-bg, var(--bd-color-bg-field));
+    --_bd-label-font-weight: var(--bd-field-label-font-weight, var(--bd-font-weight-medium));
+
+    /* Label, control, then one row with the description or the error, and the counter. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--bd-space-3);
+    row-gap: var(--bd-space-1);
+    min-inline-size: 0;
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+  }
+
+  .bd-field__label {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-block-end: var(--bd-space-1);
+    font-size: var(--bd-control-font-size);
+    font-weight: var(--_bd-label-font-weight);
+    line-height: var(--bd-font-line-height-tight);
+  }
+  .bd-field__necessity {
+    color: var(--bd-color-text-secondary);
+    font-weight: var(--bd-font-weight-regular);
+  }
+
+  /* The box: the same height as a button of the same size, so they line up in a row. */
+  .bd-field__control {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--bd-control-gap);
+    block-size: var(--bd-control-height);
+    padding-inline: var(--bd-control-padding-x);
+    border: var(--_bd-border-width) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    font-size: var(--bd-control-font-size);
+    line-height: var(--bd-font-line-height-tight);
+    cursor: text;
+    transition-property: background-color, border-color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-field__control:has(> textarea) {
+    align-items: start;
+    block-size: auto;
+  }
+  /* The action buttons sit closer to the edge than text does. */
+  .bd-field__control:has(> .bd-field__action:last-child:not([hidden])) {
+    padding-inline-end: var(--bd-space-1);
+  }
+
+  .bd-field__input {
+    flex: 1 1 auto;
+    align-self: stretch;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    outline: none;
+    appearance: none;
+  }
+  textarea.bd-field__input {
+    /* The first line sits where a single-line value would. */
+    padding-block: calc(
+      (
+        var(--bd-control-height) -
+        2 *
+        var(--_bd-border-width) -
+        var(--bd-font-line-height-normal) *
+        1em
+      ) /
+      2
+    );
+    line-height: var(--bd-font-line-height-normal);
+    resize: vertical;
+  }
+  .bd-field__input::placeholder {
+    color: var(--bd-color-text-placeholder);
+    opacity: 1;
+  }
+  /* The field draws its own Clear and Show password buttons. */
+  .bd-field__input::-webkit-search-cancel-button,
+  .bd-field__input::-webkit-search-decoration {
+    appearance: none;
+  }
+  .bd-field__control:has(> [data-bd-action="reveal"]) > .bd-field__input::-ms-reveal {
+    display: none;
+  }
+
+  .bd-field__prefix,
+  .bd-field__suffix {
+    flex: none;
+    color: var(--bd-color-text-secondary);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .bd-field__control > .bd-icon {
+    --bd-icon-size: var(--bd-control-icon-size);
+    color: var(--bd-color-text-secondary);
+  }
+
+  .bd-field__action {
+    flex: none;
+    align-self: center;
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    margin: 0;
+    padding: 0;
+    border: var(--_bd-border-width) solid transparent;
+    border-radius: var(--bd-radius-sm);
+    background-color: transparent;
+    color: var(--bd-color-text-secondary);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-field__action .bd-icon {
+    --bd-icon-size: var(--bd-control-icon-size);
+  }
+  .bd-field__action[hidden],
+  .bd-field__action[aria-pressed="false"] > .bd-icon:last-child,
+  .bd-field__action[aria-pressed="true"] > .bd-icon:first-child {
+    display: none;
+  }
+
+  .bd-field__description,
+  .bd-field__error,
+  .bd-field__counter {
+    grid-row: 3;
+    margin: 0;
+    font-size: var(--bd-font-size-sm);
+    line-height: var(--bd-font-line-height-normal);
+  }
+  .bd-field__description,
+  .bd-field__error {
+    grid-column: 1;
+  }
+  .bd-field__description {
+    color: var(--bd-color-text-secondary);
+  }
+  .bd-field__error {
+    display: flex;
+    align-items: start;
+    gap: var(--bd-space-1);
+    color: var(--bd-color-danger-text);
+  }
+  .bd-field__error .bd-icon {
+    --bd-icon-size: 1.25em;
+    margin-block-start: 0.125em;
+  }
+  .bd-field__error[hidden] {
+    display: none;
+  }
+  /* The error takes the description's place while shown; both stay in aria-describedby. */
+  .bd-field:has(> .bd-field__error:not([hidden])) > .bd-field__description {
+    display: none;
+  }
+  .bd-field__counter {
+    grid-column: 2;
+    color: var(--bd-color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Hidden below 80% of the limit, but it keeps its line so nothing jumps when it shows, and no
+     width, so the description can use it. */
+  .bd-field__counter[hidden] {
+    display: block;
+    visibility: hidden;
+    inline-size: 0;
+    overflow: hidden;
+  }
+  .bd-field__counter[data-bd-over-limit] {
+    color: var(--bd-color-danger-text);
+  }
+
+  /* States */
+  @media (hover: hover) {
+    .bd-field__control:hover:not(
+      :has(> .bd-field__input:is(:disabled, [readonly], [aria-invalid="true"]))
+    ) {
+      border-color: var(--_bd-border-hover);
+    }
+    .bd-field__action:hover:not(:disabled) {
+      background-color: var(--bd-color-bg-subtle-hover);
+      color: var(--bd-color-text-default);
+    }
+  }
+  .bd-field__control:has(> .bd-field__input:focus-visible) {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: var(--bd-focus-ring-offset);
+  }
+  .bd-field__action:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    outline-offset: 0;
+  }
+  .bd-field__control:has(> .bd-field__input[aria-invalid="true"]) {
+    border-color: var(--bd-color-danger-border);
+  }
+  /* The control border keeps 3:1 on bg.subtle in both modes (CONTRAST_RULES checks it). */
+  .bd-field__control:has(> .bd-field__input[readonly]) {
+    background-color: var(--bd-color-bg-subtle);
+  }
+  .bd-field:has(> .bd-field__control > .bd-field__input:disabled) {
+    opacity: var(--bd-opacity-disabled);
+  }
+  .bd-field:has(> .bd-field__control > .bd-field__input:disabled)
+    :is(.bd-field__control, .bd-field__input, .bd-field__action) {
+    cursor: not-allowed;
+  }
+
+  /* Phones zoom into fields with text under 16 px; a coarse pointer gets that size. */
+  @media (pointer: coarse) {
+    .bd-field__control {
+      font-size: var(--bd-control-touch-font-size);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-field__control {
+      border-color: FieldText;
+    }
+    .bd-field__control:has(> .bd-field__input:focus-visible),
+    .bd-field__action:focus-visible {
+      outline-color: Highlight;
+    }
+    .bd-field__control:has(> .bd-field__input[aria-invalid="true"]) {
+      border-width: var(--bd-border-width-thick);
+    }
+    .bd-field__control:has(> .bd-field__input[readonly]) {
+      border-style: dashed;
+    }
+    .bd-field:has(> .bd-field__control > .bd-field__input:disabled) {
+      opacity: 1;
+    }
+    .bd-field:has(> .bd-field__control > .bd-field__input:disabled)
+      :is(.bd-field__label, .bd-field__control, .bd-field__input, .bd-field__action) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .bd-field__action {
+      color: ButtonText;
+    }
+    .bd-field__action[aria-pressed="true"] {
+      border-color: ButtonText;
+    }
+  }
+}

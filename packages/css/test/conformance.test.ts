@@ -120,7 +120,12 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s.css", (name, 
     const css = read(file) + read("base.css");
     for (const [key, option] of Object.entries(spec.options)) {
       const reflect = option.reflect;
-      if (!reflect || !("attribute" in reflect) || !reflect.attribute.startsWith("data-bd-")) {
+      if (
+        !reflect ||
+        !("attribute" in reflect) ||
+        !reflect.attribute.startsWith("data-bd-") ||
+        reflect.behavior
+      ) {
         continue;
       }
       if (option.type === "boolean") {

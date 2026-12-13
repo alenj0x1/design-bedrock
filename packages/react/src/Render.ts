@@ -1,6 +1,7 @@
 import type { DocumentNode } from "@design-bedrock/specs";
 import { createElement, Fragment, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./Button.ts";
+import { Field, type FieldProps } from "./Field.ts";
 import { Icon, type IconProps } from "./Icon.ts";
 
 type Props = Readonly<Record<string, string | number | boolean | null>>;
@@ -8,6 +9,12 @@ type Props = Readonly<Record<string, string | number | boolean | null>>;
 /** The React component for each component of a screen document. */
 export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) => ReactNode> = {
   button: (props, children) => createElement(Button, props as ButtonProps, ...children),
+  // A document's value is where the field starts: React's defaultValue.
+  field: ({ value, ...props }) =>
+    createElement(Field, {
+      ...(props as FieldProps),
+      ...(typeof value === "string" ? { defaultValue: value } : {}),
+    }),
   icon: (props) => createElement(Icon, props as unknown as IconProps),
 };
 
