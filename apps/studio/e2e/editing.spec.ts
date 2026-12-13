@@ -93,3 +93,36 @@ test("a slider drag is one undo step", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(radius).toHaveAttribute("aria-valuenow", max);
 });
+
+test("a slider follows the whole drag even with text selected nearby", async ({ page }) => {
+  await openStudio(page);
+  const radius = page.getByRole("slider", { name: "Radius" });
+  await radius.scrollIntoViewIfNeeded();
+  // A selection around the slider used to turn the drag into a drag of that text.
+  await page.evaluate(() => {
+    const panel = document.querySelector(".panel-scroll");
+    if (panel) window.getSelection()?.selectAllChildren(panel);
+  });
+
+  const box = await radius.boundingBox();
+  if (!box) throw new Error("The radius slider has no box");
+  const y = box.y + box.height / 2;
+  const min = Number(await radius.getAttribute("aria-valuemin"));
+  const max = Number(await radius.getAttribute("aria-valuemax"));
+  await page.mouse.move(box.x + 2, y);
+  await page.mouse.down();
+  const seen: number[] = [];
+  for (const share of [0.2, 0.4, 0.6, 0.8, 1]) {
+    await page.mouse.move(box.x + box.width * share, y, { steps: 3 });
+    seen.push(Number(await radius.getAttribute("aria-valuenow")));
+  }
+  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 3 });
+  const back = Number(await radius.getAttribute("aria-valuenow"));
+  await page.mouse.up();
+
+  for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThan(seen[i - 1] ?? min);
+  expect(seen.at(-1)).toBe(max);
+  expect(back).toBeLessThan(max);
+  expect(back).toBeGreaterThan(min);
+  expect(await page.evaluate(() => String(window.getSelection()))).toBe("");
+});
