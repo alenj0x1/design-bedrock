@@ -23,6 +23,10 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 
 - El esquema de los temas pasa a https://designbedrock.alenj.dev/schemas/theme.v1.schema.json, el `$id` del esquema. El esquema de los enlaces cambia igual, a https://designbedrock.alenj.dev/schemas/link.v1.schema.json. La dirección anterior en github.io redirige a esta.
 
+### Corregido
+
+- Studio: en un teléfono, donde los botones Claro, Oscuro y Ambos muestran solo su ícono, los lectores de pantalla siguen leyendo sus nombres.
+
 ## [0.1.0] - 2026-12-06
 
 ### Añadido
