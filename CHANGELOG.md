@@ -26,6 +26,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 ### Fixed
 
 - Studio: on a phone, where the Light, Dark and Both buttons show only their icons, screen readers still read their names.
+- `@design-bedrock/css`: in forced colors, a solid accent Button shows its text again, and a disabled Button no longer keeps the highlight color behind its gray text.
 - Studio: choosing a section in the theme panel scrolls only the panel; the section bar no longer leaves the screen.
 
 ## [0.1.0] - 2026-12-06

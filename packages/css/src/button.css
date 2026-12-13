@@ -162,8 +162,17 @@
     .bd-button {
       border-color: ButtonText;
     }
+    /* The accent tokens become Highlight and HighlightText here. Left to the browser, it would
+       draw a Canvas backplate behind the text and hide it. */
+    .bd-button[data-bd-variant="solid"][data-bd-tone="accent"]:not(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+      forced-color-adjust: none;
+    }
     .bd-button:disabled,
-    .bd-button[aria-disabled="true"] {
+    .bd-button[aria-disabled="true"]:not([data-bd-loading]) {
+      background-color: ButtonFace;
       color: GrayText;
       border-color: GrayText;
       opacity: 1;
