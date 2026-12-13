@@ -4,6 +4,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -68,23 +69,37 @@ export function App(props: {
   }, [mode]);
 
   useEffect(() => {
+    // Each copy names the address it was saved at, so a reload knows which of the two is newer.
+    let cancelled = false;
     const id = setTimeout(async () => {
-      save({ doc: state.doc, mode, lang });
       try {
         const fragment = await writeFragment(state.doc, { view, mode, lang });
+        if (cancelled) return;
         if (fragment !== location.hash) history.replaceState(null, "", fragment);
       } catch {
         // A theme too big for a link still lives in this browser; the address bar keeps the last one.
       }
+      if (!cancelled) save({ doc: state.doc, mode, lang, hash: location.hash });
     }, URL_DELAY);
-    // Closing the tab within the delay still keeps the last edit in this browser.
-    const flush = () => save({ doc: state.doc, mode, lang });
-    window.addEventListener("pagehide", flush);
     return () => {
+      cancelled = true;
       clearTimeout(id);
-      window.removeEventListener("pagehide", flush);
     };
   }, [state.doc, view, mode, lang]);
+
+  // Every edit is kept in this browser at once, with the address it was made at, so closing or
+  // reloading the tab within the delay keeps it: a write made while the page goes can be lost.
+  const shown = useRef({ mode, lang });
+  shown.current = { mode, lang };
+  useEffect(() => {
+    const flush = () => save({ doc: store.getState().doc, ...shown.current, hash: location.hash });
+    const unsubscribe = store.subscribe(flush);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [store]);
 
   // A link pasted into the address bar of an open Studio. Decoding is async, so only the newest
   // link is applied.

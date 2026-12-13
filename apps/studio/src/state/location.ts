@@ -60,35 +60,77 @@ export async function writeFragment(doc: ThemeDoc, view?: Required<FragmentView>
 }
 
 const STORAGE_KEY = "design-bedrock.studio.v1";
+/** This tab's own copy and the address it was made at: a reload keeps it, a new tab has none. */
+const TAB_KEY = "design-bedrock.studio.tab.v1";
 
 export interface Saved {
   doc?: ThemeDoc;
   mode?: ViewMode;
   lang?: "en" | "es";
+  /**
+   * The address fragment when this tab saved its copy: an edit may be newer than the address.
+   * Kept per tab, so the same link opened in another tab is not mistaken for a reload.
+   */
+  hash?: string;
 }
 
-/** What this browser kept from the last visit. Anything unreadable counts as nothing. */
-export function loadSaved(): Saved {
+/**
+ * Whether to open the theme in the address rather than the saved copy. The address follows edits
+ * half a second late, so a reload just after an edit finds the old link: the saved copy made at
+ * that address is newer. Any other link, such as one opened fresh, wins.
+ */
+export function linkWins(saved: Saved, hash: string): boolean {
+  if (!hasTheme(hash)) return false;
+  return saved.doc === undefined || saved.hash !== hash;
+}
+
+function read(storage: Storage, key: string): Record<string, unknown> {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    if (typeof value !== "object" || value === null) return {};
-    const saved = value as Saved;
-    const result: Saved = {};
-    if (saved.doc !== undefined) {
-      parseTheme(saved.doc);
-      result.doc = saved.doc;
-    }
-    if (MODES.includes(saved.mode as ViewMode)) result.mode = saved.mode as ViewMode;
-    if (saved.lang === "en" || saved.lang === "es") result.lang = saved.lang;
-    return result;
+    const value: unknown = JSON.parse(storage.getItem(key) ?? "{}");
+    return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
-export function save(saved: Saved): void {
+function validDoc(doc: unknown): doc is ThemeDoc {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    parseTheme(doc);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What this browser kept from the last visit: this tab's copy when it has one, else the newest
+ * copy of any tab. Anything unreadable counts as nothing.
+ */
+export function loadSaved(): Saved {
+  const result: Saved = {};
+  try {
+    const saved = read(localStorage, STORAGE_KEY);
+    if (saved.doc !== undefined && validDoc(saved.doc)) result.doc = saved.doc;
+    if (MODES.includes(saved.mode as ViewMode)) result.mode = saved.mode as ViewMode;
+    if (saved.lang === "en" || saved.lang === "es") result.lang = saved.lang;
+    const tab = read(sessionStorage, TAB_KEY);
+    if (typeof tab.hash === "string" && tab.hash.length <= 32_768 && validDoc(tab.doc)) {
+      result.doc = tab.doc;
+      result.hash = tab.hash;
+    }
+  } catch {
+    // Storage may be blocked.
+  }
+  return result;
+}
+
+export function save(saved: Saved): void {
+  const { hash, ...shared } = saved;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(shared));
+    if (hash !== undefined) {
+      sessionStorage.setItem(TAB_KEY, JSON.stringify({ doc: saved.doc, hash }));
+    }
   } catch {
     // Storage may be full or blocked; the theme still lives in the address bar.
   }

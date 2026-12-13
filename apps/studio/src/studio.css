@@ -899,9 +899,17 @@ svg.i {
   }
   .brand-name,
   .brand-sub,
-  .vr,
-  .topbar .wide,
-  .lang {
+  .vr {
+    display: none;
+  }
+  /* Undo, redo and the language stay on phones, which may have no keyboard; they get narrower. */
+  .topbar .group .icon-btn {
+    width: var(--bd-size-control-sm);
+  }
+  .topbar .lang {
+    padding: 0 var(--bd-space-1);
+  }
+  .topbar .lang svg.i {
     display: none;
   }
   .theme-name {

@@ -4,6 +4,9 @@ export { expect };
 
 export const DEFAULT_ACCENT = "#3b6fd4";
 
+/** A real solid accent button in the preview; the first one is the gallery's resting state. */
+export const SOLID_ACCENT = '.bd-button[data-bd-variant="solid"][data-bd-tone="accent"]';
+
 /**
  * Every test fails on a console error, an uncaught error or a Content Security Policy violation in
  * the Studio or in its preview frames, unless it sets `allowPageErrors`.

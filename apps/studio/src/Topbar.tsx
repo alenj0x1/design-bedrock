@@ -56,7 +56,7 @@ export function Topbar(props: {
         </button>
         <button
           type="button"
-          className="icon-btn wide"
+          className="icon-btn"
           aria-label={t.redo}
           title={t.redo}
           disabled={!props.canRedo}
@@ -65,7 +65,7 @@ export function Topbar(props: {
           <Redo />
         </button>
       </div>
-      <span className="vr wide" aria-hidden="true" />
+      <span className="vr" aria-hidden="true" />
       <Segmented<ViewMode>
         label={t.mode}
         iconsOnPhone

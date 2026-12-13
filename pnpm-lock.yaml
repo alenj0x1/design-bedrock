@@ -178,12 +178,24 @@ importers:
 
   apps/studio:
     dependencies:
+      '@design-bedrock/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@design-bedrock/css':
+        specifier: workspace:*
+        version: link:../../packages/css
       '@design-bedrock/link':
         specifier: workspace:*
         version: link:../../packages/link
+      '@design-bedrock/specs':
+        specifier: workspace:*
+        version: link:../../packages/specs
       '@design-bedrock/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@design-bedrock/vanilla':
+        specifier: workspace:*
+        version: link:../../packages/vanilla
       react:
         specifier: 19.3.1
         version: 19.3.1
