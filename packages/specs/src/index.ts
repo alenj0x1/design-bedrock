@@ -14,6 +14,16 @@ import { select } from "./components/select.spec.ts";
 import { skeleton } from "./components/skeleton.spec.ts";
 import { spinner } from "./components/spinner.spec.ts";
 import { switchSpec } from "./components/switch.spec.ts";
+import { breadcrumbs } from "./components/breadcrumbs.spec.ts";
+import { card } from "./components/card.spec.ts";
+import { divider } from "./components/divider.spec.ts";
+import { grid } from "./components/grid.spec.ts";
+import { heading } from "./components/heading.spec.ts";
+import { link } from "./components/link.spec.ts";
+import { SPACE_STEPS, stack } from "./components/stack.spec.ts";
+import { tabPanel } from "./components/tab-panel.spec.ts";
+import { tabs } from "./components/tabs.spec.ts";
+import { text } from "./components/text.spec.ts";
 import type { ComponentSpec } from "./types.ts";
 
 export {
@@ -43,6 +53,17 @@ export {
   skeleton,
   spinner,
   switchSpec,
+  breadcrumbs,
+  card,
+  divider,
+  grid,
+  heading,
+  link,
+  SPACE_STEPS,
+  stack,
+  tabPanel,
+  tabs,
+  text,
 };
 
 /** Every component spec, sorted by name. */
@@ -63,6 +84,16 @@ export const SPECS: readonly ComponentSpec[] = [
   skeleton,
   spinner,
   switchSpec,
+  breadcrumbs,
+  card,
+  divider,
+  grid,
+  heading,
+  link,
+  stack,
+  tabPanel,
+  tabs,
+  text,
 ].sort((a, b) => (a.name < b.name ? -1 : 1));
 
 /** The spec of a component, or undefined. */

@@ -1,0 +1,63 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-text {
+    --_bd-line-height: var(--bd-text-line-height, var(--bd-font-line-height-normal));
+
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-md);
+    font-weight: var(--bd-font-weight-regular);
+    line-height: var(--_bd-line-height);
+    overflow-wrap: break-word;
+  }
+  strong.bd-text {
+    font-weight: var(--bd-font-weight-semibold);
+  }
+
+  .bd-text[data-bd-size="xs"] {
+    font-size: var(--bd-font-size-xs);
+  }
+  .bd-text[data-bd-size="sm"] {
+    font-size: var(--bd-font-size-sm);
+  }
+  .bd-text[data-bd-size="lg"] {
+    font-size: var(--bd-font-size-lg);
+  }
+
+  .bd-text[data-bd-tone="secondary"] {
+    color: var(--bd-color-text-secondary);
+  }
+  .bd-text[data-bd-tone="muted"] {
+    color: var(--bd-color-text-muted);
+  }
+  .bd-text[data-bd-tone="danger"] {
+    color: var(--bd-color-danger-text);
+  }
+  .bd-text[data-bd-tone="success"] {
+    color: var(--bd-color-success-text);
+  }
+
+  .bd-text[data-bd-weight="regular"] {
+    font-weight: var(--bd-font-weight-regular);
+  }
+  .bd-text[data-bd-weight="medium"] {
+    font-weight: var(--bd-font-weight-medium);
+  }
+  .bd-text[data-bd-weight="semibold"] {
+    font-weight: var(--bd-font-weight-semibold);
+  }
+  .bd-text[data-bd-weight="bold"] {
+    font-weight: var(--bd-font-weight-bold);
+  }
+
+  .bd-text .bd-icon {
+    --bd-icon-size: 1em;
+    vertical-align: -0.125em;
+  }
+  .bd-text > .bd-icon:first-child {
+    margin-inline-end: 0.375em;
+  }
+}

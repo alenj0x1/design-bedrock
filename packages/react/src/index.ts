@@ -13,4 +13,13 @@ export { Option, type OptionProps, Select, type SelectProps } from "./Select.ts"
 export { Skeleton, type SkeletonProps } from "./Skeleton.ts";
 export { Spinner, type SpinnerProps } from "./Spinner.ts";
 export { Switch, type SwitchProps } from "./Switch.ts";
+export { Breadcrumbs, type BreadcrumbsProps } from "./Breadcrumbs.ts";
+export { Card, type CardProps } from "./Card.ts";
+export { Divider, type DividerProps } from "./Divider.ts";
+export { Grid, type GridProps } from "./Grid.ts";
+export { Heading, type HeadingProps } from "./Heading.ts";
+export { Link, type LinkProps } from "./Link.ts";
+export { Stack, type StackProps } from "./Stack.ts";
+export { TabPanel, type TabPanelProps, Tabs, type TabsProps } from "./Tabs.ts";
+export { Text, type TextProps } from "./Text.ts";
 export { type PartProps, toReact } from "./to-react.ts";

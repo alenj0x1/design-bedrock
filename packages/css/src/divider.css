@@ -1,0 +1,23 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-divider {
+    --_bd-color: var(--bd-divider-color, var(--bd-color-border-default));
+    --_bd-width: var(--bd-divider-width, var(--bd-border-width-thin));
+
+    box-sizing: border-box;
+    flex: none;
+    align-self: stretch;
+    block-size: 0;
+    margin: 0;
+    border: 0;
+    border-block-start: var(--_bd-width) solid var(--_bd-color);
+  }
+  .bd-divider[aria-orientation="vertical"] {
+    block-size: auto;
+    min-block-size: 1em;
+    inline-size: 0;
+    border-block-start: 0;
+    border-inline-start: var(--_bd-width) solid var(--_bd-color);
+  }
+}

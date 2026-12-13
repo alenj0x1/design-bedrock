@@ -1,0 +1,130 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-tabs {
+    --_bd-indicator: var(--bd-tabs-indicator, var(--bd-color-accent-indicator));
+    --_bd-indicator-width: var(--bd-tabs-indicator-width, var(--bd-border-width-thick));
+    --_bd-line: var(--bd-tabs-line, var(--bd-color-border-default));
+    --_bd-font-weight: var(--bd-tabs-font-weight, var(--bd-font-weight-medium));
+
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .bd-tabs__list {
+    display: flex;
+    min-inline-size: 0;
+    border-block-end: var(--bd-border-width-thin) solid var(--_bd-line);
+    /* Tabs never shrink or cut their labels: a row that does not fit scrolls. */
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .bd-tabs__tab {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--bd-control-gap);
+    block-size: calc(var(--bd-control-height) + var(--bd-space-2));
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--bd-control-padding-x);
+    /* Transparent, so forced colors draw an outline around each tab. */
+    border: var(--bd-control-border-width) solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--bd-color-text-secondary);
+    font: inherit;
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-control-font-size);
+    font-weight: var(--_bd-font-weight);
+    line-height: var(--bd-font-line-height-tight);
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: color;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-standard);
+  }
+  .bd-tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(-1 * var(--bd-control-border-width));
+    block-size: var(--_bd-indicator-width);
+    background-color: transparent;
+  }
+
+  .bd-tabs__tab[aria-selected="true"] {
+    color: var(--bd-color-text-default);
+  }
+  .bd-tabs__tab[aria-selected="true"]::after {
+    background-color: var(--_bd-indicator);
+  }
+  @media (hover: hover) {
+    .bd-tabs__tab:hover:not(:disabled) {
+      color: var(--bd-color-text-default);
+    }
+  }
+  .bd-tabs__tab:focus-visible {
+    outline: var(--bd-focus-ring-width) solid var(--bd-color-focus-ring);
+    /* Inside the tab: the list scrolls, so a ring outside it would be cut. */
+    outline-offset: calc(-1 * var(--bd-focus-ring-width));
+  }
+  .bd-tabs__tab:disabled {
+    opacity: var(--bd-opacity-disabled);
+    cursor: not-allowed;
+  }
+  /* With manual activation, a thin line under the focused tab shows where Enter would go. */
+  .bd-tabs[data-bd-activation="manual"]
+    .bd-tabs__tab:focus-visible:not([aria-selected="true"])::after {
+    background-color: var(--bd-color-border-strong);
+    block-size: var(--bd-border-width-thin);
+  }
+
+  /* Vertical: the list on the start side, the line on its end side. */
+  .bd-tabs[data-bd-orientation="vertical"] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .bd-tabs[data-bd-orientation="vertical"] > .bd-tabs__list {
+    flex-direction: column;
+    flex: none;
+    max-inline-size: 40%;
+    border-block-end: 0;
+    border-inline-end: var(--bd-border-width-thin) solid var(--_bd-line);
+  }
+  .bd-tabs[data-bd-orientation="vertical"] .bd-tabs__tab {
+    justify-content: flex-start;
+  }
+  .bd-tabs[data-bd-orientation="vertical"] .bd-tabs__tab::after {
+    inset-block: 0;
+    inset-inline: auto calc(-1 * var(--bd-control-border-width));
+    block-size: auto;
+    inline-size: var(--_bd-indicator-width);
+  }
+  .bd-tabs[data-bd-activation="manual"][data-bd-orientation="vertical"]
+    .bd-tabs__tab:focus-visible:not([aria-selected="true"])::after {
+    block-size: auto;
+    inline-size: var(--bd-border-width-thin);
+  }
+
+  @media (forced-colors: active) {
+    .bd-tabs__tab {
+      border-color: ButtonText;
+    }
+    .bd-tabs__tab[aria-selected="true"]::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .bd-tabs__tab:disabled {
+      color: GrayText;
+      border-color: GrayText;
+      opacity: 1;
+    }
+  }
+}

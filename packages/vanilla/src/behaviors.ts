@@ -1,18 +1,21 @@
 import { announce, isInert } from "@design-bedrock/core";
+import { defineElements } from "./elements.ts";
 import { startFields } from "./field.ts";
 
 const started = new WeakSet<Document>();
 
 /**
  * Starts the behavior that HTML alone cannot give, with listeners on the document, so it works
- * for elements added later too, such as those of a screen document. Safe to call more than once,
- * and nothing touches the DOM until it is called. Not for pages where React or Angular render the
- * components: their adapters do this themselves.
+ * for elements added later too, such as those of a screen document, and defines the custom
+ * elements (`defineElements`). Safe to call more than once, and nothing touches the DOM until it
+ * is called. Not for pages where React or Angular render the components: their adapters do this
+ * themselves.
  */
 export function start(doc: Document = document): void {
   if (started.has(doc)) return;
   started.add(doc);
   startFields(doc);
+  if (doc.defaultView) defineElements(doc.defaultView as Window & typeof globalThis);
   // Capture runs before the app's own listeners: an inert button never reaches them.
   doc.addEventListener("click", guardInertButtons, true);
   doc.addEventListener("click", toggleButtons);

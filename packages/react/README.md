@@ -3,7 +3,7 @@
 [design-bedrock](https://github.com/alenj0x1/design-bedrock) components for React 19. They render the same DOM as every other adapter, so the CSS of `@design-bedrock/css` styles them.
 
 ```jsx
-import { Button, Checkbox, Field, Icon, Option, Radio, RadioGroup, Select, Switch } from "@design-bedrock/react";
+import { Button, Checkbox, Field, Icon, Option, Radio, RadioGroup, Select, Switch, TabPanel, Tabs } from "@design-bedrock/react";
 
 <Button variant="solid" tone="accent" loading={saving} onClick={save}>Save changes</Button>
 <Button pressed={bold} onPressedChange={setBold}>Bold</Button>
@@ -22,6 +22,10 @@ import { Button, Checkbox, Field, Icon, Option, Radio, RadioGroup, Select, Switc
   <Option value="AR" label="Argentina" />
   <Option value="MX" label="Mexico" />
 </Select>
+<Tabs label="Account" value={tab} onValueChange={setTab}>
+  <TabPanel label="Profile" value="profile">…</TabPanel>
+  <TabPanel label="Security" value="security">…</TabPanel>
+</Tabs>
 ```
 
 `Field` is controlled with `value` and `onChange`, or uncontrolled with `defaultValue`; `ref` reaches the native input. It makes its ids with `useId` unless you pass `id`.

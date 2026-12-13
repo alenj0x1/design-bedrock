@@ -14,6 +14,15 @@ import { Option, type OptionProps, Select, type SelectProps } from "./Select.ts"
 import { Skeleton, type SkeletonProps } from "./Skeleton.ts";
 import { Spinner, type SpinnerProps } from "./Spinner.ts";
 import { Switch, type SwitchProps } from "./Switch.ts";
+import { Breadcrumbs, type BreadcrumbsProps } from "./Breadcrumbs.ts";
+import { Card, type CardProps } from "./Card.ts";
+import { Divider, type DividerProps } from "./Divider.ts";
+import { Grid, type GridProps } from "./Grid.ts";
+import { Heading, type HeadingProps } from "./Heading.ts";
+import { Link, type LinkProps } from "./Link.ts";
+import { Stack, type StackProps } from "./Stack.ts";
+import { TabPanel, type TabPanelProps, Tabs, type TabsProps } from "./Tabs.ts";
+import { Text, type TextProps } from "./Text.ts";
 
 type Props = Readonly<Record<string, string | number | boolean | null>>;
 
@@ -25,21 +34,30 @@ export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) =>
   alert: (props, children) => createElement(Alert, props as AlertProps, ...children),
   avatar: (props) => createElement(Avatar, props as unknown as AvatarProps),
   badge: (props, children) => createElement(Badge, props as BadgeProps, ...children),
+  breadcrumbs: (props, children) =>
+    createElement(Breadcrumbs, props as BreadcrumbsProps, ...children),
   button: (props, children) => createElement(Button, props as ButtonProps, ...children),
+  card: (props, children) => createElement(Card, props as CardProps, ...children),
   checkbox: ({ checked, ...props }, children) =>
     createElement(
       Checkbox,
       { ...props, defaultChecked: checked === true } as CheckboxProps,
       ...children,
     ),
+  divider: (props) => createElement(Divider, props as DividerProps),
   // A document's value is where the field starts: React's defaultValue.
   field: ({ value, ...props }) =>
     createElement(Field, {
       ...(props as FieldProps),
       ...(typeof value === "string" ? { defaultValue: value } : {}),
     }),
+  grid: (props, children) => createElement(Grid, props as GridProps, ...children),
+  heading: (props, children) => createElement(Heading, props as HeadingProps, ...children),
   icon: (props) => createElement(Icon, props as unknown as IconProps),
+  kbd: (props, children) => createElement(Kbd, props as KbdProps, ...children),
+  link: (props, children) => createElement(Link, props as unknown as LinkProps, ...children),
   option: (props) => createElement(Option, props as unknown as OptionProps),
+  progress: (props) => createElement(Progress, props as ProgressProps),
   radio: (props, children) => createElement(Radio, props as unknown as RadioProps, ...children),
   "radio-group": ({ value, ...props }, children) =>
     createElement(
@@ -48,16 +66,24 @@ export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) =>
       ...children,
     ),
   select: (props, children) => createElement(Select, props as unknown as SelectProps, ...children),
+  skeleton: (props) => createElement(Skeleton, props as SkeletonProps),
+  spinner: (props) => createElement(Spinner, props as SpinnerProps),
+  stack: (props, children) => createElement(Stack, props as StackProps, ...children),
   switch: ({ checked, ...props }, children) =>
     createElement(
       Switch,
       { ...props, defaultChecked: checked === true } as SwitchProps,
       ...children,
     ),
-  kbd: (props, children) => createElement(Kbd, props as KbdProps, ...children),
-  progress: (props) => createElement(Progress, props as ProgressProps),
-  skeleton: (props) => createElement(Skeleton, props as SkeletonProps),
-  spinner: (props) => createElement(Spinner, props as SpinnerProps),
+  "tab-panel": (props, children) =>
+    createElement(TabPanel, props as unknown as TabPanelProps, ...children),
+  // A document's value is where the tabs start: uncontrolled, so they still switch.
+  tabs: (props, children) => {
+    const { value, ...rest } = props;
+    const tabsProps = typeof value === "string" ? { ...rest, defaultValue: value } : rest;
+    return createElement(Tabs, tabsProps as unknown as TabsProps, ...children);
+  },
+  text: (props, children) => createElement(Text, props as TextProps, ...children),
 };
 
 /**

@@ -33,8 +33,30 @@ import {
   type SkeletonOptions,
   type SpinnerOptions,
   type SwitchOptions,
+  type BreadcrumbsOptions,
+  type CardOptions,
+  type DividerOptions,
+  type GridOptions,
+  type HeadingOptions,
+  isVNode,
+  type LinkOptions,
+  renderBreadcrumbs,
+  renderCard,
+  renderDivider,
+  renderGrid,
+  renderHeading,
+  renderLink,
+  renderStack,
+  renderTabPanel,
+  renderTabs,
+  renderText,
+  type StackOptions,
+  type TabPanelOptions,
+  type TabsOptions,
+  type TextOptions,
   type VNode,
 } from "@design-bedrock/core";
+import type { DocumentNode } from "@design-bedrock/specs";
 
 type Props = Readonly<Record<string, string | number | boolean | null>>;
 type Strings = Record<string, string>;
@@ -62,30 +84,46 @@ const hints = (props: Props) =>
     error: typeof props.error === "string" ? props.error : null,
   });
 
-/** How each component of a screen document becomes DOM. */
-export const RENDERERS: Record<string, (props: Props, children: Child[]) => VNode> = {
+/**
+ * How each component of a screen document becomes DOM: its props, its children already
+ * rendered, and its children as document nodes (tabs reads the labels of its panels there).
+ */
+export const RENDERERS: Record<
+  string,
+  (props: Props, children: Child[], nodes: readonly DocumentNode[]) => VNode
+> = {
   alert: (props, children) => renderAlert(options<AlertOptions>(props), children, strings(props)),
   avatar: (props) => renderAvatar(options<AvatarOptions>(props), strings(props)),
   badge: (props, children) => renderBadge(options<BadgeOptions>(props), children, strings(props)),
+  breadcrumbs: (props, children) =>
+    renderBreadcrumbs(options<BreadcrumbsOptions>(props), children, strings(props)),
   button: (props, children) =>
     renderButton(options<ButtonOptions>(props), children, strings(props)),
+  card: (props, children) => renderCard(options<CardOptions>(props), children, strings(props)),
   checkbox: (props, children) =>
     renderCheckbox(
       options<CheckboxOptions>(props),
       children,
       withId(props, hints(props), "bd-checkbox"),
     ),
+  divider: (props) => renderDivider(options<DividerOptions>(props), strings(props)),
   field: (props) => {
     const attrs = strings(props);
     return renderField(options<FieldOptions>(props), { ...attrs, id: attrs.id ?? createId() });
   },
+  grid: (props, children) => renderGrid(options<GridOptions>(props), children, strings(props)),
+  heading: (props, children) =>
+    renderHeading(options<HeadingOptions>(props), children, strings(props)),
   icon: (props) =>
     renderIcon({
       name: props.name as IconName,
       label: typeof props.label === "string" ? props.label : null,
       ...(typeof props.id === "string" ? { id: props.id } : {}),
     }),
+  kbd: (props, children) => renderKbd(children, strings(props)),
+  link: (props, children) => renderLink(options<LinkOptions>(props), children, strings(props)),
   option: (props) => renderOption(options<OptionOptions>(props)),
+  progress: (props) => renderProgress(options<ProgressOptions>(props), strings(props)),
   radio: (props, children) =>
     renderRadio(options<RadioOptions>(props), children, withId(props, hints(props), "bd-radio")),
   "radio-group": (props, children) =>
@@ -96,10 +134,20 @@ export const RENDERERS: Record<string, (props: Props, children: Child[]) => VNod
     ),
   select: (props, children) =>
     renderSelect(options<SelectOptions>(props), children, withId(props, true, "bd-select")),
-  switch: (props, children) =>
-    renderSwitch(options<SwitchOptions>(props), children, withId(props, hints(props), "bd-switch")),
-  kbd: (props, children) => renderKbd(children, strings(props)),
-  progress: (props) => renderProgress(options<ProgressOptions>(props), strings(props)),
   skeleton: (props) => renderSkeleton(options<SkeletonOptions>(props), strings(props)),
   spinner: (props) => renderSpinner(options<SpinnerOptions>(props), strings(props)),
+  stack: (props, children) => renderStack(options<StackOptions>(props), children, strings(props)),
+  switch: (props, children) =>
+    renderSwitch(options<SwitchOptions>(props), children, withId(props, hints(props), "bd-switch")),
+  "tab-panel": (props, children) => renderTabPanel(options<TabPanelOptions>(props), children),
+  tabs: (props, children, nodes) => {
+    const panels = children.map((child, i) => {
+      const node = nodes[i];
+      const panel = typeof node === "object" ? options<TabPanelOptions>(node.props ?? {}) : {};
+      return { ...panel, children: isVNode(child) ? child.children : [child] };
+    });
+    const extra = strings(props);
+    return renderTabs(options<TabsOptions>(props), panels, extra.id ?? createId("bd-tabs"), extra);
+  },
+  text: (props, children) => renderText(options<TextOptions>(props), children, strings(props)),
 };
