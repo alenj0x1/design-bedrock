@@ -27,6 +27,17 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s spec", (name,
     }
   });
 
+  it("only deprecates values an option has, and never its default", () => {
+    for (const [key, option] of Object.entries(spec.options)) {
+      expect(option.deprecated ?? "x", key).not.toBe("");
+      for (const [value, instead] of Object.entries(option.deprecatedValues ?? {})) {
+        expect(option.values, key).toContain(value);
+        expect(option.default, key).not.toBe(value);
+        expect(instead, `${key}=${value}`).not.toBe("");
+      }
+    }
+  });
+
   it("points every option requirement at an option and one of its values", () => {
     for (const option of Object.values(spec.options)) {
       for (const [other, value] of Object.entries(option.requires ?? {})) {

@@ -241,6 +241,25 @@ importers:
         specifier: 24.19.5
         version: 24.19.5
 
+  packages/lint:
+    dependencies:
+      '@design-bedrock/specs':
+        specifier: workspace:^
+        version: link:../specs
+      '@design-bedrock/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+    devDependencies:
+      '@design-bedrock/core':
+        specifier: workspace:*
+        version: link:../core
+      '@design-bedrock/vanilla':
+        specifier: workspace:*
+        version: link:../vanilla
+      '@types/node':
+        specifier: 24.19.5
+        version: 24.19.5
+
   packages/react:
     dependencies:
       '@design-bedrock/core':

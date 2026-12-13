@@ -68,17 +68,13 @@
     grid-row: 1;
     padding-block-start: calc((var(--bd-control-height) - var(--_bd-line)) / 2);
   }
-  .bd-radio__description,
-  .bd-radio__error {
+  .bd-radio__description {
     grid-column: 2;
     font-size: var(--bd-font-size-sm);
     line-height: var(--bd-font-line-height-normal);
   }
   .bd-radio__description {
     color: var(--bd-color-text-secondary);
-  }
-  .bd-radio__error {
-    color: var(--bd-color-danger-text);
   }
   .bd-radio > :last-child:not(.bd-radio__input, .bd-radio__label) {
     padding-block-end: var(--bd-space-1);
