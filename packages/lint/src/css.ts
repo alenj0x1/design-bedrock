@@ -152,6 +152,12 @@ function checkAssignment(name: string, at: number, block: Block, k: Knowledge, r
       at,
       `${name} is a primitive token: setting it here does not change the semantic tokens computed from it. Change it in a theme, built with --selector for part of a page.`,
     );
+  } else if (name.startsWith("--bd-color-") && !inTokens(block.layer)) {
+    r.add(
+      "variable/semantic-color",
+      at,
+      `${name} is a semantic color token: setting it by hand skips the contrast checks every theme passes. Set it in a theme file (a seed under colors, or the token under modes.light and modes.dark) and build it with bedrock-tokens --strict, with --selector for part of a page.`,
+    );
   }
 }
 

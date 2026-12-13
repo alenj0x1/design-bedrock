@@ -107,6 +107,28 @@ describe("lintCss variables", () => {
     expect(lintCss(".dense { --bd-control-height: var(--bd-control-sm-height) }")).toEqual([]);
   });
 
+  it("warns about semantic color tokens set by hand, and points to a theme", () => {
+    const findings = lintCss(".card { --bd-color-text-default: #333 }");
+    expect(at(findings)).toEqual(["variable/semantic-color 1:9"]);
+    expect(findings[0]?.level).toBe("warning");
+    expect(findings[0]?.message).toContain("contrast");
+    expect(findings[0]?.message).toContain("theme file");
+    expect(rules("@layer app { :root { --bd-color-accent-solid: red } }")).toEqual([
+      "variable/semantic-color",
+    ]);
+    expect(lintCss("@layer bedrock.tokens { :root { --bd-color-accent-solid: red } }")).toEqual([]);
+    expect(lintCss(".card { color: var(--bd-color-text-default) }")).toEqual([]);
+  });
+
+  it("accepts component tokens set on any selector, and still flags private ones", () => {
+    expect(
+      lintCss(
+        ".brand .bd-button { --bd-button-radius: 0; --bd-button-pressed-bg: var(--bd-color-accent-solid) } :root { --bd-button-font-weight: 600 }",
+      ),
+    ).toEqual([]);
+    expect(rules(".brand .bd-button { --_bd-radius: 0 }")).toEqual(["variable/private"]);
+  });
+
   it("reports primitives set in other layers and media queries", () => {
     expect(rules("@layer app { @media (width > 1px) { .a { --bd-radius-sm: 0 } } }")).toEqual([
       "variable/primitive",

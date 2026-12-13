@@ -35,25 +35,28 @@ Each function takes the source and returns findings `{ rule, level, message, lin
 
 ## Rules
 
-| Rule                      | Level   | What it finds                                                                                                                                                          |
-| ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `class/unknown`           | error   | A `bd-` class that is no component or utility, with the closest name. A BEM modifier such as `bd-button--solid` is pointed at its attribute, `data-bd-variant="solid"` |
-| `class/unknown-part`      | error   | `.bd-<component>__<part>` whose part is not in the spec's anatomy (parts drawn as pseudo-elements have no class)                                                       |
-| `option/unknown`          | error   | A `data-bd-*` attribute that is no option or state of the component it is on, nor a scope; or a component option on an element without the component's class           |
-| `option/unknown-value`    | error   | An option value the spec does not list: a `data-bd-*` attribute, a selector such as `[data-bd-tone=info]`, or a prop of a `@design-bedrock/react` component            |
-| `option/boolean-value`    | error   | `data-bd-loading="false"`, or `{false}` in JSX: a boolean attribute is on whenever it is present                                                                       |
-| `option/deprecated`       | warning | An option the spec marks `deprecated`                                                                                                                                  |
-| `option/deprecated-value` | warning | A value the spec lists in `deprecatedValues`                                                                                                                           |
-| `component/deprecated`    | warning | A component whose spec status is `deprecated`                                                                                                                          |
-| `variable/unknown`        | error   | A `--bd-*` variable, read or set, that is no global token, component token or scope variable. A typo falls back without a word                                         |
-| `variable/private`        | error   | A private `--_bd-*` variable set outside the `bedrock.*` cascade layers                                                                                                |
-| `variable/private-read`   | warning | A private `--_bd-*` variable read outside the `bedrock.*` layers                                                                                                       |
-| `variable/primitive`      | warning | A primitive token set outside `@layer bedrock.tokens`: the semantic tokens computed from it do not change. Build a theme instead, with `--selector` for part of a page |
-| `css/important`           | warning | `!important` in a rule that targets a `.bd-*` class. Components sit in cascade layers, so any unlayered rule already wins                                              |
-| `html/role-button`        | error   | `role="button"` on a `<div>` or `<span>`: use `<button class="bd-button">`                                                                                             |
-| `document/invalid`        | error   | A screen document that `parseDocument` rejects, or text that is not JSON                                                                                               |
-| `lint/too-large`          | error   | A source over 1 MiB, which is not checked                                                                                                                              |
-| `lint/too-many`           | warning | More than 500 findings in a file; the rest are left out                                                                                                                |
+| Rule                      | Level   | What it finds                                                                                                                                                                            |
+| ------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `class/unknown`           | error   | A `bd-` class that is no component or utility, with the closest name. A BEM modifier such as `bd-button--solid` is pointed at its attribute, `data-bd-variant="solid"`                   |
+| `class/unknown-part`      | error   | `.bd-<component>__<part>` whose part is not in the spec's anatomy (parts drawn as pseudo-elements have no class)                                                                         |
+| `option/unknown`          | error   | A `data-bd-*` attribute that is no option or state of the component it is on, nor a scope; or a component option on an element without the component's class                             |
+| `option/unknown-value`    | error   | An option value the spec does not list: a `data-bd-*` attribute, a selector such as `[data-bd-tone=info]`, or a prop of a `@design-bedrock/react` component                              |
+| `option/boolean-value`    | error   | `data-bd-loading="false"`, or `{false}` in JSX: a boolean attribute is on whenever it is present                                                                                         |
+| `option/deprecated`       | warning | An option the spec marks `deprecated`                                                                                                                                                    |
+| `option/deprecated-value` | warning | A value the spec lists in `deprecatedValues`                                                                                                                                             |
+| `component/deprecated`    | warning | A component whose spec status is `deprecated`                                                                                                                                            |
+| `variable/unknown`        | error   | A `--bd-*` variable, read or set, that is no global token, component token or scope variable. A typo falls back without a word                                                           |
+| `variable/private`        | error   | A private `--_bd-*` variable set outside the `bedrock.*` cascade layers                                                                                                                  |
+| `variable/private-read`   | warning | A private `--_bd-*` variable read outside the `bedrock.*` layers                                                                                                                         |
+| `variable/primitive`      | warning | A primitive token set outside `@layer bedrock.tokens`: the semantic tokens computed from it do not change. Build a theme instead, with `--selector` for part of a page                   |
+| `variable/semantic-color` | warning | A semantic color token (`--bd-color-*`) set outside `@layer bedrock.tokens`: the value skips the contrast checks a theme build runs. Set it in a theme file and build it with `--strict` |
+| `css/important`           | warning | `!important` in a rule that targets a `.bd-*` class. Components sit in cascade layers, so any unlayered rule already wins                                                                |
+| `html/role-button`        | error   | `role="button"` on a `<div>` or `<span>`: use `<button class="bd-button">`                                                                                                               |
+| `document/invalid`        | error   | A screen document that `parseDocument` rejects, or text that is not JSON                                                                                                                 |
+| `lint/too-large`          | error   | A source over 1 MiB, which is not checked                                                                                                                                                |
+| `lint/too-many`           | warning | More than 500 findings in a file; the rest are left out                                                                                                                                  |
+
+Component tokens (`--bd-button-radius`, every `--bd-<component>-<token>` a spec declares) are the supported way to adjust one component, and may be set on any selector. A theme that sets the same token declares it on each component, so a value set on a container does not reach components the theme already sets; set it on the components themselves, or in the theme. Private `--_bd-*` variables stay reported.
 
 Primitive tokens are the raw scales: `palette`, `space`, `radius`, `size`, `border-width`, `font.family`, `font.size`, `font.weight`, `font.line-height` and `duration`. Scopes work on any element: `data-bd-mode` (`light`, `dark`), `data-bd-size` (`sm`, `md`, `lg`) and `data-bd-motion` (`none`).
 

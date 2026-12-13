@@ -79,6 +79,23 @@ describe("what the components write", () => {
     expect(lintCss(buildTheme(undefined, { selector: ".brand" }).css)).toEqual([]);
   });
 
+  it("tokens.css of a theme that sets component tokens and behavior has no finding", () => {
+    const theme = {
+      name: "Components",
+      components: {
+        button: { radius: { $value: "{radius.full}" }, "font-weight": { $value: 600 } },
+      },
+      modes: {
+        dark: { components: { button: { "pressed-bg": { $value: "{palette.accent.800}" } } } },
+      },
+      behavior: { button: { focusableWhenDisabled: true } },
+    };
+    const { css } = buildTheme(theme);
+    expect(css).toContain("--bd-button-radius");
+    expect(lintCss(css)).toEqual([]);
+    expect(lintCss(buildTheme(theme, { selector: ".brand" }).css)).toEqual([]);
+  });
+
   it("knows every data-bd-* attribute the packages write", () => {
     const k = knowledge();
     const sources = [

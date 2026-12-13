@@ -206,6 +206,9 @@ describe("lintHtml styles", () => {
     expect(at(lintHtml('<p style="--_bd-bg: red; margin: var(--bd-space-3)">a</p>'))).toEqual([
       "variable/private 1:11",
     ]);
+    expect(
+      at(lintHtml('<p style="--bd-button-radius: 0; --bd-color-bg-canvas: #fff">a</p>')),
+    ).toEqual(["variable/semantic-color 1:34"]);
   });
 
   it("skips scripts and comments", () => {

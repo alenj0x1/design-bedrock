@@ -32,7 +32,7 @@ Un tema es un archivo JSON, válido según `https://designbedrock.alenj.dev/sche
 }
 ```
 
-Compílalo con `npx bedrock-tokens --theme acme.theme.json --strict`: `--strict` no escribe nada y falla cuando un par de colores no llega a su contraste. Usa `--selector .acme` para un tema que se aplica a una parte de la página. Cambia colores, radios, espaciado y texto en el tema, nunca asignando `--bd-palette-*`, `--bd-space-*` u otras variables primitivas en el CSS: los tokens semánticos que salen de ellas no las siguen.
+Compílalo con `npx bedrock-tokens --theme acme.theme.json --strict`: `--strict` no escribe nada y falla cuando un par de colores no llega a su contraste. Usa `--selector .acme` para un tema que se aplica a una parte de la página. Cambia colores, radios, espaciado y texto en el tema, nunca asignando `--bd-palette-*`, `--bd-space-*` u otras variables primitivas en el CSS: los tokens semánticos que salen de ellas no las siguen. Los colores semánticos (`--bd-color-*`) también van en el tema: asignados a mano, se saltan las revisiones de contraste. Para ajustar un componente, asigna sus tokens de componente (`--bd-button-radius`) en el CSS o en `components` del tema.
 
 ## 3. Escribir un documento de pantalla
 

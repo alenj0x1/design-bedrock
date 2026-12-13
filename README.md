@@ -296,7 +296,7 @@ A link looks like `#t=1.z.eJyr…`: the format (`1`), the codec and the data in 
 
 ## Lint
 
-`@design-bedrock/lint` keeps a project, and an AI agent, inside the design system. Its rules come from the component specs and the tokens, so a new component is checked as soon as its spec exists: unknown classes, parts, options, values and `--bd-*` variables (with the closest name), private and primitive variables, `!important` against components, `role="button"` on a div, deprecated options, and the rules each spec declares, such as a name for icon-only buttons.
+`@design-bedrock/lint` keeps a project, and an AI agent, inside the design system. Its rules come from the component specs and the tokens, so a new component is checked as soon as its spec exists: unknown classes, parts, options, values and `--bd-*` variables (with the closest name), private and primitive variables, semantic colors set by hand, `!important` against components, `role="button"` on a div, deprecated options, and the rules each spec declares, such as a name for icon-only buttons.
 
 ```sh
 npx bedrock-lint index.html src/app.css src/App.tsx screens/home.json

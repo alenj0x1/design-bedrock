@@ -296,7 +296,7 @@ Un enlace se ve así: `#t=1.z.eJyr…`: el formato (`1`), el códec y los datos 
 
 ## Lint
 
-`@design-bedrock/lint` mantiene un proyecto, y a un agente de IA, dentro del sistema de diseño. Sus reglas salen de las specs de los componentes y de los tokens, así que un componente nuevo se revisa en cuanto existe su spec: clases, partes, opciones, valores y variables `--bd-*` desconocidas (con el nombre más cercano), variables privadas y primitivas, `!important` contra los componentes, `role="button"` en un div, opciones obsoletas y las reglas que declara cada spec, como un nombre para los botones de solo ícono.
+`@design-bedrock/lint` mantiene un proyecto, y a un agente de IA, dentro del sistema de diseño. Sus reglas salen de las specs de los componentes y de los tokens, así que un componente nuevo se revisa en cuanto existe su spec: clases, partes, opciones, valores y variables `--bd-*` desconocidas (con el nombre más cercano), variables privadas y primitivas, colores semánticos asignados a mano, `!important` contra los componentes, `role="button"` en un div, opciones obsoletas y las reglas que declara cada spec, como un nombre para los botones de solo ícono.
 
 ```sh
 npx bedrock-lint index.html src/app.css src/App.tsx screens/home.json

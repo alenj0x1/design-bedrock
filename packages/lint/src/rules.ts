@@ -81,6 +81,11 @@ export const RULES = {
     description:
       "A primitive token (palette, space, radius, size, type and duration scales) set outside a theme: the semantic tokens computed from it do not change.",
   },
+  "variable/semantic-color": {
+    level: "warning",
+    description:
+      "A semantic color token (--bd-color-*) set by hand outside a theme: the value skips the contrast checks a theme build runs.",
+  },
   "css/important": {
     level: "warning",
     description: "!important in a rule that targets a .bd-* class.",

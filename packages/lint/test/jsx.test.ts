@@ -215,6 +215,10 @@ describe("lintJsx elements and variables", () => {
     const code = 'const a = <div style={{ "--bd-colr": 1, color: "var(--bd-space-44)" }} />;';
     expect(at(lintJsx(code))).toEqual(["variable/unknown 1:26", "variable/unknown 1:53"]);
     expect(rules("const s = { '--_bd-bg': 'red' };")).toEqual(["variable/private"]);
+    expect(rules("const s = { '--bd-color-text-default': 'red' };")).toEqual([
+      "variable/semantic-color",
+    ]);
+    expect(rules("const s = { '--bd-button-radius': '0' };")).toEqual([]);
   });
 
   it("finds elements in maps, conditions, attributes and nested functions", () => {
