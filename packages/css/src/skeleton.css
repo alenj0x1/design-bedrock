@@ -1,0 +1,86 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-skeleton {
+    --_bd-bg: var(--bd-skeleton-bg, var(--bd-color-bg-subtle));
+    --_bd-shine: var(--bd-skeleton-shine, var(--bd-color-bg-subtle-active));
+    --_bd-radius: var(--bd-skeleton-radius, var(--bd-radius-sm));
+
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    line-height: var(--bd-font-line-height-normal);
+  }
+
+  /* Each line is 1em tall, centered in a line box of the surrounding text. */
+  .bd-skeleton__line {
+    display: block;
+    block-size: 1em;
+    margin-block: calc(1em * (var(--bd-font-line-height-normal) - 1) / 2);
+  }
+  .bd-skeleton__line:last-child:not(:first-child) {
+    inline-size: 60%;
+  }
+
+  .bd-skeleton[data-bd-shape="circle"] {
+    --_bd-radius: var(--bd-radius-full);
+    flex: none;
+    inline-size: var(--bd-control-height);
+    block-size: var(--bd-control-height);
+  }
+  .bd-skeleton[data-bd-shape="block"] {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* The shapes: lines, or the root itself for circle and block. */
+  .bd-skeleton__line,
+  .bd-skeleton[data-bd-shape] {
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    background-image: linear-gradient(90deg, transparent 0, var(--_bd-shine) 50%, transparent 100%);
+    background-repeat: no-repeat;
+    background-size: 50% 100%;
+    background-position: -100% 0;
+    animation: bd-skeleton-shine calc(1600ms / max(var(--bd-motion-scale, 1), 0.001))
+      var(--bd-easing-standard) infinite;
+  }
+  .bd-skeleton__line:dir(rtl),
+  .bd-skeleton[data-bd-shape]:dir(rtl) {
+    animation-direction: reverse;
+  }
+
+  @keyframes bd-skeleton-shine {
+    from {
+      background-position: -100% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Still shapes, without the band of light. */
+  @media (prefers-reduced-motion: reduce) {
+    .bd-skeleton__line,
+    .bd-skeleton[data-bd-shape] {
+      background-image: none;
+      animation: none;
+    }
+  }
+  [data-bd-motion="none"] .bd-skeleton__line,
+  [data-bd-motion="none"] .bd-skeleton[data-bd-shape],
+  .bd-skeleton[data-bd-motion="none"][data-bd-shape] {
+    background-image: none;
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    .bd-skeleton__line,
+    .bd-skeleton[data-bd-shape] {
+      forced-color-adjust: none;
+      background-color: GrayText;
+      background-image: none;
+      animation: none;
+    }
+  }
+}

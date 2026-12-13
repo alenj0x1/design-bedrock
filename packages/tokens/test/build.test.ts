@@ -136,7 +136,7 @@ describe("the built-in theme", () => {
       dark: "#ededed",
       alias: { light: "palette.gray.900", dark: "palette.gray.150" },
       description:
-        "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and accent.soft (autofilled fields).",
+        "Body text, headings and labels: 7:1 on canvas, surface, subtle, subtle-hover, subtle-active, field, overlay, selected and the soft fill of every role (alerts, and autofilled fields on accent.soft).",
     });
     expect(result.json.tokens["space.4"]).toEqual({
       type: "dimension",

@@ -1,5 +1,6 @@
 import { announce, type ButtonAttrs, type ButtonOptions, renderButton } from "@design-bedrock/core";
 import { type MouseEvent, type ReactNode, type Ref, useEffect, useRef } from "react";
+import { childList } from "./shared.ts";
 import { toReact } from "./to-react.ts";
 
 export type ButtonProps = ButtonOptions &
@@ -35,9 +36,4 @@ export function Button(props: ButtonProps): ReactNode {
 
   const tree = renderButton<ReactNode>(rest, childList(children), rest);
   return toReact(tree, { root: { onClick: handleClick, ref } });
-}
-
-function childList(children: ReactNode): ReactNode[] {
-  if (children === undefined || children === null || children === false) return [];
-  return Array.isArray(children) ? children : [children];
 }

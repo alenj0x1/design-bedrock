@@ -1,0 +1,141 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-progress {
+    --_bd-thickness: var(--bd-progress-thickness, var(--bd-space-2));
+    --_bd-radius: var(--bd-progress-radius, var(--bd-radius-full));
+    --_bd-track: var(--bd-progress-track, var(--bd-color-bg-subtle));
+    /* Tone: the fill reaches 3:1 against the track (contrast rules in the tokens). */
+    --_bd-fill: var(--bd-color-accent-indicator);
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--bd-space-1);
+    inline-size: 100%;
+    min-inline-size: 0;
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-md);
+    line-height: var(--bd-font-line-height-normal);
+  }
+  .bd-progress[data-bd-tone="success"] {
+    --_bd-fill: var(--bd-color-success-solid);
+  }
+  .bd-progress[data-bd-tone="danger"] {
+    --_bd-fill: var(--bd-color-danger-solid);
+  }
+
+  .bd-progress__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--bd-space-3);
+    min-inline-size: 0;
+  }
+  .bd-progress__label {
+    min-inline-size: 0;
+    color: var(--bd-color-text-default);
+    font-weight: var(--bd-font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+  .bd-progress__value {
+    flex: none;
+    max-inline-size: 50%;
+    color: var(--bd-color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .bd-progress__bar {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_bd-thickness);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--_bd-radius);
+    overflow: hidden;
+    background-color: var(--_bd-track);
+    color: var(--_bd-fill);
+    appearance: none;
+  }
+  /* Engine parts: one rule each, since a selector an engine does not know drops the whole rule. */
+  .bd-progress__bar::-webkit-progress-bar {
+    border-radius: var(--_bd-radius);
+    background-color: transparent;
+  }
+  .bd-progress__bar::-webkit-progress-value {
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-fill);
+    transition: inline-size calc(var(--bd-duration-normal) * var(--bd-motion-scale, 1))
+      var(--bd-easing-standard);
+  }
+  .bd-progress__bar::-moz-progress-bar {
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-fill);
+  }
+
+  /* No value: a stripe sweeps along the track, in the inline direction. */
+  .bd-progress__bar:indeterminate {
+    background-image: linear-gradient(var(--_bd-fill), var(--_bd-fill));
+    background-repeat: no-repeat;
+    background-size: 40% 100%;
+    background-position: -70% 0;
+    animation: bd-progress-slide calc(1400ms / max(var(--bd-motion-scale, 1), 0.001))
+      var(--bd-easing-standard) infinite;
+  }
+  .bd-progress__bar:indeterminate:dir(rtl) {
+    animation-direction: reverse;
+  }
+  .bd-progress__bar:indeterminate::-moz-progress-bar {
+    background-color: transparent;
+  }
+
+  /* Still: a striped track that does not move. */
+  @media (prefers-reduced-motion: reduce) {
+    .bd-progress__bar::-webkit-progress-value {
+      transition: none;
+    }
+    .bd-progress__bar:indeterminate {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--_bd-fill) 0 var(--bd-space-1),
+        transparent var(--bd-space-1) var(--bd-space-2)
+      );
+      background-size: auto;
+      animation: none;
+    }
+  }
+  [data-bd-motion="none"] .bd-progress__bar:indeterminate {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--_bd-fill) 0 var(--bd-space-1),
+      transparent var(--bd-space-1) var(--bd-space-2)
+    );
+    background-size: auto;
+    animation: none;
+  }
+
+  @keyframes bd-progress-slide {
+    from {
+      background-position: -70% 0;
+    }
+    to {
+      background-position: 170% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-progress,
+    .bd-progress[data-bd-tone] {
+      --_bd-fill: Highlight;
+      --_bd-track: Canvas;
+    }
+    .bd-progress__bar {
+      forced-color-adjust: none;
+      border: var(--bd-border-width-thin) solid CanvasText;
+    }
+  }
+}

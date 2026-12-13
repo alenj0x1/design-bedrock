@@ -1,0 +1,102 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-badge {
+    --_bd-radius: var(--bd-badge-radius, var(--bd-radius-full));
+    --_bd-font-weight: var(--bd-badge-font-weight, var(--bd-font-weight-medium));
+
+    /* Tone: the colors of a role. Neutral by default. */
+    --_bd-solid: var(--bd-color-neutral-solid);
+    --_bd-on-solid: var(--bd-color-neutral-on-solid);
+    --_bd-soft: var(--bd-color-neutral-soft);
+    --_bd-text: var(--bd-color-neutral-text);
+    --_bd-line: var(--bd-color-neutral-border);
+
+    /* Variant: soft by default. */
+    --_bd-bg: var(--_bd-soft);
+    --_bd-fg: var(--_bd-text);
+    --_bd-border: transparent;
+
+    --_bd-padding-y: calc(var(--bd-space-1) / 2);
+    --_bd-padding-x: var(--bd-space-2);
+
+    /* A block container, so a long text ends in an ellipsis instead of overflowing. */
+    box-sizing: border-box;
+    display: inline-block;
+    max-inline-size: 100%;
+    padding-block: var(--_bd-padding-y);
+    padding-inline: var(--_bd-padding-x);
+    border: var(--bd-border-width-thin) solid var(--_bd-border);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--_bd-fg);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-xs);
+    font-weight: var(--_bd-font-weight);
+    line-height: var(--bd-font-line-height-tight);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+
+  .bd-badge[data-bd-tone="accent"] {
+    --_bd-solid: var(--bd-color-accent-solid);
+    --_bd-on-solid: var(--bd-color-accent-on-solid);
+    --_bd-soft: var(--bd-color-accent-soft);
+    --_bd-text: var(--bd-color-accent-text);
+    --_bd-line: var(--bd-color-accent-border);
+  }
+  .bd-badge[data-bd-tone="danger"] {
+    --_bd-solid: var(--bd-color-danger-solid);
+    --_bd-on-solid: var(--bd-color-danger-on-solid);
+    --_bd-soft: var(--bd-color-danger-soft);
+    --_bd-text: var(--bd-color-danger-text);
+    --_bd-line: var(--bd-color-danger-border);
+  }
+  .bd-badge[data-bd-tone="warning"] {
+    --_bd-solid: var(--bd-color-warning-solid);
+    --_bd-on-solid: var(--bd-color-warning-on-solid);
+    --_bd-soft: var(--bd-color-warning-soft);
+    --_bd-text: var(--bd-color-warning-text);
+    --_bd-line: var(--bd-color-warning-border);
+  }
+  .bd-badge[data-bd-tone="success"] {
+    --_bd-solid: var(--bd-color-success-solid);
+    --_bd-on-solid: var(--bd-color-success-on-solid);
+    --_bd-soft: var(--bd-color-success-soft);
+    --_bd-text: var(--bd-color-success-text);
+    --_bd-line: var(--bd-color-success-border);
+  }
+
+  .bd-badge[data-bd-variant="solid"] {
+    --_bd-bg: var(--_bd-solid);
+    --_bd-fg: var(--_bd-on-solid);
+  }
+  .bd-badge[data-bd-variant="outline"] {
+    --_bd-bg: transparent;
+    --_bd-border: var(--_bd-line);
+  }
+
+  .bd-badge[data-bd-size="sm"] {
+    --_bd-padding-y: 0px;
+    --_bd-padding-x: var(--bd-space-1);
+  }
+
+  .bd-badge .bd-icon {
+    --bd-icon-size: 1em;
+    margin-inline-end: var(--bd-space-1);
+    vertical-align: -0.125em;
+  }
+
+  @media (forced-colors: active) {
+    .bd-badge {
+      border-color: CanvasText;
+    }
+    /* The accent tokens become Highlight and HighlightText here. Left to the browser, it would
+       draw a Canvas backplate behind the text and hide it. */
+    .bd-badge[data-bd-variant="solid"][data-bd-tone="accent"] {
+      forced-color-adjust: none;
+    }
+  }
+}

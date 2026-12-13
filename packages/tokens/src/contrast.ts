@@ -39,6 +39,7 @@ const MUTED_TEXT_BACKGROUNDS = [...CONTROL_BACKGROUNDS, ...ROW_BACKGROUNDS];
 const READING_BACKGROUNDS = [...MUTED_TEXT_BACKGROUNDS, "color.bg.subtle-active"];
 
 const ROLES = ["accent", "danger", "warning", "success", "neutral"];
+const SOFT_FILLS = ROLES.map((role) => `color.${role}.soft`);
 const INDICATOR_STATES = [
   "color.accent.indicator",
   "color.accent.indicator-hover",
@@ -53,8 +54,8 @@ function pairs(foregrounds: string[], backgrounds: string[], minimum: number): C
 
 /** Every pair of colors the components draw together, with the contrast it needs. */
 export const CONTRAST_RULES: readonly ContrastRule[] = [
-  // Autofilled fields draw their text on accent.soft.
-  ...pairs(["color.text.default"], [...READING_BACKGROUNDS, "color.accent.soft"], BODY_TEXT),
+  // Alerts draw their text on the soft fill of their role, autofilled fields on accent.soft.
+  ...pairs(["color.text.default"], [...READING_BACKGROUNDS, ...SOFT_FILLS], BODY_TEXT),
   ...pairs(["color.text.secondary"], READING_BACKGROUNDS, TEXT),
   ...pairs(["color.text.muted"], MUTED_TEXT_BACKGROUNDS, TEXT),
   ...pairs(["color.text.placeholder"], ["color.bg.field"], TEXT),
@@ -86,6 +87,9 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
     NON_TEXT,
   ),
   ...pairs(["color.accent.on-indicator"], INDICATOR_STATES, NON_TEXT),
+  ...pairs(["color.focus-ring"], SOFT_FILLS, NON_TEXT),
+  // Progress bars: the fill against the bg.subtle track (accent.indicator is checked above).
+  ...pairs(["color.success.solid", "color.danger.solid"], ["color.bg.subtle"], NON_TEXT),
 ];
 
 /** Blends a color with transparency over the color behind it, as the browser draws it. */

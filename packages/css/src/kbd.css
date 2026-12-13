@@ -1,0 +1,47 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-kbd {
+    --_bd-radius: var(--bd-kbd-radius, var(--bd-radius-sm));
+    --_bd-bg: var(--bd-kbd-bg, var(--bd-color-bg-subtle));
+
+    box-sizing: border-box;
+    display: inline-block;
+    min-inline-size: calc(1em * var(--bd-font-line-height-tight) + var(--bd-space-1));
+    padding-block: 0;
+    padding-inline: var(--bd-space-1);
+    border: var(--bd-border-width-thin) solid var(--bd-color-border-strong);
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--bd-color-text-default);
+    font-family: var(--bd-font-family-mono);
+    font-size: 0.875em;
+    font-weight: var(--bd-font-weight-medium);
+    line-height: var(--bd-font-line-height-tight);
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+  /* A shortcut: the outer key holds keys and draws nothing itself. */
+  .bd-kbd:has(> .bd-kbd) {
+    min-inline-size: 0;
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .bd-kbd > .bd-kbd {
+    font-size: 0.875em;
+  }
+
+  @media (forced-colors: active) {
+    .bd-kbd {
+      border-color: CanvasText;
+    }
+    .bd-kbd:has(> .bd-kbd) {
+      border-color: transparent;
+    }
+  }
+}
