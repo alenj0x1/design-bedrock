@@ -26,6 +26,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 ### Fixed
 
 - Studio: on a phone, where the Light, Dark and Both buttons show only their icons, screen readers still read their names.
+- Studio: choosing a section in the theme panel scrolls only the panel; the section bar no longer leaves the screen.
 
 ## [0.1.0] - 2026-12-06
 
