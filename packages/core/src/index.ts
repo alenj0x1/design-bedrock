@@ -9,6 +9,17 @@ export {
   alertRole,
   renderAlert,
 } from "./alert.ts";
+export {
+  type AnchoredConfig,
+  type AnchoredController,
+  mountAnchored,
+  type OpenChangeHandler,
+  type OpenChangeReason,
+  type OverlayController,
+  renderTrigger,
+  type TriggerOptions,
+  triggerOf,
+} from "./anchored.ts";
 export { announce } from "./announce.ts";
 export {
   AVATAR_PASSTHROUGH,
@@ -54,6 +65,33 @@ export {
   type DividerOptions,
   renderDivider,
 } from "./divider.ts";
+export {
+  DIALOG_PASSTHROUGH,
+  type DialogAttrs,
+  type DialogMountOptions,
+  type DialogOptions,
+  dialogAttrs,
+  dialogClosedBy,
+  isDialogFooter,
+  mountDialog,
+  renderDialog,
+  renderDialogFooter,
+} from "./dialog.ts";
+export { isTopLayer, mountLayer, pressedLayer } from "./dismiss.ts";
+export {
+  type Anchor,
+  mountAnchor,
+  supportsAnchorPositioning,
+} from "./fallbacks/anchor.ts";
+export { isBackdropPress, supportsClosedBy } from "./fallbacks/closedby.ts";
+export { installInvokerShim, supportsInvokers } from "./fallbacks/invokers.ts";
+export {
+  hidePopover,
+  isPopoverOpen,
+  showPopover,
+  supportsPopover,
+  togglePopover,
+} from "./fallbacks/popover.ts";
 export {
   COUNTER_THRESHOLD,
   type CounterState,
@@ -101,6 +139,26 @@ export {
   renderLink,
 } from "./link.ts";
 export {
+  createLayerStack,
+  type DismissReason,
+  type Layer,
+  type LayerStack,
+} from "./layer-stack.ts";
+export {
+  MENU_ITEM_PASSTHROUGH,
+  MENU_PASSTHROUGH,
+  type MenuAttrs,
+  type MenuItemAttrs,
+  type MenuItemOptions,
+  type MenuMountOptions,
+  type MenuOptions,
+  type MenuSelectDetail,
+  mountMenu,
+  renderMenu,
+  renderMenuItem,
+  renderMenuSeparator,
+} from "./menu.ts";
+export {
   type Direction,
   directionOf,
   markOverflow,
@@ -112,6 +170,22 @@ export {
   type ScrollBox,
   scrollByWheel,
 } from "./navigation.ts";
+export {
+  computePosition,
+  type Placement,
+  type Position,
+  type PositionInput,
+  type Rect,
+} from "./placement.ts";
+export {
+  hostAttrs,
+  mountPopover,
+  POPOVER_PASSTHROUGH,
+  type PopoverAttrs,
+  type PopoverMountOptions,
+  type PopoverOptions,
+  renderPopover,
+} from "./popover.ts";
 export {
   formatPercent,
   PROGRESS_PASSTHROUGH,
@@ -187,4 +261,15 @@ export {
   type TextAttrs,
   type TextOptions,
 } from "./text.ts";
+export {
+  addId,
+  mountTooltip,
+  renderTooltip,
+  TOOLTIP_OPEN_DELAY,
+  TOOLTIP_PASSTHROUGH,
+  type TooltipAttrs,
+  type TooltipMountOptions,
+  type TooltipOptions,
+} from "./tooltip.ts";
+export { createTypeahead, type Typeahead, type TypeaheadOptions } from "./typeahead.ts";
 export { type Attrs, type Child, h, isVNode, passthrough, SVG_NS, type VNode } from "./vnode.ts";

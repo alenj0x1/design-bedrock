@@ -32,6 +32,25 @@ import { Button, Checkbox, Field, Icon, Option, Radio, RadioGroup, Select, Switc
 
 `Checkbox` and `Switch` take `checked` and `onCheckedChange`, or `defaultChecked`; `RadioGroup` and `Select` take `value` and `onValueChange`, or `defaultValue`. They are native inputs, so forms and `FormData` work either way, and `ref` reaches the native input or select. `indeterminate` is controlled: it stays mixed until you change the prop, usually in `onCheckedChange`.
 
+```jsx
+import { Dialog, DialogFooter, Menu, MenuItem, MenuSeparator, Tooltip } from "@design-bedrock/react";
+
+<Dialog title="Rename" open={open} onOpenChange={setOpen}>
+  …
+  <DialogFooter><Button onClick={() => setOpen(false)}>Cancel</Button></DialogFooter>
+</Dialog>
+<Menu label="Actions">
+  <MenuItem onSelect={rename}>Rename</MenuItem>
+  <MenuSeparator />
+  <MenuItem tone="danger" onSelect={remove}>Delete</MenuItem>
+</Menu>
+<Tooltip content="Ctrl+C">
+  <Button variant="ghost" aria-label="Copy link"><Icon name="copy" /></Button>
+</Tooltip>
+```
+
+Overlays are controlled with `open` and `onOpenChange(open, reason)`, or uncontrolled with `defaultOpen`. They render a `bd-*` host element, which is inert in React: do not call `start()` from `@design-bedrock/vanilla` on the same page.
+
 `<Render node={doc.root} />` renders a screen document; validate untrusted ones with `parseDocument` from `@design-bedrock/specs` first.
 
 Apache-2.0.

@@ -1,0 +1,102 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.components {
+  .bd-tooltip__host {
+    display: contents;
+  }
+
+  .bd-tooltip {
+    --_bd-radius: var(--bd-tooltip-radius, var(--bd-radius-sm));
+    --_bd-bg: var(--bd-tooltip-bg, var(--bd-color-bg-inverse));
+    --_bd-fg: var(--bd-tooltip-fg, var(--bd-color-text-inverse));
+    --_bd-offset: var(--bd-tooltip-offset, var(--bd-space-1));
+    /* Placement: where it sits next to the trigger, read by position-area. */
+    --_bd-area: block-start;
+    --_bd-margin-block: 0 var(--_bd-offset);
+    --_bd-margin-inline: 0;
+    /* Where it slides in from: a little closer to the trigger. */
+    --_bd-shift: 0 var(--bd-motion-distance-sm);
+
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(18rem, 100vi - 2 * var(--bd-space-4));
+    margin: 0;
+    padding-block: var(--bd-space-1);
+    padding-inline: var(--bd-space-2);
+    border: var(--bd-border-width-thin) solid transparent;
+    border-radius: var(--_bd-radius);
+    background-color: var(--_bd-bg);
+    color: var(--_bd-fg);
+    font-family: var(--bd-font-family-sans);
+    font-size: var(--bd-font-size-sm);
+    font-weight: var(--bd-font-weight-regular);
+    line-height: var(--bd-font-line-height-tight);
+    overflow-wrap: anywhere;
+    opacity: 1;
+    translate: 0;
+    transition-property: opacity, translate, overlay, display;
+    transition-duration: calc(var(--bd-duration-fast) * var(--bd-motion-scale, 1));
+    transition-timing-function: var(--bd-easing-enter);
+    /* Limited availability: without it the tooltip leaves without fading. */
+    transition-behavior: allow-discrete;
+  }
+  .bd-tooltip:not(:popover-open) {
+    opacity: 0;
+    translate: var(--_bd-shift);
+    transition-timing-function: var(--bd-easing-exit);
+  }
+  /* Newly available: without it the tooltip appears at once. */
+  @starting-style {
+    .bd-tooltip:popover-open {
+      opacity: 0;
+      translate: var(--_bd-shift);
+    }
+  }
+
+  .bd-tooltip[data-bd-placement="bottom"] {
+    --_bd-area: block-end;
+    --_bd-margin-block: var(--_bd-offset) 0;
+    --_bd-margin-inline: 0;
+    --_bd-shift: 0 calc(-1 * var(--bd-motion-distance-sm));
+  }
+  .bd-tooltip[data-bd-placement="start"] {
+    --_bd-area: inline-start;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: 0 var(--_bd-offset);
+    --_bd-shift: 0;
+  }
+  .bd-tooltip[data-bd-placement="end"] {
+    --_bd-area: inline-end;
+    --_bd-margin-block: 0;
+    --_bd-margin-inline: var(--_bd-offset) 0;
+    --_bd-shift: 0;
+  }
+
+  /* Anchor positioning (Newly available, Jan 2026). Elsewhere the script places the tooltip. */
+  @supports (anchor-name: --a) {
+    .bd-tooltip {
+      inset: auto;
+      margin-block: var(--_bd-margin-block);
+      margin-inline: var(--_bd-margin-inline);
+      position-area: var(--_bd-area);
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+
+  /* Popover API fallback (Newly available, Jan 2025; retire after July 2027). */
+  @supports not selector(:popover-open) {
+    .bd-tooltip {
+      position: fixed;
+      z-index: var(--bd-z-index-tooltip);
+    }
+    .bd-tooltip:not([data-bd-popover-open]) {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bd-tooltip {
+      border-color: CanvasText;
+    }
+  }
+}

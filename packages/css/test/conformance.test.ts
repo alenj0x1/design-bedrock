@@ -109,15 +109,17 @@ describe("stylesheets", () => {
 });
 
 describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s.css", (name, spec) => {
-  const file = `${name}.css`;
+  // A component that is a part of another lives in that one's stylesheet, as .bd-<parent>__<part>.
+  const owner = spec.partOf?.component ?? name;
+  const file = `${owner}.css`;
+  const rootClass = spec.partOf ? `bd-${owner}__${spec.partOf.part}` : `bd-${name}`;
 
-  it("exists and styles .bd-<name>", () => {
+  it("exists and styles its root class", () => {
     expect(existsSync(new URL(file, src))).toBe(true);
-    expect(read(file)).toMatch(new RegExp(`\\.bd-${name}(?![\\w-])`));
+    expect(read(file)).toMatch(new RegExp(`\\.${rootClass}(?![\\w-])`));
   });
 
   it("styles every value of every option reflected to a data-bd attribute", () => {
-    const css = read(file) + read("base.css");
     for (const [key, option] of Object.entries(spec.options)) {
       const reflect = option.reflect;
       if (
@@ -128,8 +130,13 @@ describe.each(SPECS.map((spec) => [spec.name, spec] as const))("%s.css", (name, 
       ) {
         continue;
       }
+      // The attribute lands on a nested component, such as the button that opens a menu.
+      const css = read(`${reflect.component ?? owner}.css`) + read("base.css");
       if (option.type === "boolean") {
-        expect(css, `${key}`).toContain(`[${reflect.attribute}]`);
+        // A boolean that is on by default writes "false" when turned off.
+        const hook =
+          option.default === true ? `[${reflect.attribute}="false"]` : `[${reflect.attribute}]`;
+        expect(css, `${key}`).toContain(hook);
         continue;
       }
       for (const value of option.values ?? []) {

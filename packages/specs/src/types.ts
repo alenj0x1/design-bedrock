@@ -26,8 +26,13 @@ export type OptionType = "enum" | "boolean" | "string" | "number" | "url";
 /**
  * How an option reaches the DOM: an attribute, the element itself, or nowhere (behavior only).
  * `behavior: true` marks an attribute that only scripts read, so the CSS does not style it.
+ * `component` names a nested component that carries the attribute and styles it, such as the
+ * button that opens a menu.
  */
-export type Reflect = { attribute: string; behavior?: true } | { element: true } | null;
+export type Reflect =
+  | { attribute: string; behavior?: true; component?: string }
+  | { element: true }
+  | null;
 
 export interface OptionSpec {
   type: OptionType;
@@ -141,6 +146,11 @@ export interface ComponentSpec {
   specVersion: 1;
   /** kebab-case, unique: `.bd-<name>`, `<name>.css`, `<bd-name>` when there is a custom element. */
   name: string;
+  /**
+   * A child component that renders a part of another, such as a menu's items: its root is
+   * `.bd-<component>__<part>` and its styles live in `<component>.css`.
+   */
+  partOf?: { component: string; part: string };
   title: string;
   status: "experimental" | "stable" | "deprecated";
   since: string;

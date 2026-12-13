@@ -4,8 +4,8 @@ export type Direction = "ltr" | "rtl";
 export interface NavigationOptions {
   /** How many items there are. */
   count: number;
-  /** Which arrows move: Left and Right, or Up and Down. Default horizontal. */
-  orientation?: Orientation;
+  /** Which arrows move: Left and Right, Up and Down, or both. Default horizontal. */
+  orientation?: Orientation | "both";
   /** Past the last item, go back to the first (and the other way). Default true. */
   loop?: boolean;
   /** In right-to-left text, Left moves forward. Default ltr. */
@@ -15,15 +15,14 @@ export interface NavigationOptions {
 }
 
 /**
- * The item a key moves to in a list such as a tab list: the arrows of the orientation, Home and
- * End, skipping disabled items. null when the key does not move, or no item is enabled.
+ * The item a key moves to in a list such as tabs or menu items: the arrows of the orientation,
+ * Home and End, skipping disabled items. `current` may be -1 when no item has focus. Returns null
+ * when the key does not move or no item is enabled.
  */
 export function nextIndex(current: number, key: string, options: NavigationOptions): number | null {
   const { count, orientation = "horizontal", loop = true, dir = "ltr" } = options;
+  if (count <= 0) return null;
   const enabled = (index: number) => !options.disabled?.(index);
-  const forward =
-    orientation === "vertical" ? "ArrowDown" : dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-  const back = orientation === "vertical" ? "ArrowUp" : dir === "rtl" ? "ArrowRight" : "ArrowLeft";
 
   const scan = (from: number, step: 1 | -1, wrap: boolean): number | null => {
     for (let i = 1; i <= count; i++) {
@@ -37,19 +36,28 @@ export function nextIndex(current: number, key: string, options: NavigationOptio
     return null;
   };
 
-  if (count <= 0) return null;
-  switch (key) {
-    case forward:
-      return scan(current, 1, loop) ?? (enabled(current) ? current : null);
-    case back:
-      return scan(current, -1, loop) ?? (enabled(current) ? current : null);
-    case "Home":
-      return scan(-1, 1, false);
-    case "End":
-      return scan(count, -1, false);
-    default:
-      return null;
-  }
+  if (key === "Home") return scan(-1, 1, false);
+  if (key === "End") return scan(count, -1, false);
+
+  const step = stepOf(key, orientation, dir);
+  if (step === 0) return null;
+  const from = current < 0 || current >= count ? (step > 0 ? -1 : count) : current;
+  return scan(from, step, loop) ?? (current >= 0 && current < count && enabled(current) ? current : null);
+}
+
+function stepOf(
+  key: string,
+  orientation: NavigationOptions["orientation"],
+  dir: Direction,
+): 1 | -1 | 0 {
+  const vertical = orientation !== "horizontal";
+  const horizontal = orientation !== "vertical";
+  const forward: 1 | -1 = dir === "rtl" ? -1 : 1;
+  if (vertical && key === "ArrowDown") return 1;
+  if (vertical && key === "ArrowUp") return -1;
+  if (horizontal && key === "ArrowRight") return forward;
+  if (horizontal && key === "ArrowLeft") return -forward as 1 | -1;
+  return 0;
 }
 
 /** The text direction of an element, from the nearest dir attribute (ltr when none says rtl). */

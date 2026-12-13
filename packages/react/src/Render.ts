@@ -7,6 +7,7 @@ import { Breadcrumbs, type BreadcrumbsProps } from "./Breadcrumbs.ts";
 import { Button, type ButtonProps } from "./Button.ts";
 import { Card, type CardProps } from "./Card.ts";
 import { Checkbox, type CheckboxProps } from "./Checkbox.ts";
+import { Dialog, DialogFooter, type DialogProps } from "./Dialog.ts";
 import { Divider, type DividerProps } from "./Divider.ts";
 import { Field, type FieldProps } from "./Field.ts";
 import { Grid, type GridProps } from "./Grid.ts";
@@ -14,6 +15,8 @@ import { Heading, type HeadingProps } from "./Heading.ts";
 import { Icon, type IconProps } from "./Icon.ts";
 import { Kbd, type KbdProps } from "./Kbd.ts";
 import { Link, type LinkProps } from "./Link.ts";
+import { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } from "./Menu.ts";
+import { Popover, type PopoverProps } from "./Popover.ts";
 import { Progress, type ProgressProps } from "./Progress.ts";
 import { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./RadioGroup.ts";
 import { Option, type OptionProps, Select, type SelectProps } from "./Select.ts";
@@ -23,6 +26,7 @@ import { Stack, type StackProps } from "./Stack.ts";
 import { Switch, type SwitchProps } from "./Switch.ts";
 import { TabPanel, type TabPanelProps, Tabs, type TabsProps } from "./Tabs.ts";
 import { Text, type TextProps } from "./Text.ts";
+import { Tooltip, type TooltipProps } from "./Tooltip.ts";
 
 type Props = Readonly<Record<string, string | number | boolean | null>>;
 
@@ -44,6 +48,8 @@ export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) =>
       { ...props, defaultChecked: checked === true } as CheckboxProps,
       ...children,
     ),
+  dialog: (props, children) => createElement(Dialog, props as unknown as DialogProps, ...children),
+  "dialog-footer": (_, children) => createElement(DialogFooter, null, ...children),
   divider: (props) => createElement(Divider, props as DividerProps),
   // A document's value is where the field starts: React's defaultValue.
   field: ({ value, ...props }) =>
@@ -56,7 +62,12 @@ export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) =>
   icon: (props) => createElement(Icon, props as unknown as IconProps),
   kbd: (props, children) => createElement(Kbd, props as KbdProps, ...children),
   link: (props, children) => createElement(Link, props as unknown as LinkProps, ...children),
+  menu: (props, children) => createElement(Menu, props as unknown as MenuProps, ...children),
+  "menu-item": (props, children) => createElement(MenuItem, props as MenuItemProps, ...children),
+  "menu-separator": () => createElement(MenuSeparator),
   option: (props) => createElement(Option, props as unknown as OptionProps),
+  popover: (props, children) =>
+    createElement(Popover, props as unknown as PopoverProps, ...children),
   progress: (props) => createElement(Progress, props as ProgressProps),
   radio: (props, children) => createElement(Radio, props as unknown as RadioProps, ...children),
   "radio-group": ({ value, ...props }, children) =>
@@ -84,6 +95,8 @@ export const COMPONENTS: Record<string, (props: Props, children: ReactNode[]) =>
     return createElement(Tabs, tabsProps as unknown as TabsProps, ...children);
   },
   text: (props, children) => createElement(Text, props as TextProps, ...children),
+  tooltip: (props, children) =>
+    createElement(Tooltip, props as unknown as TooltipProps, children[0]),
 };
 
 /**

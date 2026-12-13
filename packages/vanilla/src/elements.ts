@@ -1,27 +1,50 @@
 import {
   directionOf,
   markOverflow,
+  mountDialog,
+  mountMenu,
+  mountPopover,
+  mountTooltip,
   nextIndex,
+  type OpenChangeHandler,
   type Orientation,
+  type OverlayController,
   revealInList,
   scrollByWheel,
 } from "@design-bedrock/core";
 
 type View = Window & typeof globalThis;
+type Mount = (host: HTMLElement, onOpenChange: OpenChangeHandler) => OverlayController;
+
+/** The overlay custom elements, by tag, and what each wires. They never create children. */
+const OVERLAY_ELEMENTS: Record<string, Mount> = {
+  "bd-dialog": (host, onOpenChange) => mountDialog(host, { onOpenChange }),
+  "bd-menu": (host, onOpenChange) => mountMenu(host, { onOpenChange }),
+  "bd-popover": (host, onOpenChange) => mountPopover(host, { onOpenChange }),
+  "bd-tooltip": (host, onOpenChange) => mountTooltip(host, { onOpenChange }),
+};
+
+/** The tags of the custom elements that defineElements registers. */
+export const ELEMENT_TAGS = ["bd-tabs", ...Object.keys(OVERLAY_ELEMENTS)];
 
 /**
- * Defines the custom elements that add behavior to server or document HTML (`<bd-tabs>`), in
- * the window of `view`. Each is defined once: calling it again, or after another copy of this
- * package defined them, does nothing. Light DOM only: the HTML stays what the core renders.
+ * Registers `<bd-tabs>`, `<bd-dialog>`, `<bd-menu>`, `<bd-popover>` and `<bd-tooltip>`: light DOM
+ * elements that wire the behavior of the HTML the components render inside them. Each tag is
+ * defined once: calling it again, or after another copy of this package defined them, leaves it
+ * alone. Overlays fire `bd-open-change` (`{ open, reason }`) and expose an `open` property; tabs
+ * fire `bd-change` (`{ value, index }`) and expose `value`. `start()` calls this.
  */
 export function defineElements(view: View = globalThis as View): void {
   const registry = view.customElements;
   if (!registry) return;
   if (!registry.get("bd-tabs")) registry.define("bd-tabs", createTabsElement(view.HTMLElement));
+  for (const [tag, mount] of Object.entries(OVERLAY_ELEMENTS)) {
+    if (!registry.get(tag)) registry.define(tag, createOverlayElement(view.HTMLElement, mount));
+  }
 }
 
 /** The <bd-tabs> class, made per window so this module can load where HTMLElement is absent. */
-function createTabsElement(Base: typeof HTMLElement) {
+function createTabsElement(Base: typeof HTMLElement): CustomElementConstructor {
   return class BdTabs extends Base {
     #list: HTMLElement | null = null;
     #resize: ResizeObserver | null = null;
@@ -154,4 +177,46 @@ function createTabsElement(Base: typeof HTMLElement) {
 
 function tabValue(tabs: HTMLButtonElement[], index: number): string {
   return tabs[index]?.getAttribute("value") ?? String(index);
+}
+
+function createOverlayElement(Base: typeof HTMLElement, mount: Mount): CustomElementConstructor {
+  return class extends Base {
+    #controller: OverlayController | undefined;
+    #pendingOpen: boolean | undefined;
+
+    connectedCallback(): void {
+      const doc = this.ownerDocument;
+      // Upgraded while the parser is still adding the children: wait for them.
+      if (doc.readyState === "loading") {
+        doc.addEventListener("DOMContentLoaded", () => this.#mount(), { once: true });
+      } else {
+        this.#mount();
+      }
+    }
+
+    disconnectedCallback(): void {
+      this.#controller?.destroy();
+      this.#controller = undefined;
+    }
+
+    get open(): boolean {
+      return this.#controller?.open ?? false;
+    }
+
+    set open(value: boolean) {
+      if (this.#controller) this.#controller.setOpen(value);
+      else this.#pendingOpen = value;
+    }
+
+    #mount(): void {
+      if (this.#controller || !this.isConnected) return;
+      this.#controller = mount(this, (open, reason) => {
+        this.dispatchEvent(
+          new CustomEvent("bd-open-change", { bubbles: true, detail: { open, reason } }),
+        );
+      });
+      if (this.#pendingOpen !== undefined) this.#controller.setOpen(this.#pendingOpen);
+      this.#pendingOpen = undefined;
+    }
+  };
 }

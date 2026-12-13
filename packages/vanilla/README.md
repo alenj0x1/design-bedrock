@@ -5,7 +5,7 @@
 ```js
 import { start, toHtml, renderTree, mountDocument } from "@design-bedrock/vanilla";
 
-start(); // listeners on the document (inert buttons, toggles, fields, mixed checkboxes) and <bd-tabs>
+start(); // listeners on the document (inert buttons, toggles, fields, mixed checkboxes) and custom elements
 
 toHtml(
   renderTree({
@@ -33,5 +33,7 @@ toHtml(
   }),
 );
 ```
+
+Dialog, Popover, Menu and Tooltip render inside a `<bd-dialog>`, `<bd-popover>`, `<bd-menu>` or `<bd-tooltip>` element (light DOM, `display: contents`). Each one reports `bd-open-change` with `{ open, reason }`, a menu reports `bd-select` with `{ value, checked }` (cancel it to keep the menu open), and their `open` property opens or closes them. `start()` defines these elements (or call `defineElements()` alone) and, where the browser lacks them, adds fallbacks for invoker commands (`commandfor`), the Popover API, CSS anchor positioning and `closedby`.
 
 Apache-2.0.
