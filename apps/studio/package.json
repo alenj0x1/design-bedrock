@@ -10,8 +10,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@design-bedrock/core": "workspace:*",
+    "@design-bedrock/css": "workspace:*",
     "@design-bedrock/link": "workspace:*",
+    "@design-bedrock/specs": "workspace:*",
     "@design-bedrock/tokens": "workspace:*",
+    "@design-bedrock/vanilla": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

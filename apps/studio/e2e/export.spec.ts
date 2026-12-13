@@ -5,6 +5,7 @@ import {
   hexField,
   openStudio,
   preview,
+  SOLID_ACCENT,
   setSeed,
   styleIn,
   test,
@@ -75,7 +76,7 @@ test.describe("a shared link", () => {
     test.skip(browserName !== "chromium", "Reading the clipboard needs Chromium's permissions");
     await openStudio(page);
     await page.getByRole("textbox", { name: "Theme name" }).fill("Shared");
-    const read = styleIn(preview(page), ".pv-btn.pv-solid", "background-color");
+    const read = styleIn(preview(page), SOLID_ACCENT, "background-color");
     const before = await read();
     await setSeed(page, "#0a8f3c");
     await expect.poll(read).not.toBe(before);
@@ -98,9 +99,7 @@ test.describe("a shared link", () => {
       await waitForPreview(opened);
       await expect(opened.getByRole("textbox", { name: "Theme name" })).toHaveValue("Shared");
       await expect(hexField(opened)).toHaveValue("#0a8f3c");
-      await expect
-        .poll(styleIn(preview(opened), ".pv-btn.pv-solid", "background-color"))
-        .toBe(solid);
+      await expect.poll(styleIn(preview(opened), SOLID_ACCENT, "background-color")).toBe(solid);
     } finally {
       await other.close();
     }

@@ -36,7 +36,9 @@ test("the page never scrolls sideways and its main controls are reachable", asyn
   for (const control of [
     page.getByRole("textbox", { name: "Theme name" }),
     page.getByRole("button", { name: "Undo" }),
+    page.getByRole("button", { name: "Redo" }),
     page.getByRole("radiogroup", { name: "Mode" }),
+    page.getByRole("button", { name: "Language: Español" }),
     page.getByRole("button", { name: "Share" }),
     page.getByRole("button", { name: "Export" }),
     page.getByRole("tab", { name: "Components" }),

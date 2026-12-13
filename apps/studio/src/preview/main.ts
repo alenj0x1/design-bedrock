@@ -1,6 +1,12 @@
+import "virtual:bedrock-preview.css";
+import { SPECS } from "@design-bedrock/specs";
 import { buildTheme } from "@design-bedrock/tokens";
+import { start } from "@design-bedrock/vanilla";
+import type { WordsLang } from "../i18n/components.ts";
+import { gallery } from "./gallery.ts";
 import { selectorFor } from "./marks.ts";
 import { type FromPreview, type MarkPair, readToPreview } from "./protocol.ts";
+import { galleryView } from "./view.ts";
 
 // The theme's CSS goes into a constructed stylesheet: no <style> element, so the page's
 // Content Security Policy keeps styles to files of this site, and @import is ignored.
@@ -8,24 +14,29 @@ const sheet = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
 const root = document.documentElement;
+const pane = document.querySelector("main") as HTMLElement;
+const GROUPS = gallery(SPECS);
 
-/** English text is in the markup; Spanish is in data-es attributes. Both are set as text. */
-function translate(lang: "en" | "es") {
-  if (root.lang === lang) return;
-  for (const element of document.querySelectorAll<HTMLElement>("[data-es]")) {
-    element.dataset.en ??= element.textContent ?? "";
-    element.textContent = lang === "es" ? (element.dataset.es ?? "") : element.dataset.en;
-  }
-  for (const element of document.querySelectorAll<HTMLElement>("[data-es-label]")) {
-    element.dataset.enLabel ??= element.getAttribute("aria-label") ?? "";
-    const label = lang === "es" ? element.dataset.esLabel : element.dataset.enLabel;
-    element.setAttribute("aria-label", label ?? "");
-  }
-  for (const input of document.querySelectorAll<HTMLInputElement>("[data-es-value]")) {
-    input.dataset.enValue ??= input.value;
-    input.value = (lang === "es" ? input.dataset.esValue : input.dataset.enValue) ?? "";
-  }
+// The components behave as they do in a project: toggles flip, inert buttons ignore clicks.
+start(document);
+// Nothing in the preview leaves it: links and forms show what they do without navigating.
+document.addEventListener("click", (event) => {
+  if (event.target instanceof Element && event.target.closest("a[href]")) event.preventDefault();
+});
+document.addEventListener("submit", (event) => event.preventDefault());
+
+let shownLang: WordsLang | null = null;
+let rows: HTMLElement[] = [];
+
+/** Builds the gallery in a language; building it again resets what the person changed in it. */
+function render(lang: WordsLang) {
+  if (shownLang === lang) return;
+  pane.replaceChildren(...galleryView(GROUPS, lang, document));
   root.lang = lang;
+  shownLang = lang;
+  rows = [...pane.querySelectorAll<HTMLElement>(".pv-matrix-wrap")];
+  for (const row of rows) watchRow(row);
+  updateFades();
 }
 
 // Marks are outlines drawn in a layer over the page, so they never change an element's own
@@ -85,7 +96,6 @@ function mark(pair: MarkPair) {
 
 // A row wider than its pane scrolls sideways: it fades on the edge where more is hidden, and the
 // wheel moves it until that edge, then scrolls the page as usual.
-const rows = [...document.querySelectorAll<HTMLElement>(".pv-matrix-wrap")];
 function updateFades() {
   for (const row of rows) {
     const end = row.scrollWidth - row.clientWidth - row.scrollLeft;
@@ -93,7 +103,7 @@ function updateFades() {
     row.classList.toggle("more-end", end > 1);
   }
 }
-for (const row of rows) {
+function watchRow(row: HTMLElement) {
   row.addEventListener("scroll", updateFades, { passive: true });
   row.addEventListener(
     "wheel",
@@ -113,6 +123,11 @@ new ResizeObserver(updateFades).observe(document.body);
 window.addEventListener("resize", drawMarks);
 document.addEventListener("scroll", drawMarks, { capture: true, passive: true });
 
+/** With reduced motion on, the theme's reduced-motion rules apply whatever the system says. */
+function themeCss(css: string, reducedMotion: boolean): string {
+  return reducedMotion ? css.replace("@media (prefers-reduced-motion: reduce)", "@media all") : css;
+}
+
 function reply(message: FromPreview) {
   // The Studio filters by source, and nothing here is secret; a sandboxed page cannot name
   // its parent's origin reliably, so the target is "*".
@@ -127,20 +142,20 @@ window.addEventListener("message", (event) => {
     mark(message.pair);
     return;
   }
-  const start = performance.now();
+  const begin = performance.now();
   try {
     const { css } = buildTheme(message.doc);
-    sheet.replaceSync(css);
+    sheet.replaceSync(themeCss(css, message.reducedMotion));
     root.dataset.bdMode = message.mode;
-    root.classList.toggle("reduced", message.reducedMotion);
-    translate(message.lang);
+    root.toggleAttribute("data-pv-reduced", message.reducedMotion);
+    render(message.lang);
     themed = true;
     updateFades();
     reveal();
     reply({
       type: "applied",
       seq: message.seq,
-      ms: Math.round((performance.now() - start) * 10) / 10,
+      ms: Math.round((performance.now() - begin) * 10) / 10,
     });
   } catch (error) {
     // The last valid theme stays on screen.

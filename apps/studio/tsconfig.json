@@ -10,8 +10,11 @@
     "types": ["vite/client"],
     "paths": {
       "@design-bedrock/tokens": ["../../packages/tokens/src/index.ts"],
-      "@design-bedrock/link": ["../../packages/link/src/index.ts"]
+      "@design-bedrock/link": ["../../packages/link/src/index.ts"],
+      "@design-bedrock/specs": ["../../packages/specs/src/index.ts"],
+      "@design-bedrock/core": ["../../packages/core/src/index.ts"],
+      "@design-bedrock/vanilla": ["../../packages/vanilla/src/index.ts"]
     }
   },
-  "include": ["src", "test", "vite.config.ts"]
+  "include": ["src", "test", "plugins", "vite.config.ts"]
 }

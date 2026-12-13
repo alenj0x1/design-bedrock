@@ -28,6 +28,7 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 - Components: Badge (neutral, accent, danger, warning and success; soft, solid and outline; two sizes), Alert (five tones with their icons, a title, `live` as role=status or role=alert, and a close button that fires `bd-dismiss` or `onDismiss`), Spinner (a status region with a hidden label), Progress (a labelled native `<progress>` with its value in words, an indeterminate stripe, and accent, success and danger fills), Avatar (a photo, or initials taken from the name in whole graphemes, also when the photo fails to load), Kbd (keys and shortcuts) and Skeleton (lines, circles and blocks). Their animations stop with reduced motion and inside `data-bd-motion="none"`. New contrast rules check default text (7:1) and the focus ring (3:1) on the soft fill of every role, and success and danger progress fills on the `bg.subtle` track (3:1).
 - `@design-bedrock/vanilla`: the `<bd-dialog>`, `<bd-popover>`, `<bd-menu>` and `<bd-tooltip>` elements in light DOM, defined by `start()` or `defineElements()`, with a `bd-open-change` event. Fallbacks for browsers without the Popover API, invoker commands, CSS anchor positioning or `closedby`, each to be removed once the feature is widely available.
 - `@design-bedrock/angular`: the Angular adapter, for Angular 22 and later, covering all 33 components (`BdButton`, `BdIcon`, `BdField`, selection controls, display components, navigation, layout/structure, and overlays) as standalone directives and components with signal inputs and two-way models (`[(value)]`, `[(checked)]`, `[(pressed)]`, `[(open)]`), plus `[bdRender]` which validates a screen document and builds it inside its host with `start(element)` scoped to that host. DOM parity holds against `@design-bedrock/vanilla` for every spec example, including SSR. `start()` accepts a root element and no longer flips a toggle button whose click was prevented.
+- Studio: the preview shows the real components, built from their specs with `@design-bedrock/vanilla` and styled by `@design-bedrock/css`, grouped by category with one card each. Components with variants show a matrix of every variant and tone in every state (hover, pressed, focus, disabled, loading, toggled on), forced in a preview-only copy of the CSS; their other examples follow, working as in a project. Component and example names are in English and Spanish, and Show still marks the elements a failing pair affects.
 
 ### Changed
 
@@ -41,6 +42,8 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 - Studio: in the Export dialog, the link is drawn like the code blocks of the other tabs.
 - Studio: a slider follows the whole drag; text selected nearby no longer turns the drag into a not-allowed text drag that stopped it after one step.
 - Studio: choosing a section in the theme panel scrolls only the panel; the section bar no longer leaves the screen.
+- Studio: reloading the page right after an edit keeps the edit; before, the address, which follows edits half a second late, won over the copy kept in the browser. A link opened fresh still opens its own theme.
+- Studio: on a phone the top bar has Redo next to Undo, so both work without a keyboard, and the language button stays.
 
 ## [0.1.0] - 2026-12-06
 

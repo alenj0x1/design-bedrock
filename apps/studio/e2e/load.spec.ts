@@ -18,9 +18,7 @@ test("loads with its policy and renders the preview cards", async ({ page }) => 
 
   const view = preview(page);
   await expect(view.getByRole("heading", { name: "Button" })).toBeVisible();
-  await expect(view.getByRole("heading", { name: "Text field" })).toBeVisible();
-  await expect(view.getByRole("button", { name: "Save", exact: true }).first()).toBeVisible();
-  await expect(view.getByRole("textbox", { name: "Project name" }).first()).toBeVisible();
+  await expect(view.getByRole("button", { name: "New project" }).first()).toBeVisible();
 
   await expect(page.locator(".statusbar")).toContainText(/All \d+ contrast checks pass/);
 });

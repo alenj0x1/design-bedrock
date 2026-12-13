@@ -5,16 +5,18 @@ import {
   hexField,
   openStudio,
   preview,
+  SOLID_ACCENT,
   setSeed,
   styleIn,
   test,
+  waitForPreview,
 } from "./fixtures.ts";
 
 const GREEN = "#0a8f3c";
 
 test("a new accent color reaches the preview", async ({ page }) => {
   await openStudio(page);
-  const solid = styleIn(preview(page), ".pv-btn.pv-solid", "background-color");
+  const solid = styleIn(preview(page), SOLID_ACCENT, "background-color");
   const before = await solid();
   const [r, g, b] = channels(before);
   expect(b).toBeGreaterThan(Math.max(r, g));
@@ -39,7 +41,7 @@ test("an invalid hex says so and keeps the last color", async ({ page }) => {
   await expect(field).toHaveAttribute("aria-invalid", "false");
 });
 
-test("undo and redo walk the history", async ({ page, isMobile }) => {
+test("undo and redo walk the history", async ({ page }) => {
   await openStudio(page);
   const undo = page.getByRole("button", { name: "Undo" });
   const redo = page.getByRole("button", { name: "Redo" });
@@ -53,17 +55,11 @@ test("undo and redo walk the history", async ({ page, isMobile }) => {
   await expect(field).toHaveValue(DEFAULT_ACCENT);
   await expect(undo).toBeDisabled();
 
-  // A phone has no Redo button; only a keyboard shortcut redoes there.
-  if (isMobile) {
-    await expect(redo).toBeHidden();
-    await page.keyboard.press("Control+Shift+Z");
-    await expect(field).toHaveValue(GREEN);
-  } else {
-    await expect(redo).toBeEnabled();
-    await redo.click();
-    await expect(field).toHaveValue(GREEN);
-    await expect(redo).toBeDisabled();
-  }
+  // Both buttons are there on a phone too, which may have no keyboard.
+  await expect(redo).toBeEnabled();
+  await redo.click();
+  await expect(field).toHaveValue(GREEN);
+  await expect(redo).toBeDisabled();
 
   // The shortcuts act outside text fields.
   await page.locator(".brand").click();
@@ -125,4 +121,32 @@ test("a slider follows the whole drag even with text selected nearby", async ({ 
   expect(back).toBeLessThan(max);
   expect(back).toBeGreaterThan(min);
   expect(await page.evaluate(() => String(window.getSelection()))).toBe("");
+});
+
+test("a reload right after an edit keeps the edit", async ({ page }) => {
+  await openStudio(page);
+  // The address holds the theme from before the edit until half a second after it.
+  await expect(page).toHaveURL(/#t=/);
+  await setSeed(page, GREEN);
+  await page.reload();
+  await waitForPreview(page);
+  await expect(hexField(page)).toHaveValue(GREEN);
+});
+
+test("a link opened fresh wins over the copy saved in this browser", async ({ page, context }) => {
+  await openStudio(page);
+  await setSeed(page, GREEN);
+  await page.getByRole("button", { name: "Share" }).click();
+  const dialog = page.getByRole("dialog", { name: "Export" });
+  const field = dialog.getByRole("textbox", { name: "Link to this theme" });
+  await expect(field).toHaveValue(/#t=/);
+  const link = await field.inputValue();
+  await page.keyboard.press("Escape");
+  await setSeed(page, "#c2410c");
+
+  // This browser keeps the orange theme; the link opened in a new tab holds the green one.
+  const opened = await context.newPage();
+  await opened.goto(link);
+  await waitForPreview(opened);
+  await expect(hexField(opened)).toHaveValue(GREEN);
 });

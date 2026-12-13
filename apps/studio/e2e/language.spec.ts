@@ -14,7 +14,11 @@ test("switching to Spanish changes the Studio and the preview", async ({ page })
 
   const view = preview(page);
   await expect(view.getByRole("heading", { name: "Botón" })).toBeVisible();
-  await expect(view.getByRole("button", { name: "Guardar", exact: true }).first()).toBeVisible();
+  await expect(view.getByRole("heading", { name: "Acciones" })).toBeVisible();
+  await expect(view.locator(".pv-colhead").first()).toHaveText("Normal");
+  await expect(view.getByRole("button", { name: "Negrita" })).toBeVisible();
+  const buttons = view.getByRole("region", { name: "Botón" });
+  await expect(buttons.getByRole("button", { name: "Cerrar" })).toBeVisible();
 
   // The choice is kept. The address follows half a second after a change, and a reload opens
   // what the address says, so the test waits for it.
@@ -31,6 +35,6 @@ test.describe("with a Spanish browser", () => {
     await openStudio(page);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.getByRole("button", { name: "Exportar" })).toBeVisible();
-    await expect(preview(page).getByRole("heading", { name: "Campo de texto" })).toBeVisible();
+    await expect(preview(page).getByRole("heading", { name: "Ícono" })).toBeVisible();
   });
 });

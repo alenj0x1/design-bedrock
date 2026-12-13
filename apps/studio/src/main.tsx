@@ -6,7 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { MESSAGES, preferredLang } from "./i18n/index.ts";
-import { hasTheme, loadSaved, type OpenFailure, readTheme, readView } from "./state/location.ts";
+import { linkWins, loadSaved, type OpenFailure, readTheme, readView } from "./state/location.ts";
 import { ThemeStore } from "./state/store.ts";
 import { newDoc, type ThemeDoc } from "./state/theme-doc.ts";
 
@@ -21,7 +21,7 @@ async function start() {
   const lang = view.lang ?? saved.lang ?? preferredLang();
   let doc: ThemeDoc = saved.doc ?? newDoc(MESSAGES[lang].untitled);
   let failure: OpenFailure | null = null;
-  if (hasTheme(location.hash)) {
+  if (linkWins(saved, location.hash)) {
     const result = await readTheme(location.hash);
     if ("failure" in result) failure = result.failure;
     else doc = result.doc;
