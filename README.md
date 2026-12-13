@@ -19,7 +19,7 @@ English | [Español](README.es.md)
 - **Follows each person's settings.** More contrast (`prefers-contrast: more`), reduced motion (`prefers-reduced-motion`) and forced colors such as Windows high contrast (`forced-colors`) are part of the tokens.
 - **A Studio to adjust it.** Try themes in the browser at [designbedrock.alenj.dev](https://designbedrock.alenj.dev/), check every contrast pair and export the theme file, the CSS or a link.
 - **Plain CSS variables.** Every token is a `--bd-*` variable inside the `bedrock.tokens` cascade layer, so your own styles win without `!important`.
-- **Accessible by default.** Every build checks 160 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
+- **Accessible by default.** Every build checks 161 color pairs against WCAG 2.2 contrast in both modes. Body text reaches 7:1, and palette steps keep the same contrast whatever the seed's hue.
 - **Runs anywhere.** The builder is plain TypeScript with no file system access, so it works in Node and in the browser. A CLI writes `tokens.css` and `tokens.json`.
 - **Themes travel in a link.** `@design-bedrock/link` carries a theme in a URL fragment, with a checksum and limits, so a person and an agent can hand it back and forth.
 - **Made for editors and agents.** The JSON Schema is generated from the tokens, so editors complete every token path, its type and the aliases it accepts. Invalid values fail with a message that names the token and says what to write instead, and seed colors that look alike or read as gray produce warnings.

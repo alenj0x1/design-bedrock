@@ -4887,6 +4887,49 @@
                 "$deprecated": {
                   "$ref": "#/$defs/deprecated"
                 },
+                "avatar": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill behind the initials. (--bd-avatar-bg; when not set, color.neutral.soft)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "fg": {
+                      "description": "Color of the initials: 4.5:1 on the fill. (--bd-avatar-fg; when not set, color.neutral.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "button": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -4916,6 +4959,327 @@
                     },
                     "pressed-fg": {
                       "description": "Text of a toggle button that is on. (--bd-button-pressed-fg; when not set, color.accent.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "checkbox": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-checkbox-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "field": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Background of the control. (--bd-field-bg; when not set, color.bg.field)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border": {
+                      "description": "Border of the control at rest. (--bd-field-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border-hover": {
+                      "description": "Border of the control under the pointer. (--bd-field-border-hover; when not set, color.border.control-hover)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "kbd": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the key. (--bd-kbd-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "progress": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "track": {
+                      "description": "Color of the empty track. The fill must reach 3:1 against it. (--bd-progress-track; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "radio": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline of a circle that is not checked. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-radio-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "select": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the box. (--bd-select-bg; when not set, color.bg.field)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "skeleton": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the shapes. (--bd-skeleton-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "shine": {
+                      "description": "The band of light that sweeps across them. (--bd-skeleton-shine; when not set, color.bg.subtle-active)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "spinner": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the ring: 3:1 against the backgrounds controls sit on. (--bd-spinner-color; when not set, color.accent.indicator)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "switch": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline and thumb of a switch that is off. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-switch-border; when not set, color.border.control)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -6132,6 +6496,49 @@
                 "$deprecated": {
                   "$ref": "#/$defs/deprecated"
                 },
+                "avatar": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill behind the initials. (--bd-avatar-bg; when not set, color.neutral.soft)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "fg": {
+                      "description": "Color of the initials: 4.5:1 on the fill. (--bd-avatar-fg; when not set, color.neutral.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
                 "button": {
                   "type": "object",
                   "$ref": "#/$defs/group",
@@ -6161,6 +6568,327 @@
                     },
                     "pressed-fg": {
                       "description": "Text of a toggle button that is on. (--bd-button-pressed-fg; when not set, color.accent.text)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "checkbox": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-checkbox-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "field": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Background of the control. (--bd-field-bg; when not set, color.bg.field)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border": {
+                      "description": "Border of the control at rest. (--bd-field-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "border-hover": {
+                      "description": "Border of the control under the pointer. (--bd-field-border-hover; when not set, color.border.control-hover)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "kbd": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the key. (--bd-kbd-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "progress": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "track": {
+                      "description": "Color of the empty track. The fill must reach 3:1 against it. (--bd-progress-track; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "radio": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline of a circle that is not checked. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-radio-border; when not set, color.border.control)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "select": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the box. (--bd-select-bg; when not set, color.bg.field)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "skeleton": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "bg": {
+                      "description": "Fill of the shapes. (--bd-skeleton-bg; when not set, color.bg.subtle)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    },
+                    "shine": {
+                      "description": "The band of light that sweeps across them. (--bd-skeleton-shine; when not set, color.bg.subtle-active)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "spinner": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "color": {
+                      "description": "Color of the ring: 3:1 against the backgrounds controls sit on. (--bd-spinner-color; when not set, color.accent.indicator)",
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/component-token-color"
+                        },
+                        {
+                          "$ref": "#/$defs/empty-group-2"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/empty-group-2"
+                  }
+                },
+                "switch": {
+                  "type": "object",
+                  "$ref": "#/$defs/group",
+                  "properties": {
+                    "$type": {
+                      "const": "color"
+                    },
+                    "$description": {
+                      "$ref": "#/$defs/description"
+                    },
+                    "$extensions": {
+                      "$ref": "#/$defs/group-extensions"
+                    },
+                    "$deprecated": {
+                      "$ref": "#/$defs/deprecated"
+                    },
+                    "border": {
+                      "description": "Outline and thumb of a switch that is off. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-switch-border; when not set, color.border.control)",
                       "anyOf": [
                         {
                           "$ref": "#/$defs/component-token-color"
@@ -6211,6 +6939,162 @@
         },
         "$deprecated": {
           "$ref": "#/$defs/deprecated"
+        },
+        "alert": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "border-width": {
+              "description": "Width of the border in the role's border color. (--bd-alert-border-width; when not set, border-width.thin)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "padding": {
+              "description": "Space inside the box. (--bd-alert-padding; when not set, space.3)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius. (--bd-alert-radius; when not set, radius.md)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "title-weight": {
+              "description": "Weight of the title. (--bd-alert-title-weight; when not set, font.weight.semibold)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "avatar": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Fill behind the initials. (--bd-avatar-bg; when not set, color.neutral.soft)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "fg": {
+              "description": "Color of the initials: 4.5:1 on the fill. (--bd-avatar-fg; when not set, color.neutral.text)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "square-radius": {
+              "description": "Corner radius of square avatars. (--bd-avatar-square-radius; when not set, radius.md)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "badge": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "font-weight": {
+              "description": "Weight of the text. (--bd-badge-font-weight; when not set, font.weight.medium)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius: a pill by default. (--bd-badge-radius; when not set, radius.full)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
         },
         "button": {
           "type": "object",
@@ -6286,6 +7170,143 @@
             "$ref": "#/$defs/empty-group-2"
           }
         },
+        "checkbox": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "border": {
+              "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-checkbox-border; when not set, color.border.control)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius of the box. (--bd-checkbox-radius; when not set, radius.sm)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "size": {
+              "description": "Width and height of the box. (--bd-checkbox-size; when not set, control.icon-size)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "field": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Background of the control. (--bd-field-bg; when not set, color.bg.field)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border": {
+              "description": "Border of the control at rest. (--bd-field-border; when not set, color.border.control)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border-hover": {
+              "description": "Border of the control under the pointer. (--bd-field-border-hover; when not set, color.border.control-hover)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border-width": {
+              "description": "Never 0: the border is what outlines the field, in forced colors too. (--bd-field-border-width; when not set, control.border-width)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "label-font-weight": {
+              "description": "Weight of the label. (--bd-field-label-font-weight; when not set, font.weight.medium)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-fontWeight"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius of the control. (--bd-field-radius; when not set, control.radius)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
         "icon": {
           "type": "object",
           "$ref": "#/$defs/group",
@@ -6307,6 +7328,349 @@
               "anyOf": [
                 {
                   "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "kbd": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Fill of the key. (--bd-kbd-bg; when not set, color.bg.subtle)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius. (--bd-kbd-radius; when not set, radius.sm)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "progress": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "radius": {
+              "description": "Corner radius of the track and the fill. (--bd-progress-radius; when not set, radius.full)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "thickness": {
+              "description": "Height of the track. (--bd-progress-thickness; when not set, space.2)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "track": {
+              "description": "Color of the empty track. The fill must reach 3:1 against it. (--bd-progress-track; when not set, color.bg.subtle)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "radio-group": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": {
+              "const": "dimension"
+            },
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "gap": {
+              "description": "Space between radios laid out in a row. (--bd-radio-group-gap; when not set, space.6)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "radio": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "border": {
+              "description": "Outline of a circle that is not checked. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-radio-border; when not set, color.border.control)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "size": {
+              "description": "Width and height of the circle. (--bd-radio-size; when not set, control.icon-size)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "select": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Fill of the box. (--bd-select-bg; when not set, color.bg.field)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "border-width": {
+              "description": "Never 0: in forced colors the border is what outlines the box. (--bd-select-border-width; when not set, control.border-width)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius of the box. (--bd-select-radius; when not set, control.radius)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "skeleton": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "bg": {
+              "description": "Fill of the shapes. (--bd-skeleton-bg; when not set, color.bg.subtle)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "radius": {
+              "description": "Corner radius of lines and blocks. (--bd-skeleton-radius; when not set, radius.sm)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "shine": {
+              "description": "The band of light that sweeps across them. (--bd-skeleton-shine; when not set, color.bg.subtle-active)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "spinner": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": false,
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "color": {
+              "description": "Color of the ring: 3:1 against the backgrounds controls sit on. (--bd-spinner-color; when not set, color.accent.indicator)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            },
+            "thickness": {
+              "description": "Width of the ring. (--bd-spinner-thickness; when not set, border-width.thick)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-dimension"
+                },
+                {
+                  "$ref": "#/$defs/empty-group-2"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/empty-group-2"
+          }
+        },
+        "switch": {
+          "type": "object",
+          "$ref": "#/$defs/group",
+          "properties": {
+            "$type": {
+              "const": "color"
+            },
+            "$description": {
+              "$ref": "#/$defs/description"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/group-extensions"
+            },
+            "$deprecated": {
+              "$ref": "#/$defs/deprecated"
+            },
+            "border": {
+              "description": "Outline and thumb of a switch that is off. Inside rows that light up on hover or selection, set it to color.border.control-hover. (--bd-switch-border; when not set, color.border.control)",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/component-token-color"
                 },
                 {
                   "$ref": "#/$defs/empty-group-2"
@@ -6342,6 +7706,23 @@
               "description": "The default of button's focusableWhenDisabled option; see its spec in @design-bedrock/specs.",
               "default": false,
               "type": "boolean"
+            }
+          }
+        },
+        "field": {
+          "description": "Defaults of field options.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "necessityIndicator": {
+              "description": "The default of field's necessityIndicator option; see its spec in @design-bedrock/specs.",
+              "default": "optional",
+              "enum": ["optional", "required", "both", "none"]
+            },
+            "validationTiming": {
+              "description": "The default of field's validationTiming option; see its spec in @design-bedrock/specs.",
+              "default": "blur",
+              "enum": ["blur", "input", "submit"]
             }
           }
         }

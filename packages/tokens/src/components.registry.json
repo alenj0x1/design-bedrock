@@ -1,6 +1,84 @@
 {
   "components": [
     {
+      "name": "alert",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.md",
+          "description": "Corner radius."
+        },
+        {
+          "name": "padding",
+          "type": "dimension",
+          "fallback": "space.3",
+          "description": "Space inside the box."
+        },
+        {
+          "name": "border-width",
+          "type": "dimension",
+          "fallback": "border-width.thin",
+          "description": "Width of the border in the role's border color."
+        },
+        {
+          "name": "title-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.semibold",
+          "description": "Weight of the title."
+        }
+      ],
+      "options": ["tone", "title", "icon", "live", "dismissible", "dismissLabel"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "avatar",
+      "tokens": [
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.neutral.soft",
+          "description": "Fill behind the initials."
+        },
+        {
+          "name": "fg",
+          "type": "color",
+          "fallback": "color.neutral.text",
+          "description": "Color of the initials: 4.5:1 on the fill."
+        },
+        {
+          "name": "square-radius",
+          "type": "dimension",
+          "fallback": "radius.md",
+          "description": "Corner radius of square avatars."
+        }
+      ],
+      "options": ["name", "src", "size", "shape", "decorative", "locale"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "badge",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.full",
+          "description": "Corner radius: a pill by default."
+        },
+        {
+          "name": "font-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.medium",
+          "description": "Weight of the text."
+        }
+      ],
+      "options": ["tone", "variant", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
       "name": "button",
       "tokens": [
         {
@@ -63,6 +141,127 @@
       ]
     },
     {
+      "name": "checkbox",
+      "tokens": [
+        {
+          "name": "size",
+          "type": "dimension",
+          "fallback": "control.icon-size",
+          "description": "Width and height of the box."
+        },
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.sm",
+          "description": "Corner radius of the box."
+        },
+        {
+          "name": "border",
+          "type": "color",
+          "fallback": "color.border.control",
+          "description": "Outline of an unchecked box. Inside rows that light up on hover or selection, set it to color.border.control-hover."
+        }
+      ],
+      "options": [
+        "checked",
+        "indeterminate",
+        "description",
+        "error",
+        "invalid",
+        "required",
+        "disabled",
+        "size"
+      ],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "field",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "control.radius",
+          "description": "Corner radius of the control."
+        },
+        {
+          "name": "border-width",
+          "type": "dimension",
+          "fallback": "control.border-width",
+          "description": "Never 0: the border is what outlines the field, in forced colors too."
+        },
+        {
+          "name": "border",
+          "type": "color",
+          "fallback": "color.border.control",
+          "description": "Border of the control at rest."
+        },
+        {
+          "name": "border-hover",
+          "type": "color",
+          "fallback": "color.border.control-hover",
+          "description": "Border of the control under the pointer."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.field",
+          "description": "Background of the control."
+        },
+        {
+          "name": "label-font-weight",
+          "type": "fontWeight",
+          "fallback": "font.weight.medium",
+          "description": "Weight of the label."
+        }
+      ],
+      "options": [
+        "label",
+        "description",
+        "placeholder",
+        "value",
+        "name",
+        "type",
+        "multiline",
+        "rows",
+        "size",
+        "required",
+        "disabled",
+        "readOnly",
+        "invalid",
+        "errorMessage",
+        "necessityIndicator",
+        "optionalLabel",
+        "requiredLabel",
+        "maxLength",
+        "counterLabel",
+        "counterOverLabel",
+        "prefix",
+        "suffix",
+        "startIcon",
+        "clearable",
+        "clearLabel",
+        "revealable",
+        "revealLabel",
+        "autocomplete",
+        "inputMode",
+        "validationTiming"
+      ],
+      "behavior": {
+        "necessityIndicator": {
+          "type": "enum",
+          "default": "optional",
+          "values": ["optional", "required", "both", "none"]
+        },
+        "validationTiming": {
+          "type": "enum",
+          "default": "blur",
+          "values": ["blur", "input", "submit"]
+        }
+      },
+      "contrast": []
+    },
+    {
       "name": "icon",
       "tokens": [
         {
@@ -73,6 +272,199 @@
         }
       ],
       "options": ["name", "label"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "kbd",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.sm",
+          "description": "Corner radius."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.subtle",
+          "description": "Fill of the key."
+        }
+      ],
+      "options": [],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "option",
+      "tokens": [],
+      "options": ["label", "value", "placeholder", "selected", "disabled"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "progress",
+      "tokens": [
+        {
+          "name": "thickness",
+          "type": "dimension",
+          "fallback": "space.2",
+          "description": "Height of the track."
+        },
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.full",
+          "description": "Corner radius of the track and the fill."
+        },
+        {
+          "name": "track",
+          "type": "color",
+          "fallback": "color.bg.subtle",
+          "description": "Color of the empty track. The fill must reach 3:1 against it."
+        }
+      ],
+      "options": ["label", "value", "max", "valueText", "showValue", "locale", "tone"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "radio",
+      "tokens": [
+        {
+          "name": "size",
+          "type": "dimension",
+          "fallback": "control.icon-size",
+          "description": "Width and height of the circle."
+        },
+        {
+          "name": "border",
+          "type": "color",
+          "fallback": "color.border.control",
+          "description": "Outline of a circle that is not checked. Inside rows that light up on hover or selection, set it to color.border.control-hover."
+        }
+      ],
+      "options": ["value", "description", "disabled"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "radio-group",
+      "tokens": [
+        {
+          "name": "gap",
+          "type": "dimension",
+          "fallback": "space.6",
+          "description": "Space between radios laid out in a row."
+        }
+      ],
+      "options": [
+        "legend",
+        "name",
+        "value",
+        "orientation",
+        "description",
+        "error",
+        "invalid",
+        "required",
+        "disabled",
+        "size"
+      ],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "select",
+      "tokens": [
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "control.radius",
+          "description": "Corner radius of the box."
+        },
+        {
+          "name": "border-width",
+          "type": "dimension",
+          "fallback": "control.border-width",
+          "description": "Never 0: in forced colors the border is what outlines the box."
+        },
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.field",
+          "description": "Fill of the box."
+        }
+      ],
+      "options": [
+        "label",
+        "description",
+        "error",
+        "invalid",
+        "required",
+        "disabled",
+        "size",
+        "fullWidth"
+      ],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "skeleton",
+      "tokens": [
+        {
+          "name": "bg",
+          "type": "color",
+          "fallback": "color.bg.subtle",
+          "description": "Fill of the shapes."
+        },
+        {
+          "name": "shine",
+          "type": "color",
+          "fallback": "color.bg.subtle-active",
+          "description": "The band of light that sweeps across them."
+        },
+        {
+          "name": "radius",
+          "type": "dimension",
+          "fallback": "radius.sm",
+          "description": "Corner radius of lines and blocks."
+        }
+      ],
+      "options": ["shape", "lines", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "spinner",
+      "tokens": [
+        {
+          "name": "color",
+          "type": "color",
+          "fallback": "color.accent.indicator",
+          "description": "Color of the ring: 3:1 against the backgrounds controls sit on."
+        },
+        {
+          "name": "thickness",
+          "type": "dimension",
+          "fallback": "border-width.thick",
+          "description": "Width of the ring."
+        }
+      ],
+      "options": ["label", "size"],
+      "behavior": {},
+      "contrast": []
+    },
+    {
+      "name": "switch",
+      "tokens": [
+        {
+          "name": "border",
+          "type": "color",
+          "fallback": "color.border.control",
+          "description": "Outline and thumb of a switch that is off. Inside rows that light up on hover or selection, set it to color.border.control-hover."
+        }
+      ],
+      "options": ["checked", "description", "required", "disabled", "size"],
       "behavior": {},
       "contrast": []
     }
