@@ -3,7 +3,7 @@
 [design-bedrock](https://github.com/alenj0x1/design-bedrock) components for React 19. They render the same DOM as every other adapter, so the CSS of `@design-bedrock/css` styles them.
 
 ```jsx
-import { Button, Field, Icon } from "@design-bedrock/react";
+import { Button, Checkbox, Field, Icon, Option, Radio, RadioGroup, Select, Switch } from "@design-bedrock/react";
 
 <Button variant="solid" tone="accent" loading={saving} onClick={save}>Save changes</Button>
 <Button pressed={bold} onPressedChange={setBold}>Bold</Button>
@@ -11,9 +11,22 @@ import { Button, Field, Icon } from "@design-bedrock/react";
 <Field label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
 <Field label="Password" type="password" revealable autocomplete="current-password" />
 <Field label="Message" multiline maxLength={500} defaultValue="" invalid={!!serverError} errorMessage={serverError} />
+<Checkbox name="terms" required checked={accepted} onCheckedChange={setAccepted}>I accept the terms</Checkbox>
+<Checkbox indeterminate={some && !all} checked={all} onCheckedChange={selectAll}>Select all</Checkbox>
+<Switch checked={wifi} onCheckedChange={setWifi}>Wi-Fi</Switch>
+<RadioGroup legend="Plan" name="plan" value={plan} onValueChange={setPlan}>
+  <Radio value="basic">Basic</Radio>
+  <Radio value="pro" description="Unlimited projects.">Pro</Radio>
+</RadioGroup>
+<Select label="Country" name="country" defaultValue="MX">
+  <Option value="AR" label="Argentina" />
+  <Option value="MX" label="Mexico" />
+</Select>
 ```
 
 `Field` is controlled with `value` and `onChange`, or uncontrolled with `defaultValue`; `ref` reaches the native input. It makes its ids with `useId` unless you pass `id`.
+
+`Checkbox` and `Switch` take `checked` and `onCheckedChange`, or `defaultChecked`; `RadioGroup` and `Select` take `value` and `onValueChange`, or `defaultValue`. They are native inputs, so forms and `FormData` work either way, and `ref` reaches the native input or select. `indeterminate` is controlled: it stays mixed until you change the prop, usually in `onCheckedChange`.
 
 `<Render node={doc.root} />` renders a screen document; validate untrusted ones with `parseDocument` from `@design-bedrock/specs` first.
 
