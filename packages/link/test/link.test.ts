@@ -264,7 +264,8 @@ describe("nestingDepth", () => {
   });
 });
 
-describe("bedrock-link", () => {
+// Each test starts node; under a cold, busy check that can pass the 5 s default.
+describe("bedrock-link", { timeout: 30_000 }, () => {
   const cli = join(import.meta.dirname, "../src/cli.ts");
   const dir = mkdtempSync(join(tmpdir(), "bedrock-link-"));
   const file = join(dir, "acme.theme.json");
