@@ -121,9 +121,10 @@
   gap: var(--bd-space-2);
   height: var(--bd-size-control-md);
   padding: 0 var(--bd-space-3);
-  border: var(--bd-border-width-thin) solid var(--bd-color-border-control);
+  /* Drawn like the code blocks of the other tabs. */
+  border: var(--st-line);
   border-radius: var(--bd-radius-md);
-  background: var(--bd-color-bg-field);
+  background: var(--bd-color-bg-surface);
   color: var(--bd-color-text-secondary);
 }
 .link-field input {

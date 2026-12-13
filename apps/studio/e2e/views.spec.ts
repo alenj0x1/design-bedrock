@@ -96,3 +96,29 @@ test("a failing pair is shown, marked in the preview and fixed", async ({ page }
   await expect(contrastTab.locator(".count")).toHaveCount(0);
   await expect(page.locator(".statusbar")).toContainText(/All \d+ contrast checks pass/);
 });
+
+test("the preview shows again after changing the mode from another view", async ({ page }) => {
+  await openStudio(page);
+  const frames = page.locator("iframe.frame");
+  for (const [view, mode] of [
+    ["Tokens", "Both"],
+    ["Contrast", "Dark"],
+    ["Tokens", "Light"],
+    ["Contrast", "Both"],
+  ] as const) {
+    await openView(page, view);
+    await page.getByRole("radio", { name: mode }).click();
+    await openView(page, "Components");
+    await expect(frames).toHaveCount(mode === "Both" ? 2 : 1);
+    for (const frame of await frames.all()) {
+      await expect(frame).toBeVisible();
+      // A fade that starts while this view is hidden can stay frozen at its first frame.
+      expect(await frame.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe(
+        "0s",
+      );
+      await expect
+        .poll(() => frame.evaluate((element) => getComputedStyle(element).opacity))
+        .toBe("1");
+    }
+  }
+});

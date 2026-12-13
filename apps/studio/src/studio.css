@@ -1039,10 +1039,11 @@ svg.i {
   height: 100%;
   border: 0;
   background: var(--bd-color-bg-canvas);
-  transition: opacity var(--bd-duration-fast) var(--bd-easing-standard);
 }
+/* No fade: a transition that starts while the Components view is hidden stays frozen at its
+   first frame, which left the preview blank. */
 .frame.loading {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .banner {
