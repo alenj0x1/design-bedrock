@@ -1,6 +1,16 @@
 # design-bedrock
 
-A sober, adjustable design system. pnpm workspace with two packages: `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI; and `packages/link` (`@design-bedrock/link`): the `#t=` link format that carries a theme in a URL fragment, and the `bedrock-link` CLI. `apps/studio` is the Studio, a private Vite + React theme editor that uses both packages from source.
+A sober, adjustable design system. pnpm workspace:
+
+- `packages/tokens` (`@design-bedrock/tokens`): DTCG source tokens, themes, palette generation, CSS and JSON output, contrast checks and a CLI.
+- `packages/link` (`@design-bedrock/link`): the `#t=` link format that carries a theme in a URL fragment, and the `bedrock-link` CLI.
+- `packages/specs` (`@design-bedrock/specs`): one spec per component as plain data (`src/components/<name>.spec.ts`), the screen document format (`parseDocument`) and `dist/manifest.json`.
+- `packages/css` (`@design-bedrock/css`): one hand-written stylesheet per component (`src/<name>.css`), `base.css`, `utilities.css`, and `all.css` built from them.
+- `packages/core` (`@design-bedrock/core`): framework-free. Each component's DOM as data (`render<Name>()` returns a `VNode`) and the logic every adapter shares.
+- `packages/vanilla` (`@design-bedrock/vanilla`): `toHtml`, `toDom`, screen documents (`RENDERERS`, `mountDocument`) and delegated behavior (`start()`); custom elements `<bd-*>` (light DOM) where a component needs behavior.
+- `packages/react` (`@design-bedrock/react`): React 19 components that render the core's `VNode` through `toReact`, and `<Render>` for documents (`COMPONENTS`).
+
+`apps/studio` is the Studio, a private Vite + React theme editor that uses the packages from source.
 
 ## Commands
 
@@ -32,6 +42,16 @@ A sober, adjustable design system. pnpm workspace with two packages: `packages/t
 - Preferences live in the tokens: `$extensions["dev.design-bedrock"]` with `contrastMore`, `reducedMotion` and `forcedColors`, written as `@media` blocks inside the layer. Reduced motion zeroes distances and scales, never durations.
 - Output goes in `@layer bedrock.tokens`, after the statement that orders `bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities`. Modes use `light-dark()` with `color-scheme`, and `[data-bd-mode]` forces one.
 
+## Components
+
+- The recipe, in order: spec → CSS → core → vanilla → react, each in its package under the component's name, and the component added to `SPECS` (specs `index.ts`), `RENDERERS` (vanilla) and `COMPONENTS` (react).
+- One DOM contract. The core's `render<Name>(options, children, extra)` returns the `VNode` every adapter renders; adapters never write their own markup. `test/react.test.ts` renders every spec example in React and in vanilla and requires the same HTML.
+- Names: root class `.bd-<name>`, parts `.bd-<name>__<part>`, options `data-bd-<option>` (booleans present as `""`), semantic states in ARIA or native attributes and pseudo-classes, `data-bd-*` only for states with neither. An option at its default writes nothing.
+- CSS: every file starts with the layer order statement and puts its rules in `@layer bedrock.components`; `:hover` only inside `@media (hover: hover)`; no `!important`; logical properties only; keyframes prefixed `bd-`. Each root resolves private `--_bd-*` variables from its component token (`--bd-<name>-<token>`, never declared by default) falling back to a semantic token; the rest of the file reads only privates and global tokens. Sizes come from `--bd-control-*`, which `[data-bd-size]` scopes redeclare. Durations are multiplied by `--bd-motion-scale`. Every control has a border (transparent if need be) for forced colors, and a forced-colors block. `test/conformance.test.ts` checks the CSS against the spec.
+- Passthrough lists live in the core as constants equal to the spec's (a test checks it), so the specs' text never reaches a project's bundle.
+- Behavior that only JavaScript can give is in the core (pure helpers) and wired by each adapter: React with props and effects, vanilla with delegated listeners or a `<bd-*>` element. Native elements first (`<button>`, `<dialog>`, `popover`, `<input>`); a Newly available platform feature gets a fallback.
+- Tests per component: spec (automatic), CSS conformance (automatic), DOM parity (automatic), core unit tests, and behavior tests in jsdom for vanilla and React (`// @vitest-environment jsdom`).
+
 ## Security
 
 - Theme files are untrusted input: they can come from a shared link. Validate every value against its type.
@@ -41,6 +61,8 @@ A sober, adjustable design system. pnpm workspace with two packages: `packages/t
 - Never write control or bidi characters as `\u` escapes inside a regular expression character class: editing tools have saved them as the invisible characters themselves, and Biome turns a `new RegExp` string back into a literal. Check code points in a function (`escapeUnsafe` in `packages/link/src/text.ts`).
 - Names, descriptions, aliases, numbers, nesting and the tokens in one tree have hard limits (`src/dtcg.ts`), and the CLI reads at most 256 KiB of theme; keep new input under a limit too.
 - The schema and `buildTheme` must accept and reject the same themes (`test/schema.test.ts`), except the rules that test lists as the builder's alone (loops, `hex` matching `components`, an opaque canvas).
+
+- Screen documents are untrusted too (a link or an agent can write them). `parseDocument` checks keys, components, option types and enums, passthrough attributes, ids, URL schemes (http, https, mailto, relative), text without control or bidi characters, children allowed by the spec, at most 2,000 nodes and 32 levels. `toHtml` and `toDom` refuse elements outside their allow-list and `on*`, `style` and `srcdoc` attributes, and always write text as text.
 
 ## Studio
 

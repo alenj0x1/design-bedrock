@@ -1,0 +1,47 @@
+@layer bedrock.tokens, bedrock.base, bedrock.components, bedrock.utilities;
+
+@layer bedrock.base {
+  /* Size scopes: on a component or any container. They redeclare the semantic control tokens,
+     which are computed on the element that declares them, so everything inside follows. */
+  [data-bd-size="sm"] {
+    --bd-control-height: var(--bd-control-sm-height);
+    --bd-control-padding-x: var(--bd-control-sm-padding-x);
+    --bd-control-gap: var(--bd-control-sm-gap);
+    --bd-control-font-size: var(--bd-control-sm-font-size);
+    --bd-control-icon-size: var(--bd-control-sm-icon-size);
+  }
+  [data-bd-size="md"] {
+    --bd-control-height: var(--bd-control-md-height);
+    --bd-control-padding-x: var(--bd-control-md-padding-x);
+    --bd-control-gap: var(--bd-control-md-gap);
+    --bd-control-font-size: var(--bd-control-md-font-size);
+    --bd-control-icon-size: var(--bd-control-md-icon-size);
+  }
+  [data-bd-size="lg"] {
+    --bd-control-height: var(--bd-control-lg-height);
+    --bd-control-padding-x: var(--bd-control-lg-padding-x);
+    --bd-control-gap: var(--bd-control-lg-gap);
+    --bd-control-font-size: var(--bd-control-lg-font-size);
+    --bd-control-icon-size: var(--bd-control-lg-icon-size);
+  }
+
+  /* Motion scope: data-bd-motion="none" on any element stops transitions and animations
+     inside it. Components multiply their durations by --bd-motion-scale. */
+  :root {
+    --bd-motion-scale: 1;
+  }
+  [data-bd-motion="none"] {
+    --bd-motion-scale: 0;
+  }
+
+  @keyframes bd-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes bd-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
