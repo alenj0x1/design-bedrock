@@ -27,6 +27,7 @@
       "default": "./dist/index.js"
     },
     "./link.v1.schema.json": "./schema/link.v1.schema.json",
+    "./link.v2.schema.json": "./schema/link.v2.schema.json",
     "./package.json": "./package.json"
   },
   "bin": {

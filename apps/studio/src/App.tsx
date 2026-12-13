@@ -11,6 +11,7 @@ import {
 import { ExportDialog, type ExportTab } from "./ExportDialog.tsx";
 import { format, I18n, type Lang, MESSAGES } from "./i18n/index.ts";
 import { Panel } from "./panel/Panel.tsx";
+import { ScreenExportDialog } from "./ScreenExportDialog.tsx";
 import { Stage } from "./Stage.tsx";
 import {
   hasTheme,
@@ -22,7 +23,7 @@ import {
   type ViewMode,
   writeFragment,
 } from "./state/location.ts";
-import type { ThemeStore } from "./state/store.ts";
+import { FIRST_SCREEN, type ThemeStore } from "./state/store.ts";
 import { Topbar } from "./Topbar.tsx";
 import { Alert, Close } from "./ui/icons.tsx";
 
@@ -68,31 +69,44 @@ export function App(props: {
     else root.dataset.bdMode = mode;
   }, [mode]);
 
+  const sharedScreen =
+    view === "screens" || state.screen !== FIRST_SCREEN ? state.screen : undefined;
+
   useEffect(() => {
     // Each copy names the address it was saved at, so a reload knows which of the two is newer.
     let cancelled = false;
     const id = setTimeout(async () => {
       try {
-        const fragment = await writeFragment(state.doc, { view, mode, lang });
+        const fragment = await writeFragment(state.doc, { view, mode, lang }, sharedScreen);
         if (cancelled) return;
         if (fragment !== location.hash) history.replaceState(null, "", fragment);
       } catch {
         // A theme too big for a link still lives in this browser; the address bar keeps the last one.
       }
-      if (!cancelled) save({ doc: state.doc, mode, lang, hash: location.hash });
+      if (!cancelled) {
+        save({ doc: state.doc, screen: state.screen, mode, lang, hash: location.hash });
+      }
     }, URL_DELAY);
     return () => {
       cancelled = true;
       clearTimeout(id);
     };
-  }, [state.doc, view, mode, lang]);
+  }, [state.doc, state.screen, sharedScreen, view, mode, lang]);
 
   // Every edit is kept in this browser at once, with the address it was made at, so closing or
   // reloading the tab within the delay keeps it: a write made while the page goes can be lost.
   const shown = useRef({ mode, lang });
   shown.current = { mode, lang };
   useEffect(() => {
-    const flush = () => save({ doc: store.getState().doc, ...shown.current, hash: location.hash });
+    const flush = () => {
+      const current = store.getState();
+      save({
+        doc: current.doc,
+        screen: current.screen,
+        ...shown.current,
+        hash: location.hash,
+      });
+    };
     const unsubscribe = store.subscribe(flush);
     window.addEventListener("pagehide", flush);
     return () => {
@@ -120,9 +134,12 @@ export function App(props: {
         return;
       }
       setFailure(null);
-      if (JSON.stringify(result.doc) !== JSON.stringify(store.getState().doc)) {
-        store.reset(result.doc);
-      }
+      const current = store.getState();
+      const docChanged = JSON.stringify(result.doc) !== JSON.stringify(current.doc);
+      const screenChanged =
+        result.screen !== undefined &&
+        JSON.stringify(result.screen) !== JSON.stringify(current.screen);
+      if (docChanged || screenChanged) store.reset(result.doc, result.screen);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -148,6 +165,7 @@ export function App(props: {
 
   const [exporting, setExporting] = useState(false);
   const [exportTab, setExportTab] = useState<ExportTab>("theme");
+  const [exportingScreen, setExportingScreen] = useState(false);
   const openExport = useCallback((tab?: ExportTab) => {
     if (tab) setExportTab(tab);
     setExporting(true);
@@ -214,6 +232,7 @@ export function App(props: {
           <Stage
             store={store}
             doc={state.doc}
+            screen={state.screen}
             build={build}
             view={view}
             onView={setView}
@@ -221,6 +240,7 @@ export function App(props: {
             onMode={setMode}
             reducedMotion={reducedMotion}
             onApplied={setBuildMs}
+            onExportScreen={() => setExportingScreen(true)}
           />
           <footer className="statusbar" aria-live="polite">
             <span className={failed ? "status-bad" : "status-ok"}>
@@ -242,10 +262,16 @@ export function App(props: {
           setView("contrast");
         }}
         doc={state.doc}
+        screen={sharedScreen}
         build={build}
         view={view}
         mode={mode}
         lang={lang}
+      />
+      <ScreenExportDialog
+        open={exportingScreen}
+        screen={state.screen}
+        onClose={() => setExportingScreen(false)}
       />
     </I18n.Provider>
   );

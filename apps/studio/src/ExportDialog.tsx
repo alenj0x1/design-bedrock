@@ -1,83 +1,24 @@
+import type { ScreenDocument } from "@design-bedrock/specs";
 import type { BuildResult } from "@design-bedrock/tokens";
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { format, formatNumber, type Lang, useI18n } from "./i18n/index.ts";
-import { byteLength, codeSnippets, cssFile, type ExportFile, themeFile } from "./state/export.ts";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  CodeBlock,
+  CopyButton,
+  downloadExportFile,
+  FileRow,
+  formatExportSize,
+} from "./ExportParts.tsx";
+import { format, type Lang, useI18n } from "./i18n/index.ts";
+import { codeSnippets, cssFile, themeFile } from "./state/export.ts";
 import { type PreviewView, type ViewMode, writeFragment } from "./state/location.ts";
 import type { ThemeDoc } from "./state/theme-doc.ts";
 import { Segmented, Switch } from "./ui/controls.tsx";
-import {
-  Check,
-  Close,
-  Copy,
-  Download,
-  Eye,
-  FileIcon,
-  LinkIcon,
-  Lock,
-  Warning,
-} from "./ui/icons.tsx";
+import { Check, Close, Download, Eye, LinkIcon, Lock, Warning } from "./ui/icons.tsx";
 
 export type ExportTab = "theme" | "css" | "code" | "link";
 
 /** Long links get cut by some chats and mail clients; a prudent threshold, not a standard. */
 const LONG_LINK = 2000;
-
-function download(file: ExportFile) {
-  // Made in the browser: nothing is uploaded, and the link is released at once.
-  const url = URL.createObjectURL(new Blob([file.text], { type: file.type }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = file.name;
-  anchor.hidden = true;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  // Some browsers read the blob after click() returns; give them time before releasing it.
-  setTimeout(() => URL.revokeObjectURL(url), 40_000);
-}
-
-/** A button that says "Copied" in place for a moment; never a separate toast. */
-function CopyButton(props: {
-  text: string;
-  label: string;
-  icon?: ReactNode;
-  className?: string;
-  iconOnly?: boolean;
-}) {
-  const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  const shown = copied ? t.copied : props.label;
-  const empty = props.text === "";
-  return (
-    <button
-      type="button"
-      className={props.className ?? "btn btn-solid"}
-      aria-label={props.iconOnly ? shown : undefined}
-      aria-disabled={empty || undefined}
-      title={props.iconOnly ? shown : undefined}
-      onClick={async () => {
-        if (empty) return;
-        try {
-          await navigator.clipboard.writeText(props.text);
-          setCopied(true);
-        } catch {
-          setCopied(false);
-        }
-      }}
-    >
-      {copied ? <Check /> : (props.icon ?? <Copy />)}
-      {!props.iconOnly && <span>{shown}</span>}
-      <span className="sr-only" aria-live="polite">
-        {copied ? t.copied : ""}
-      </span>
-    </button>
-  );
-}
 
 export function ExportDialog(props: {
   open: boolean;
@@ -86,6 +27,7 @@ export function ExportDialog(props: {
   onClose(): void;
   onReview(): void;
   doc: ThemeDoc;
+  screen?: ScreenDocument | undefined;
   build: BuildResult | null;
   view: PreviewView;
   mode: ViewMode;
@@ -99,7 +41,7 @@ export function ExportDialog(props: {
   const [linkFailed, setLinkFailed] = useState(false);
   // A backdrop click closes only when the press also started on the backdrop, not in a text selection.
   const pressedBackdrop = useRef(false);
-  const { doc, build, open } = props;
+  const { doc, screen, build, open } = props;
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -116,7 +58,7 @@ export function ExportDialog(props: {
     if (!open) return;
     let current = true;
     const view = includeView ? { view: props.view, mode: props.mode, lang: props.lang } : undefined;
-    writeFragment(doc, view).then(
+    writeFragment(doc, view, screen).then(
       (fragment) => {
         if (!current) return;
         const url = new URL(location.href);
@@ -133,14 +75,9 @@ export function ExportDialog(props: {
     return () => {
       current = false;
     };
-  }, [open, doc, includeView, props.view, props.mode, props.lang]);
+  }, [open, doc, screen, includeView, props.view, props.mode, props.lang]);
 
-  const size = (text: string) => {
-    const bytes = byteLength(text);
-    return bytes < 1024
-      ? format(t.bytes, { count: bytes })
-      : format(t.kilobytes, { count: formatNumber(lang, bytes / 1024, 1) });
-  };
+  const size = (text: string) => formatExportSize(text, lang, t.bytes, t.kilobytes);
   const shell = {
     ref: dialog,
     className: "dialog",
@@ -228,7 +165,7 @@ export function ExportDialog(props: {
             <>
               <label className="link-field">
                 <LinkIcon />
-                <span className="sr-only">{t.linkLabel}</span>
+                <span className="sr-only">{screen ? t.linkScreen : t.linkLabel}</span>
                 <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
               </label>
               {linkFailed && (
@@ -297,7 +234,7 @@ export function ExportDialog(props: {
                 className="btn btn-neutral"
                 onClick={() => {
                   const file = props.tab === "theme" ? theme : css;
-                  if (file) download(file);
+                  if (file) downloadExportFile(file);
                 }}
               >
                 <Download />
@@ -314,40 +251,5 @@ export function ExportDialog(props: {
         </footer>
       </div>
     </dialog>
-  );
-}
-
-function FileRow(props: { name: string; line: string }) {
-  return (
-    <div className="file-row">
-      <span className="info-icon">
-        <FileIcon />
-      </span>
-      <span className="opt-label">
-        {props.name}
-        <span className="opt-desc">{props.line}</span>
-      </span>
-    </div>
-  );
-}
-
-function CodeBlock(props: { title: string; note?: string; text: string }) {
-  const { t } = useI18n();
-  return (
-    <section className="code-block">
-      <div className="code-head">
-        <span className="opt-label">
-          {props.title}
-          {props.note && <span className="opt-desc">{props.note}</span>}
-        </span>
-        <CopyButton
-          text={props.text}
-          label={format(t.copyBlock, { name: props.title })}
-          className="icon-btn"
-          iconOnly
-        />
-      </div>
-      <pre className="code">{props.text}</pre>
-    </section>
   );
 }

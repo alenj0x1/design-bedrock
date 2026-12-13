@@ -16,6 +16,8 @@ export interface ComponentWords {
   components: Record<string, { title: string; examples: Record<string, string> }>;
   /** Text inside the examples, by its English words. English needs none. */
   text: Record<string, string>;
+  /** Option names, for the composer's controls. English writes out the name itself. */
+  options: Record<string, string>;
 }
 
 const en: ComponentWords = {
@@ -71,6 +73,7 @@ const en: ComponentWords = {
   // English titles come from the specs themselves.
   components: {},
   text: {},
+  options: {},
 };
 
 const es: ComponentWords = {
@@ -480,6 +483,24 @@ const es: ComponentWords = {
     "Characters over the limit: {count}": "Caracteres de más: {count}",
     Clear: "Borrar",
     "Show password": "Mostrar contraseña",
+    "Sign in": "Iniciar sesión",
+    "Remember me": "Recordarme",
+    "Ana Torres": "Ana Torres",
+    "We send receipts and security alerts here.":
+      "Aquí enviamos los recibos y las alertas de seguridad.",
+    "Weekly summary": "Resumen semanal",
+    "Product news": "Novedades del producto",
+    Dashboard: "Panel",
+    "Builds this month": "Compilaciones del mes",
+    "12.4 GB": "12,4 GB",
+    Healthy: "En buen estado",
+    "+12%": "+12 %",
+    "9 of 10": "9 de 10",
+    "Almost full": "Casi lleno",
+    "No projects yet": "Aún no hay proyectos",
+    "Projects keep your themes and screens together.":
+      "Los proyectos guardan juntos tus temas y pantallas.",
+    Text: "Texto",
     "Scheduled maintenance": "Mantenimiento programado",
     "The service will be read-only on Sunday from 02:00 to 03:00 UTC.":
       "El servicio será de solo lectura el domingo de 02:00 a 03:00 UTC.",
@@ -509,7 +530,6 @@ const es: ComponentWords = {
     "I accept the terms": "Acepto los términos",
     "Send me the weekly summary": "Envíame el resumen semanal",
     "Only on this device.": "Solo en este dispositivo.",
-    "Remember me": "Recordarme",
     "Select all": "Seleccionar todo",
     "Accept the terms to continue.": "Acepta los términos para continuar.",
     "Synced with the server": "Sincronizado con el servidor",
@@ -726,12 +746,98 @@ const es: ComponentWords = {
     "Add a page to export": "Agrega una página para exportar",
     Export: "Exportar",
   },
+  options: {
+    tone: "Tono",
+    title: "Título",
+    icon: "Ícono",
+    live: "Anuncio",
+    dismissible: "Se puede cerrar",
+    dismissLabel: "Nombre de Cerrar",
+    name: "Nombre",
+    src: "Imagen",
+    size: "Tamaño",
+    shape: "Forma",
+    decorative: "Decorativo",
+    locale: "Idioma del texto",
+    variant: "Variante",
+    as: "Elemento",
+    href: "Enlace",
+    type: "Tipo",
+    disabled: "Deshabilitado",
+    focusableWhenDisabled: "Enfocable al deshabilitar",
+    loading: "Cargando",
+    loadingLabel: "Nombre al cargar",
+    pressed: "Activado",
+    fullWidth: "A todo el ancho",
+    checked: "Marcado",
+    indeterminate: "Indeterminado",
+    description: "Descripción",
+    error: "Error",
+    invalid: "Inválido",
+    required: "Obligatorio",
+    label: "Etiqueta",
+    placeholder: "Texto de ejemplo",
+    value: "Valor",
+    multiline: "Varias líneas",
+    rows: "Filas",
+    readOnly: "Solo lectura",
+    errorMessage: "Mensaje de error",
+    necessityIndicator: "Marca de obligatorio u opcional",
+    optionalLabel: "Texto de opcional",
+    requiredLabel: "Texto de obligatorio",
+    maxLength: "Largo máximo",
+    counterLabel: "Texto del contador",
+    counterOverLabel: "Texto del contador excedido",
+    prefix: "Prefijo",
+    suffix: "Sufijo",
+    startIcon: "Ícono inicial",
+    clearable: "Se puede borrar",
+    clearLabel: "Nombre de Borrar",
+    revealable: "Se puede mostrar",
+    revealLabel: "Nombre de Mostrar",
+    autocomplete: "Autocompletar",
+    inputMode: "Teclado",
+    validationTiming: "Cuándo validar",
+    max: "Máximo",
+    valueText: "Valor en palabras",
+    showValue: "Mostrar el valor",
+    legend: "Leyenda",
+    orientation: "Orientación",
+    selected: "Seleccionada",
+    lines: "Líneas",
+    direction: "Dirección",
+    gap: "Espacio",
+    align: "Alineación",
+    justify: "Distribución",
+    wrap: "Pasar a otra línea",
+    action: "Destino del formulario",
+    method: "Método",
+    titleLevel: "Nivel del título",
+    level: "Nivel",
+    weight: "Grosor",
+    columns: "Columnas",
+    minColumnWidth: "Ancho mínimo de columna",
+    underline: "Subrayado",
+    external: "Externo",
+    current: "Actual",
+    separator: "Separador",
+    activation: "Activación",
+    selectedIndex: "Pestaña elegida",
+  },
 };
 
 export const COMPONENT_WORDS: Record<WordsLang, ComponentWords> = { en, es };
 
 /** Passthrough attributes that people read or hear. */
 export const TEXT_ATTRIBUTES = ["aria-label", "title", "placeholder", "alt"] as const;
+
+/** An option's name in words: the dictionary's, or the name itself spelled out. */
+export function optionLabel(key: string, words: ComponentWords): string {
+  const own = words.options[key];
+  if (own) return own;
+  const spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
 
 export function componentTitle(spec: ComponentSpec, words: ComponentWords): string {
   return words.components[spec.name]?.title ?? spec.title;

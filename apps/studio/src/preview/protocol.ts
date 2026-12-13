@@ -15,7 +15,12 @@ export type ToPreview =
       lang: "en" | "es";
       reducedMotion: boolean;
     }
-  | { type: "mark"; pair: MarkPair };
+  | { type: "mark"; pair: MarkPair }
+  /**
+   * A screen document to show instead of the gallery, or null for the gallery. Plain JSON data:
+   * the preview checks it with parseDocument before it renders anything.
+   */
+  | { type: "screen"; document: Record<string, unknown> | null };
 
 export type FromPreview =
   | { type: "ready" }
@@ -43,6 +48,11 @@ export function readToPreview(value: unknown): ToPreview | null {
     const { foreground, background } = value.pair;
     if (!isColorPath(foreground) || !isColorPath(background)) return null;
     return { type: "mark", pair: { foreground, background } };
+  }
+  if (value.type === "screen") {
+    const { document } = value;
+    if (document === null) return { type: "screen", document: null };
+    return isRecord(document) ? { type: "screen", document } : null;
   }
   if (value.type !== "theme") return null;
   const { seq, doc, mode, lang, reducedMotion } = value;

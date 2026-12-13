@@ -39,6 +39,7 @@ export {
   quoted,
   type ScreenDocument,
 } from "./document.ts";
+export { DOCUMENT_SCHEMA_ID, documentSchema } from "./schema.ts";
 export * from "./types.ts";
 export {
   alert,

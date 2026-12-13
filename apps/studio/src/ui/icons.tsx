@@ -45,3 +45,7 @@ export const Copy = () => (
   <Icon d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V9M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4" />
 );
 export const Lock = () => <Icon d="M6 11h12v10H6V11M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" />;
+export const Plus = () => <Icon d="M12 5v14M5 12h14" />;
+export const ArrowUp = () => <Icon d="M12 19V5M6 11l6-6 6 6" />;
+export const ArrowDown = () => <Icon d="M12 5v14M6 13l6 6 6-6" />;
+export const Trash = () => <Icon d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" />;

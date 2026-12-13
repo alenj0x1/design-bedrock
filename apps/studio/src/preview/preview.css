@@ -170,3 +170,11 @@ html {
   border: 2px dashed CanvasText;
   border-radius: calc(var(--bd-control-radius) + 4px);
 }
+
+/* A composed screen: as wide as a page's content, centered, and never wider than the pane. */
+.pv-screen > div {
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  min-width: 0;
+  justify-self: center;
+}

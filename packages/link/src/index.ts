@@ -4,8 +4,12 @@ import { escapeUnsafe } from "./text.ts";
 
 export { LinkError, type LinkErrorCode } from "./error.ts";
 
-/** The envelope format this version writes and the newest one it reads. */
-export const CURRENT_FORMAT = 1;
+/**
+ * The newest envelope format this version reads and writes. Format 1 holds a theme; format 2 a
+ * theme and a screen document. A link with only a theme is still written in format 1, so it reads
+ * the same in every version.
+ */
+export const CURRENT_FORMAT = 2;
 /** Longest `t=` parameter read, prefix included: seven times the heaviest real theme. */
 export const MAX_FRAGMENT = 16_384;
 /** Most bytes a link may expand to; counted while it inflates, so a zip bomb stops early. */
@@ -17,12 +21,18 @@ export const MAX_NESTING = 64;
 export type LinkCodec = "z" | "b";
 
 /**
- * What a link carries. `theme` is untrusted and not validated here: pass it to `parseTheme` or
- * `buildTheme` from `@design-bedrock/tokens` before using it.
+ * What a link carries. Both parts are untrusted and not validated here: pass `theme` to
+ * `parseTheme` or `buildTheme` from `@design-bedrock/tokens`, and `document` to `parseDocument`
+ * from `@design-bedrock/specs`, before using them.
  */
 export interface LinkEnvelope {
   theme: Record<string, unknown>;
+  /** A screen document shown with the theme (format 2). */
+  document?: Record<string, unknown>;
 }
+
+/** The keys each format holds, in the order they are written. */
+const FORMAT_KEYS: Record<number, readonly string[]> = { 1: ["theme"], 2: ["theme", "document"] };
 
 /** Room for the address before `#` and other fragment parameters, when a whole URL is read. */
 const MAX_URL_EXTRA = 4_096;
@@ -36,16 +46,24 @@ export async function encodeLink(
   envelope: LinkEnvelope,
   options: { codec?: LinkCodec } = {},
 ): Promise<string> {
-  readEnvelope(envelope);
+  const format = envelope.document === undefined ? 1 : 2;
+  readEnvelope(envelope, format);
   const codec = options.codec ?? "z";
   if (codec !== "z" && codec !== "b") {
     throw new LinkError("unknown-codec", `Unknown codec; use "z" or "b"`);
   }
   let text: string;
   try {
-    text = JSON.stringify({ theme: envelope.theme });
+    text = JSON.stringify(
+      format === 1
+        ? { theme: envelope.theme }
+        : { theme: envelope.theme, document: envelope.document },
+    );
   } catch {
-    throw new LinkError("bad-envelope", "The theme cannot be written as JSON (a loop or a BigInt)");
+    throw new LinkError(
+      "bad-envelope",
+      "The theme or the document cannot be written as JSON (a loop or a BigInt)",
+    );
   }
   const json = new TextEncoder().encode(text);
   if (json.length > MAX_JSON_BYTES) {
@@ -58,7 +76,7 @@ export async function encodeLink(
     throw new LinkError("too-deep", `The theme nests deeper than ${MAX_NESTING} levels`);
   }
   const data = toBase64Url(codec === "z" ? await deflate(json) : json);
-  const param = `t=${CURRENT_FORMAT}.${codec}.${data}`;
+  const param = `t=${format}.${codec}.${data}`;
   if (param.length > MAX_FRAGMENT) {
     throw new LinkError(
       "too-long",
@@ -140,7 +158,7 @@ export async function decodeLink(input: string): Promise<LinkEnvelope> {
   } catch {
     throw new LinkError("not-json", "The link is damaged: its content is not JSON");
   }
-  return readEnvelope(value);
+  return readEnvelope(value, format);
 }
 
 /** Without `#` the input is the bare parameter; a query string is never read. */
@@ -155,24 +173,33 @@ function themeParam(input: string): string {
   return fragment;
 }
 
-/** Only the keys a format defines are accepted, as `parseTheme` does with a theme. */
-function readEnvelope(value: unknown): LinkEnvelope {
+/**
+ * Only the keys a format defines are accepted, as `parseTheme` does with a theme. Format 1 holds
+ * a theme; format 2 a theme and a document, both required.
+ */
+function readEnvelope(value: unknown, format: number): LinkEnvelope {
   if (!isPlainObject(value)) {
     throw new LinkError("bad-envelope", 'A link holds a JSON object like {"theme": {…}}');
   }
+  const keys = FORMAT_KEYS[format] ?? [];
   for (const key of Object.keys(value)) {
-    if (key !== "theme") {
+    if (!keys.includes(key)) {
+      const holds = keys.map((name) => `"${name}"`).join(" and ");
       throw new LinkError(
         "bad-envelope",
-        `Unknown key ${quoted(key)}; format 1 holds only "theme"`,
+        `Unknown key ${quoted(key)}; format ${format} holds only ${holds}`,
       );
     }
   }
-  const { theme } = value;
+  const { theme, document } = value;
   if (!isPlainObject(theme)) {
     throw new LinkError("bad-envelope", '"theme" must be a theme object');
   }
-  return { theme };
+  if (format === 1) return { theme };
+  if (!isPlainObject(document)) {
+    throw new LinkError("bad-envelope", '"document" must be a screen document object');
+  }
+  return { theme, document };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
