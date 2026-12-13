@@ -33,6 +33,8 @@ Los cambios que esperan la próxima versión van en **Sin publicar**, arriba (es
 
 - Studio: en un teléfono, donde los botones Claro, Oscuro y Ambos muestran solo su ícono, los lectores de pantalla siguen leyendo sus nombres.
 - `@design-bedrock/css`: con colores forzados, un Button sólido de acento vuelve a mostrar su texto, y un Button deshabilitado ya no conserva el color de resaltado detrás de su texto gris.
+- Studio: la vista previa ya no queda en blanco después de cambiar entre Claro, Oscuro y Ambos con la vista Tokens o Contraste abierta.
+- Studio: en el diálogo Exportar, el enlace se dibuja como los bloques de código de las otras pestañas.
 - Studio: un deslizador sigue todo el arrastre; un texto seleccionado cerca ya no convierte el gesto en un arrastre de texto prohibido que lo detenía tras un paso.
 - Studio: elegir una sección en el panel del tema desplaza solo el panel; la barra de secciones ya no se sale de la pantalla.
 

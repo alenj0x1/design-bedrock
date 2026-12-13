@@ -33,6 +33,8 @@ Changes waiting for the next version sit under **Unreleased** at the top (this s
 
 - Studio: on a phone, where the Light, Dark and Both buttons show only their icons, screen readers still read their names.
 - `@design-bedrock/css`: in forced colors, a solid accent Button shows its text again, and a disabled Button no longer keeps the highlight color behind its gray text.
+- Studio: the preview no longer stays blank after changing between Light, Dark and Both while the Tokens or Contrast view is open.
+- Studio: in the Export dialog, the link is drawn like the code blocks of the other tabs.
 - Studio: a slider follows the whole drag; text selected nearby no longer turns the drag into a not-allowed text drag that stopped it after one step.
 - Studio: choosing a section in the theme panel scrolls only the panel; the section bar no longer leaves the screen.
 
